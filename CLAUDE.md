@@ -33,6 +33,20 @@ College reopens 4 January 2027; visible progress is expected then, not the finis
 - After each work session, update docs/progress.md and tick docs/tasks.md.
 - Commit when a task passes its done-when check.
 
+## GitHub
+- Repo: https://github.com/SaarthakManocha/DDoS-Stream-Detection (remote origin, branch main).
+- The owner has approved pushing to main without asking after each finished task (T3, T4, ...)
+  and at the end of each work session.
+- Before each push: run the unit tests, update docs/progress.md and docs/tasks.md, and update the
+  status note and Progress table in README.md so that they match what has really run.
+- Put a result in README.md only if it came from real data and a committed script. Mark it
+  "preliminary" until the chat has reviewed it. Never call a made-up-row test a result.
+- If a task fails or is half done, push the log entry that says so. Do not mark it done.
+- Check `git status` before committing: no data, models, PDFs, credentials or personal details.
+- Never force-push, rewrite pushed history, change the repo's visibility or delete anything on
+  GitHub without the owner's explicit yes.
+- If a push fails, note it in docs/progress.md and carry on with the work.
+
 ## How to talk to the owner
 - Direct and critical. Say what is wrong before what is fine.
 - Mark claims [Certain], [Likely] or [Guessing].
