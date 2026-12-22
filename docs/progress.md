@@ -13,13 +13,26 @@
 - Added numpy to requirements.txt: `pyspark.ml` needs it and pyspark does not install it.
 - T1 is blocked on the owner: the dataset form is not submitted. T3 and T4 wait on it.
 
-Found, not fixed:
-- Kafka cannot be used from another container (tested; Windows host not tested):
-  `kafka:9092` redirects to `localhost:9092` and fails. T5 needs an internal listener
-  advertised as `kafka:9092`.
-- The Spark-Kafka connector is not in the image.
-- Docker has about 7.6 GiB of memory, not 16; prepare_data.py gives Spark 5 GB of it.
-- prepare_data.py writes no counts file unless both days are present.
-- data/processed_counts.csv is git-ignored, so the counts must be copied into docs/.
-- The numbers in paper-notes.md taken from the paper's Table 4 were not rechecked here
-  (the table is an image).
+Problems found then were fixed in the next session.
+
+## 2026-12-22 (Claude Code, second session)
+T1: 01-12 is downloading (the chat runs it). 03-11 failed with HTTP 504; see handoff.md.
+
+Fixed:
+- Kafka: containers use `kafka:9092`, Windows uses `localhost:29092`. The Spark-Kafka connector
+  is in the image. `python src/check_kafka.py` sent and streamed back 20 of 20 messages.
+- prepare_data.py: `--days 01-12` runs one day; counts go to docs/processed_counts.csv; blank
+  labels are counted and dropped instead of crashing the run.
+- Spark's default for preparation is now 3 GB, not 5. Windows had about 6 GB free when checked.
+  Not yet proven on the real data; raise it with `--driver-memory` if it runs out.
+
+Written, tested on made-up rows only (T4 and T5 stay open until they run on real data):
+- src/train.py: both models against "always attack", split by time within each attack type.
+  `--test-day 03-11` does the T9 unseen-day test; `--ports` adds the port columns.
+- src/replay.py and src/stream_score.py: from a clean broker, 1,500 of 1,500 flows were scored
+  live at 100 per second. Scores and latency from this run are not results.
+- 4 tests pass: `docker compose run --rm spark python -m unittest discover -s tests`
+
+The chat rechecked the paper's Table 4 from the page image; paper-notes.md stands.
+
+Next: T3 on 01-12 once the chat confirms it is extracted, then T4, then T5 with the real model.

@@ -20,3 +20,16 @@ Status: docs/progress.md. Plan: docs/tasks.md. Claude Code instructions: CLAUDE.
 
 Output: data/processed (Parquet) and docs/processed_counts.csv.
 Add `--days 01-12` to run one day only.
+
+## Train
+    docker compose run --rm spark python src/train.py
+
+## Live demo
+    docker compose up -d --wait kafka
+    docker compose run --rm spark python src/stream_score.py
+
+When it prints READY, in a second terminal:
+
+    docker compose run --rm spark python src/replay.py --rate 200 --rows 5000
+
+Afterwards: `docker compose down`

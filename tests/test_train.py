@@ -1,0 +1,48 @@
+"""Run: docker compose run --rm spark python -m unittest discover -s tests -v"""
+import os
+import sys
+import unittest
+
+from pyspark.sql import SparkSession
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+import train  # noqa: E402
+
+
+class Train(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.spark = (SparkSession.builder.master("local[2]")
+                     .config("spark.sql.shuffle.partitions", "2").getOrCreate())
+        cls.spark.sparkContext.setLogLevel("ERROR")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.spark.stop()
+
+    def test_split_is_by_time_within_each_attack(self):
+        rows = [(a, f"2018-12-01 {h}:00:{i // 2:02d}.5", i) for a, h in (("dns", 10), ("syn", 15))
+                for i in range(20)]  # rows come in pairs with equal timestamps
+        df = self.spark.createDataFrame(rows, ["attack", "timestamp", "i"])
+        early, late = [p.collect() for p in train.split_by_time(df, 0.7)]
+        self.assertEqual(len(early) + len(late), 40)
+        for a in ("dns", "syn"):
+            before = {r["timestamp"] for r in early if r["attack"] == a}
+            after = {r["timestamp"] for r in late if r["attack"] == a}
+            self.assertTrue(before and after)
+            self.assertLess(max(before), min(after))
+
+    def test_unreadable_timestamp_stops_the_run(self):
+        df = self.spark.createDataFrame([("dns", "not a time")], ["attack", "timestamp"])
+        with self.assertRaises(SystemExit):
+            train.split_by_time(df, 0.7)
+
+    def test_metrics_from_known_counts(self):
+        r = train.score(tp=80, fp=5, tn=15, fn=20)
+        self.assertEqual((r["attack_precision"], r["attack_recall"]), (0.9412, 0.8))
+        self.assertEqual((r["benign_recall"], r["false_positive_rate"]), (0.75, 0.25))
+        self.assertEqual(r["attack_f1"], 0.8649)
+
+
+if __name__ == "__main__":
+    unittest.main()

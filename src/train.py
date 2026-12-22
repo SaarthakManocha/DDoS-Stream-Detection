@@ -1,0 +1,156 @@
+"""Stage 2: train Logistic Regression and Random Forest and compare them with "always attack".
+
+Run: docker compose run --rm spark python src/train.py
+Unseen day (T9): add --test-day 03-11
+
+Default split: the earliest 70% of each attack type trains, the latest 30% tests. A random
+split would put near-identical flows on both sides. One cut across the whole day would put
+different attack types on each side, because the attacks were run one after another.
+"""
+import argparse
+import datetime
+import json
+import os
+import sys
+
+from pyspark.ml import Pipeline
+from pyspark.ml.classification import LogisticRegression, RandomForestClassifier
+from pyspark.ml.feature import Imputer, VectorAssembler
+from pyspark.sql import SparkSession, Window, functions as F
+
+# Identifiers and labels. Inbound may track the label closely (docs/architecture.md).
+NOT_FEATURES = {"flow_id", "source_ip", "destination_ip", "timestamp", "simillarhttp", "inbound",
+                "label", "attack", "is_attack", "day"}
+PORTS = {"source_port", "destination_port"}
+
+
+def split_by_time(df, train_share):
+    df = df.withColumn("_time", F.to_timestamp("timestamp"))
+    bad = df.where("_time IS NULL").count()
+    if bad:
+        raise SystemExit(f"{bad} rows have an unreadable timestamp; fix this before splitting")
+    # percent_rank gives equal timestamps equal ranks, so ties never straddle the cut.
+    rank = F.percent_rank().over(Window.partitionBy("attack").orderBy("_time"))
+    df = df.withColumn("_rank", rank)
+    parts = df.where(F.col("_rank") < train_share), df.where(F.col("_rank") >= train_share)
+    return [p.drop("_time", "_rank") for p in parts]
+
+
+def add_weights(train):
+    """Give both classes equal total weight, since benign flows are few."""
+    n = {r["is_attack"]: r["count"] for r in train.groupBy("is_attack").count().collect()}
+    if set(n) != {0, 1}:
+        raise SystemExit(f"Training needs both classes, got {n}")
+    total = n[0] + n[1]
+    weight = F.when(F.col("is_attack") == 1, total / (2 * n[1])).otherwise(total / (2 * n[0]))
+    return train.withColumn("weight", weight), n
+
+
+def ratio(a, b):
+    return round(a / b, 4) if b else None
+
+
+def score(tp, fp, tn, fn):
+    p, r = ratio(tp, tp + fp), ratio(tp, tp + fn)
+    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn,
+            "attack_precision": p, "attack_recall": r, "attack_f1": ratio(2 * tp, 2 * tp + fp + fn),
+            "benign_recall": ratio(tn, tn + fp), "false_positive_rate": ratio(fp, tn + fp)}
+
+
+def evaluate(predicted):
+    rows = (predicted.groupBy("attack", "is_attack")
+            .agg(F.count("*").alias("n"), F.sum("prediction").cast("long").alias("flagged"))
+            .collect())
+    attack = [r for r in rows if r["is_attack"] == 1]
+    benign = [r for r in rows if r["is_attack"] == 0]
+    tp, fp = sum(r["flagged"] for r in attack), sum(r["flagged"] for r in benign)
+    result = score(tp, fp, sum(r["n"] for r in benign) - fp, sum(r["n"] for r in attack) - tp)
+    result["recall_by_attack"] = {r["attack"]: ratio(r["flagged"], r["n"])
+                                  for r in sorted(attack, key=lambda r: r["attack"])}
+    return result
+
+
+def show(name, r):
+    print(f"\n{name}\n                 predicted attack  predicted benign"
+          f"\n  actual attack  {r['tp']:>16,}  {r['fn']:>16,}"
+          f"\n  actual benign  {r['fp']:>16,}  {r['tn']:>16,}")
+    print("  " + " | ".join(f"{k} {r[k]}" for k in ("attack_precision", "attack_recall",
+          "attack_f1", "benign_recall", "false_positive_rate")))
+    if "recall_by_attack" in r:
+        print("  recall by attack: " + ", ".join(f"{a} {v}" for a, v in r["recall_by_attack"].items()))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="data/processed")
+    ap.add_argument("--day", default="01-12")
+    ap.add_argument("--test-day", help="train on all of --day and test on all of this day")
+    ap.add_argument("--train-share", type=float, default=0.7)
+    ap.add_argument("--ports", action="store_true", help="also use source and destination port")
+    ap.add_argument("--models", default="data/models")
+    ap.add_argument("--results", default="docs/results")
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--driver-memory", default="4g")
+    args = ap.parse_args()
+
+    spark = (SparkSession.builder.appName("train").master("local[*]")
+             .config("spark.driver.memory", args.driver_memory)
+             .config("spark.sql.shuffle.partitions", "16")
+             .getOrCreate())
+    spark.sparkContext.setLogLevel("ERROR")
+
+    df = spark.read.parquet(os.path.join(args.data, f"day={args.day}"))
+    if args.test_day:
+        train, test = df, spark.read.parquet(os.path.join(args.data, f"day={args.test_day}"))
+    else:
+        train, test = split_by_time(df, args.train_share)
+
+    skip = NOT_FEATURES if args.ports else NOT_FEATURES | PORTS
+    names = [c for c in df.columns if c not in skip and c in test.columns]
+    filled = train.agg(*[F.count(c).alias(c) for c in names]).first()
+    features = [c for c in names if filled[c]]  # a column with no values has no median
+    train, n_train = add_weights(train.select(*features, "attack", "is_attack"))
+    train.cache()
+
+    # The test rows are saved so that the live demo replays flows the model never saw.
+    run = (f"{args.day}_to_{args.test_day}" if args.test_day else args.day) \
+        + ("_ports" if args.ports else "")
+    test_path = os.path.join(args.models, run, "test")
+    test.write.mode("overwrite").parquet(test_path)
+    test = spark.read.parquet(test_path).cache()
+
+    filled_cols = [f"{c}_filled" for c in features]
+    common = {"featuresCol": "features", "labelCol": "is_attack", "weightCol": "weight"}
+    models = {
+        "logistic_regression": LogisticRegression(maxIter=100, **common),
+        "random_forest": RandomForestClassifier(numTrees=50, maxDepth=10, seed=args.seed, **common),
+    }
+    attacks = test.where("is_attack = 1").count()
+    report = {"command": "python " + " ".join(sys.argv), "date": datetime.date.today().isoformat(),
+              "seed": args.seed, "train_attack": n_train[1], "train_benign": n_train[0],
+              "features": features,
+              "results": {"always_attack": score(attacks, test.count() - attacks, 0, 0)}}
+    print(f"\nTrain: {n_train[1]:,} attack, {n_train[0]:,} benign | {len(features)} features")
+    show("always_attack", report["results"]["always_attack"])
+
+    for name, classifier in models.items():
+        # One pipeline holds cleaning and model, so streaming cannot prepare data differently.
+        pipeline = Pipeline(stages=[
+            Imputer(strategy="median", inputCols=features, outputCols=filled_cols),
+            VectorAssembler(inputCols=filled_cols, outputCol="features"), classifier])
+        model = pipeline.fit(train)
+        model.write().overwrite().save(os.path.join(args.models, run, name))
+        report["results"][name] = evaluate(model.transform(test))
+        show(name, report["results"][name])
+
+    os.makedirs(args.results, exist_ok=True)
+    path = os.path.join(args.results, f"{run}.json")
+    with open(path, "w") as f:
+        json.dump(report, f, indent=2)
+        f.write("\n")
+    print(f"\nAttacks were downsampled, so precision and F1 depend on the sample. Saved {path}")
+    spark.stop()
+
+
+if __name__ == "__main__":
+    main()
