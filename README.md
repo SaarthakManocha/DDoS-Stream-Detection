@@ -18,4 +18,5 @@ Status: docs/progress.md. Plan: docs/tasks.md. Claude Code instructions: CLAUDE.
        docker compose build
        docker compose run --rm spark python src/prepare_data.py
 
-Output: data/processed (Parquet) and data/processed_counts.csv.
+Output: data/processed (Parquet) and docs/processed_counts.csv.
+Add `--days 01-12` to run one day only.

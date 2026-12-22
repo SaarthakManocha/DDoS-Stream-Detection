@@ -8,7 +8,7 @@
 - [x] T2 `docker compose build`.
       Done when: PySpark starts inside the container.
 - [ ] T3 Review and run src/prepare_data.py on real data.
-      Done when: data/processed_counts.csv exists and class counts are recorded.
+      Done when: docs/processed_counts.csv holds the class counts for both days.
 - [ ] T4 Logistic Regression and Random Forest baselines.
       Done when: one command prints confusion matrix, attack precision/recall/F1,
       benign recall and false positive rate, next to an "always attack" baseline.
