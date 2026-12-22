@@ -14,7 +14,7 @@
 - T1 is blocked on the owner: the dataset form is not submitted. T3 and T4 wait on it.
 
 Found, not fixed:
-- Kafka is reachable only from inside its own container. From another container,
+- Kafka cannot be used from another container (tested; Windows host not tested):
   `kafka:9092` redirects to `localhost:9092` and fails. T5 needs an internal listener
   advertised as `kafka:9092`.
 - The Spark-Kafka connector is not in the image.
