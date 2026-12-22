@@ -65,9 +65,28 @@ def evaluate(predicted):
     benign = [r for r in rows if r["is_attack"] == 0]
     tp, fp = sum(r["flagged"] for r in attack), sum(r["flagged"] for r in benign)
     result = score(tp, fp, sum(r["n"] for r in benign) - fp, sum(r["n"] for r in attack) - tp)
+    result["test_rows_by_attack"] = {r["attack"]: r["n"]
+                                     for r in sorted(attack, key=lambda r: r["attack"])}
     result["recall_by_attack"] = {r["attack"]: ratio(r["flagged"], r["n"])
                                   for r in sorted(attack, key=lambda r: r["attack"])}
     return result
+
+
+def seen_in_training(train, test, features):
+    """Share of test rows whose feature values also occur, exactly, in a training row."""
+    key = F.xxhash64(*[F.coalesce(F.col(c).cast("string"), F.lit("null")) for c in features])
+    seen = train.select(key.alias("_key")).distinct().withColumn("_seen", F.lit(1))
+    rows = (test.select("is_attack", key.alias("_key")).join(seen, "_key", "left")
+            .groupBy("is_attack").agg(F.count("*").alias("n"), F.count("_seen").alias("seen"))
+            .collect())
+    return {"attack" if r["is_attack"] else "benign": ratio(r["seen"], r["n"]) for r in rows}
+
+
+def top_features(model, features, k=15):
+    """Random Forest importances, largest first. They sum to 1 over all features."""
+    pairs = sorted(zip(features, model.stages[-1].featureImportances.toArray()),
+                   key=lambda p: -p[1])
+    return {name: round(float(v), 4) for name, v in pairs[:k]}
 
 
 def show(name, r):
@@ -77,7 +96,10 @@ def show(name, r):
     print("  " + " | ".join(f"{k} {r[k]}" for k in ("attack_precision", "attack_recall",
           "attack_f1", "benign_recall", "false_positive_rate")))
     if "recall_by_attack" in r:
-        print("  recall by attack: " + ", ".join(f"{a} {v}" for a, v in r["recall_by_attack"].items()))
+        print("  recall by attack: " + ", ".join(f"{a} {v} (of {r['test_rows_by_attack'][a]:,})"
+                                                  for a, v in r["recall_by_attack"].items()))
+    if "top_features" in r:
+        print("  top features: " + ", ".join(f"{f} {v}" for f, v in r["top_features"].items()))
 
 
 def main():
@@ -129,8 +151,10 @@ def main():
     report = {"command": "python " + " ".join(sys.argv), "date": datetime.date.today().isoformat(),
               "seed": args.seed, "train_attack": n_train[1], "train_benign": n_train[0],
               "features": features,
+              "test_rows_seen_in_training": seen_in_training(train, test, features),
               "results": {"always_attack": score(attacks, test.count() - attacks, 0, 0)}}
     print(f"\nTrain: {n_train[1]:,} attack, {n_train[0]:,} benign | {len(features)} features")
+    print(f"Test rows with an exact feature match in training: {report['test_rows_seen_in_training']}")
     show("always_attack", report["results"]["always_attack"])
 
     for name, classifier in models.items():
@@ -141,6 +165,8 @@ def main():
         model = pipeline.fit(train)
         model.write().overwrite().save(os.path.join(args.models, run, name))
         report["results"][name] = evaluate(model.transform(test))
+        if name == "random_forest":
+            report["results"][name]["top_features"] = top_features(model, features)
         show(name, report["results"][name])
 
     os.makedirs(args.results, exist_ok=True)

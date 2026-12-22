@@ -37,6 +37,13 @@ class Train(unittest.TestCase):
         with self.assertRaises(SystemExit):
             train.split_by_time(df, 0.7)
 
+    def test_share_of_test_rows_seen_in_training(self):
+        cols = ["is_attack", "a", "b"]
+        early = self.spark.createDataFrame([(1, 1.0, None), (1, 1.0, None), (0, 2.0, 3.0)], cols)
+        late = self.spark.createDataFrame([(1, 1.0, None), (1, 9.0, None), (0, 3.0, 2.0)], cols)
+        self.assertEqual(train.seen_in_training(early, late, ["a", "b"]),
+                         {"attack": 0.5, "benign": 0.0})
+
     def test_metrics_from_known_counts(self):
         r = train.score(tp=80, fp=5, tn=15, fn=20)
         self.assertEqual((r["attack_precision"], r["attack_recall"]), (0.9412, 0.8))
