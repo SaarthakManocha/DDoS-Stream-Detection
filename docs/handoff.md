@@ -2,6 +2,18 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-23: T3 and T4 done, T4 needs your review
+Numbers are in progress.md and docs/results/. Please check:
+1. Is this explanation sound? Scores are near-perfect because most attack flows here have no
+   small packets: one threshold (smallest packet > 56.5 bytes) catches at least 98% of nine of
+   twelve attack types at a 2% false positive rate. Exact repeats (75% of test attacks) are not the
+   cause: on unseen flows only, Random Forest attack recall is 0.9988.
+2. Ports change little: Random Forest misses 77 attacks with them, 119 without. Keep them out?
+3. WebDDoS is the weak spot: recall 0.73 (Random Forest) and 0 (Logistic Regression), on only 132
+   test flows. Do published sources explain why it looks like benign traffic?
+4. Is it known why UDPLag flows look like Syn to that rule (both 0% caught)?
+5. May T9 (test on 03-11) go ahead? It is the test that matters. Portmap is the unseen attack.
+
 ### 2026-12-22, about 12:20: second-day download failed
 - CSV-03-11.zip.log says `code=504 bytes=0 exit=22` (12:05). Nothing was saved, so it needs
   restarting. CSV-01-12.zip.part was still growing (1.7 GB). Claude Code touched neither.

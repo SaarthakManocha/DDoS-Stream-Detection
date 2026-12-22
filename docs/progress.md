@@ -57,3 +57,29 @@ T3 done on real data, Kafka stopped, default 3 GB driver. No memory failure.
 - Inbound is 1 for nearly every attack flow but for only 17% (01-12) and 20% (03-11) of benign
   flows. It gives the label away, so leaving it out of the features was right.
 - 5 unit tests pass.
+
+T4 done on real data, day 01-12, seed 42, default 4 GB driver. PRELIMINARY until the chat reviews it.
+Train: 770,060 attack and 39,804 benign flows. Test: 330,030 and 17,059. Each run took about 3.5 min.
+Reports are dated 2026-12-22 (UTC clock).
+
+| Run | Model | Benign recall | FPR | Attack precision | Attack recall | F1 | WebDDoS recall |
+|---|---|---|---|---|---|---|---|
+| both | Always attack | 0 | 1 | 0.9509 | 1 | 0.9748 | 1 |
+| `src/train.py --day 01-12` | Logistic Regression | 0.9988 | 0.0012 | 0.9999 | 0.9976 | 0.9988 | 0 |
+| | Random Forest | 0.9999 | 0.0001 | 1.0000 | 0.9996 | 0.9998 | 0.7348 |
+| the same with `--ports` | Logistic Regression | 0.9989 | 0.0011 | 0.9999 | 0.9985 | 0.9992 | 0 |
+| | Random Forest | 0.9999 | 0.0001 | 1.0000 | 0.9998 | 0.9999 | 0.7273 |
+
+Precision and F1 depend on the sampling. Do not put these scores on a slide without the following:
+- Ports: almost no difference, so they are not what drives the scores.
+- Top Random Forest features without ports: fwd_packet_length_min 0.119, bwd_packets_s 0.100,
+  bwd_header_length 0.076, min_packet_length 0.066, fwd_packet_length_mean 0.060. With ports,
+  destination_port is third (0.095).
+- `python src/explain_scores.py` (seed 42, about 3 min): 74.8% of test attack flows repeat a training
+  flow exactly. On the rest only, Random Forest still gets attack recall 0.9988, FPR 0.0001.
+- The same script: the single rule min_packet_length > 56.5 gets benign recall 0.9798 and
+  catches at least 98% of nine attack types, but no Syn, UDPLag or WebDDoS. So most of the task is easy here.
+- WebDDoS is the real weakness, and with 132 test flows its recall is uncertain.
+- Same day and same attack types on both sides: this does not show the models work on new traffic.
+
+Next: the chat reviews T4. T5 and T9 have not been started.

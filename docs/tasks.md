@@ -9,7 +9,7 @@
       Done when: PySpark starts inside the container.
 - [x] T3 Review and run src/prepare_data.py on real data.
       Done when: docs/processed_counts.csv holds the class counts for both days.
-- [ ] T4 Logistic Regression and Random Forest baselines.
+- [x] T4 Logistic Regression and Random Forest baselines.
       Done when: one command prints confusion matrix, attack precision/recall/F1,
       benign recall and false positive rate, next to an "always attack" baseline.
 - [ ] T5 (stretch) Replay into Kafka, score with Spark Structured Streaming.

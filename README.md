@@ -5,8 +5,9 @@ first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
 > **Status, 23 December 2026:** both days of the real dataset, 70.4 million flows, are
-> cleaned and sampled. The models have not been evaluated on it yet, so there are no
-> detection results to report. See [progress](docs/progress.md) and
+> cleaned and sampled, and two baseline models are trained on the first day. Their
+> same-day scores are near-perfect mainly because this dataset is easy to separate, so
+> they are preliminary and say nothing yet about unseen traffic. See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -52,10 +53,29 @@ generates or sends attack traffic.
 | Environment: Docker, Spark, Kafka | Working |
 | Dataset: 18 CSV files, about 31 GB | Downloaded, checksums passed |
 | Data preparation | Done on real data: 70,427,637 flows read, 1,814,827 kept ([counts](docs/processed_counts.csv)) |
-| Logistic Regression and Random Forest | Written, tested on made-up rows |
+| Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 (preliminary) |
 | Kafka replay and live scoring | Written, tested on made-up rows |
-| First training run on real data | Next |
 | XGBoost, dashboard, unseen-day test, throughput test | Planned |
+
+## Preliminary results (not yet reviewed)
+
+Trained on the earliest 70% of each attack type on day 01-12 and tested on the latest 30%:
+330,030 attack and 17,059 benign flows. Ports, addresses and times are not used. Seed 42.
+
+| Model | Benign recall | False positive rate | Attack recall | WebDDoS recall (132 flows) |
+|---|---|---|---|---|
+| Always attack | 0.0000 | 1.0000 | 1.0000 | 1.0000 |
+| One rule: smallest packet over 56.5 bytes | 0.9798 | 0.0202 | 0.8165 | 0.0000 |
+| Logistic Regression | 0.9988 | 0.0012 | 0.9976 | 0.0000 |
+| Random Forest | 0.9999 | 0.0001 | 0.9996 | 0.7348 |
+
+**Read these with care.** The single rule already catches at least 98% of nine of the twelve
+attack types, so the high scores mostly show that these attacks are easy to tell apart in this
+dataset. 75% of the test attack flows also repeat a training flow exactly; scores barely change
+without them. Training and testing share a day and attack types, so this is not evidence that
+the models detect new attacks. The unseen-day test will check that. Full reports:
+[without ports](docs/results/01-12.json), [with ports](docs/results/01-12_ports.json),
+[explanation](docs/results/01-12_explained.json).
 
 ## Run it
 
@@ -109,10 +129,12 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/prepare_data.py` | Cleans the CSVs, samples each attack type, saves Parquet |
 | `src/check_prepared.py` | Checks the prepared data for gaps and unreadable times |
 | `src/train.py` | Trains and evaluates the models with a time-based split |
+| `src/explain_scores.py` | Checks why the scores are high: repeated flows and simple rules |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
 | `src/stream_score.py` | Scores flows live and reports latency |
 | `src/check_env.py`, `src/check_kafka.py` | Environment and Kafka checks |
 | `tests/` | Unit tests and a made-up data generator |
+| `docs/results/` | Reports written by the scripts, with command, seed and date |
 | `docs/architecture.md` | Design and evaluation decisions |
 | `docs/dataset.md` | Dataset source, size and quirks |
 | `docs/paper-notes.md` | Problems found in the base paper |

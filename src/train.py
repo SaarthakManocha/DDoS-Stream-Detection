@@ -72,9 +72,13 @@ def evaluate(predicted):
     return result
 
 
+def feature_key(features):
+    return F.xxhash64(*[F.coalesce(F.col(c).cast("string"), F.lit("null")) for c in features])
+
+
 def seen_in_training(train, test, features):
     """Share of test rows whose feature values also occur, exactly, in a training row."""
-    key = F.xxhash64(*[F.coalesce(F.col(c).cast("string"), F.lit("null")) for c in features])
+    key = feature_key(features)
     seen = train.select(key.alias("_key")).distinct().withColumn("_seen", F.lit(1))
     rows = (test.select("is_attack", key.alias("_key")).join(seen, "_key", "left")
             .groupBy("is_attack").agg(F.count("*").alias("n"), F.count("_seen").alias("seen"))

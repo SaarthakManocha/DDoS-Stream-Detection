@@ -1,0 +1,182 @@
+{
+  "command": "python src/explain_scores.py",
+  "date": "2026-12-22",
+  "seed": 42,
+  "distinct_attack_rows_in_train": 227137,
+  "attack_rows_in_train": 770060,
+  "unseen_rows_only": {
+    "logistic_regression": {
+      "tp": 82694,
+      "fp": 18,
+      "tn": 15360,
+      "fn": 360,
+      "attack_precision": 0.9998,
+      "attack_recall": 0.9957,
+      "attack_f1": 0.9977,
+      "benign_recall": 0.9988,
+      "false_positive_rate": 0.0012,
+      "test_rows_by_attack": {
+        "dns": 1558,
+        "ldap": 892,
+        "mssql": 4371,
+        "netbios": 153,
+        "ntp": 28393,
+        "snmp": 1732,
+        "ssdp": 12670,
+        "syn": 721,
+        "tftp": 18973,
+        "udp": 12703,
+        "udplag": 777,
+        "webddos": 111
+      },
+      "recall_by_attack": {
+        "dns": 0.9255,
+        "ldap": 0.9955,
+        "mssql": 1.0,
+        "netbios": 0.9869,
+        "ntp": 0.9983,
+        "snmp": 0.9948,
+        "ssdp": 0.9998,
+        "syn": 0.9639,
+        "tftp": 0.9979,
+        "udp": 0.9999,
+        "udplag": 1.0,
+        "webddos": 0.0
+      }
+    },
+    "random_forest": {
+      "tp": 82951,
+      "fp": 1,
+      "tn": 15377,
+      "fn": 103,
+      "attack_precision": 1.0,
+      "attack_recall": 0.9988,
+      "attack_f1": 0.9994,
+      "benign_recall": 0.9999,
+      "false_positive_rate": 0.0001,
+      "test_rows_by_attack": {
+        "dns": 1558,
+        "ldap": 892,
+        "mssql": 4371,
+        "netbios": 153,
+        "ntp": 28393,
+        "snmp": 1732,
+        "ssdp": 12670,
+        "syn": 721,
+        "tftp": 18973,
+        "udp": 12703,
+        "udplag": 777,
+        "webddos": 111
+      },
+      "recall_by_attack": {
+        "dns": 0.991,
+        "ldap": 0.9966,
+        "mssql": 1.0,
+        "netbios": 0.9869,
+        "ntp": 0.9994,
+        "snmp": 0.9971,
+        "ssdp": 0.9999,
+        "syn": 0.9972,
+        "tftp": 0.9987,
+        "udp": 0.9999,
+        "udplag": 1.0,
+        "webddos": 0.7117
+      }
+    }
+  },
+  "simple_rules": {
+    "depth_1": {
+      "tp": 269459,
+      "fp": 345,
+      "tn": 16714,
+      "fn": 60571,
+      "attack_precision": 0.9987,
+      "attack_recall": 0.8165,
+      "attack_f1": 0.8984,
+      "benign_recall": 0.9798,
+      "false_positive_rate": 0.0202,
+      "test_rows_by_attack": {
+        "dns": 29943,
+        "ldap": 30144,
+        "mssql": 29881,
+        "netbios": 29989,
+        "ntp": 30246,
+        "snmp": 29846,
+        "ssdp": 29920,
+        "syn": 29814,
+        "tftp": 30007,
+        "udp": 30090,
+        "udplag": 30018,
+        "webddos": 132
+      },
+      "recall_by_attack": {
+        "dns": 0.9864,
+        "ldap": 0.9999,
+        "mssql": 1.0,
+        "netbios": 0.9997,
+        "ntp": 0.9957,
+        "snmp": 0.9996,
+        "ssdp": 0.9999,
+        "syn": 0.0,
+        "tftp": 0.9987,
+        "udp": 0.9999,
+        "udplag": 0.0,
+        "webddos": 0.0
+      },
+      "rule": [
+        "If (min_packet_length <= 56.5)",
+        "Predict: 0.0",
+        "Else (min_packet_length > 56.5)",
+        "Predict: 1.0"
+      ]
+    },
+    "depth_2": {
+      "tp": 269258,
+      "fp": 62,
+      "tn": 16997,
+      "fn": 60772,
+      "attack_precision": 0.9998,
+      "attack_recall": 0.8159,
+      "attack_f1": 0.8985,
+      "benign_recall": 0.9964,
+      "false_positive_rate": 0.0036,
+      "test_rows_by_attack": {
+        "dns": 29943,
+        "ldap": 30144,
+        "mssql": 29881,
+        "netbios": 29989,
+        "ntp": 30246,
+        "snmp": 29846,
+        "ssdp": 29920,
+        "syn": 29814,
+        "tftp": 30007,
+        "udp": 30090,
+        "udplag": 30018,
+        "webddos": 132
+      },
+      "recall_by_attack": {
+        "dns": 0.9836,
+        "ldap": 0.9999,
+        "mssql": 1.0,
+        "netbios": 0.9996,
+        "ntp": 0.9919,
+        "snmp": 0.9996,
+        "ssdp": 0.9999,
+        "syn": 0.0,
+        "tftp": 0.9987,
+        "udp": 0.9999,
+        "udplag": 0.0,
+        "webddos": 0.0
+      },
+      "rule": [
+        "If (min_packet_length <= 56.5)",
+        "Predict: 0.0",
+        "Else (min_packet_length > 56.5)",
+        "If (packet_length_mean <= 136.32535211267606)",
+        "Predict: 0.0",
+        "Else (packet_length_mean > 136.32535211267606)",
+        "Predict: 1.0"
+      ]
+    }
+  }
+}
