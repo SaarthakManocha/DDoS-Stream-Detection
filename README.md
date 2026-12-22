@@ -1,35 +1,130 @@
-# DDoS-Stream-Detection
+# DDoS Stream Detection
 
-Sixth-semester BDA project. Kafka + Spark pipeline that classifies network flows
-from CICDDoS2019 as benign or attack.
+A Kafka and Spark pipeline that classifies network flows as benign or DDoS attack,
+first offline and then as a live stream. Built for the sixth-semester Big Data
+Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
-Base paper: Ahmad et al., "DDoS Attacks Detection and Prevention on Real-Time
-Streaming Data Using Machine Learning Methods With Kafka and Apache Spark",
-IEEE Access, vol. 14, 2026. See docs/paper-notes.md before quoting its numbers.
+> **Status, 22 December 2026:** the pipeline code is written and tested on made-up
+> rows, and the full dataset is downloaded. It has not yet run on the real data, so
+> there are no detection results to report. See [progress](docs/progress.md) and
+> [tasks](docs/tasks.md).
 
-Status: docs/progress.md. Plan: docs/tasks.md. Claude Code instructions: CLAUDE.md.
+## The problem
 
-## Setup
-1. Install Docker Desktop (WSL2 backend).
-2. Download the CSV archives from https://www.unb.ca/cic/datasets/ddos-2019.html
-3. Extract the first day into data/raw/01-12 and the second into data/raw/03-11.
-4. From this folder:
+The project starts from Ahmad et al., *DDoS Attacks Detection and Prevention on
+Real-Time Streaming Data Using Machine Learning Methods With Kafka and Apache Spark*
+(IEEE Access, vol. 14, 2026), and takes a stricter approach to evaluation:
 
-       docker compose build
-       docker compose run --rm spark python src/prepare_data.py
+- **Accuracy is misleading here.** Published counts for CICDDoS2019 give about
+  70 million flows, of which only about 114,000 are benign. Labelling everything
+  "attack" would score about 99.8%. Models are compared with that baseline and judged
+  on benign recall, false positive rate and recall for each attack type.
+- **The paper's figures are not used as targets.** Its reported metrics do not match
+  its own confusion matrices. See [paper notes](docs/paper-notes.md).
+- **Unseen traffic matters.** A planned test trains on one capture day and tests on
+  the other, which includes an attack type missing from the first.
 
-Output: data/processed (Parquet) and docs/processed_counts.csv.
-Add `--days 01-12` to run one day only.
+## How it works
 
-## Train
-    docker compose run --rm spark python src/train.py
+```mermaid
+flowchart LR
+    A[CICDDoS2019 CSVs] --> B[prepare_data.py<br/>clean and sample]
+    B --> C[(Parquet)]
+    C --> D[train.py<br/>Logistic Regression,<br/>Random Forest]
+    D --> E[(Saved pipeline)]
+    D --> F[(Held-out flows)]
+    F --> G[replay.py]
+    G --> H{{Kafka topic: flows}}
+    H --> I[stream_score.py<br/>Spark Structured Streaming]
+    E --> I
+    I --> J[Live predictions<br/>and latency]
+    J -.planned.-> K[Dashboard and<br/>simulated block list]
+```
 
-## Live demo
-    docker compose up -d --wait kafka
-    docker compose run --rm spark python src/stream_score.py
+It runs on one laptop: one Kafka broker and Spark in local mode, both in Docker.
+It is a single-node setup, not a cluster. The demo replays recorded flows. It never
+generates or sends attack traffic.
 
-When it prints READY, in a second terminal:
+## Progress
 
-    docker compose run --rm spark python src/replay.py --rate 200 --rows 5000
+| Stage | State |
+|---|---|
+| Environment: Docker, Spark, Kafka | Working |
+| Dataset: 18 CSV files, about 31 GB | Downloaded, checksums passed |
+| Data preparation | Written, tested on made-up rows |
+| Logistic Regression and Random Forest | Written, tested on made-up rows |
+| Kafka replay and live scoring | Written, tested on made-up rows |
+| First run on real data | Next |
+| XGBoost, dashboard, unseen-day test, throughput test | Planned |
 
-Afterwards: `docker compose down`
+## Run it
+
+You need Docker Desktop, about 40 GB of free disk space, and the dataset.
+
+1. Get the CSV archives from the
+   [CICDDoS2019 page](https://www.unb.ca/cic/datasets/ddos-2019.html) (free
+   registration). Extract both into `data/raw`, giving `data/raw/01-12` and
+   `data/raw/03-11`.
+2. Build the image and check the environment:
+
+   ```
+   docker compose build
+   docker compose run --rm spark python src/check_env.py
+   ```
+
+3. Prepare the data, then train:
+
+   ```
+   docker compose run --rm spark python src/prepare_data.py
+   docker compose run --rm spark python src/train.py
+   ```
+
+   Add `--days 01-12` to the first command to prepare one day only.
+
+4. Run the live demo:
+
+   ```
+   docker compose up -d --wait kafka
+   docker compose run --rm spark python src/stream_score.py
+   ```
+
+   When it prints `READY`, open a second terminal:
+
+   ```
+   docker compose run --rm spark python src/replay.py --rate 200 --rows 5000
+   ```
+
+   Stop Kafka afterwards with `docker compose down`.
+
+**No dataset?** The unit tests use small made-up rows:
+
+```
+docker compose run --rm spark python -m unittest discover -s tests
+```
+
+## Repository
+
+| Path | Contents |
+|---|---|
+| `src/prepare_data.py` | Cleans the CSVs, samples each attack type, saves Parquet |
+| `src/train.py` | Trains and evaluates the models with a time-based split |
+| `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
+| `src/stream_score.py` | Scores flows live and reports latency |
+| `src/check_env.py`, `src/check_kafka.py` | Environment and Kafka checks |
+| `tests/` | Unit tests and a made-up data generator |
+| `docs/architecture.md` | Design and evaluation decisions |
+| `docs/dataset.md` | Dataset source, size and quirks |
+| `docs/paper-notes.md` | Problems found in the base paper |
+| `docs/progress.md`, `docs/tasks.md` | Work log and plan |
+| `CLAUDE.md`, `docs/handoff.md` | Instructions and notes for Claude, the AI assistant used to build this |
+
+The dataset, trained models and the paper's PDF are not in the repository.
+
+## References
+
+- J. Ahmad et al., "DDoS Attacks Detection and Prevention on Real-Time Streaming Data
+  Using Machine Learning Methods With Kafka and Apache Spark," *IEEE Access*, vol. 14,
+  2026. [doi:10.1109/ACCESS.2026.3696041](https://doi.org/10.1109/ACCESS.2026.3696041)
+- I. Sharafaldin, A. H. Lashkari, S. Hakak and A. A. Ghorbani, "Developing Realistic
+  Distributed Denial of Service (DDoS) Attack Dataset and Taxonomy," *IEEE ICCST*, 2019.
+- Flow counts: [arXiv:2306.17190](https://arxiv.org/abs/2306.17190), Table III.

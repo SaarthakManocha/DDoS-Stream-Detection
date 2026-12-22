@@ -36,3 +36,11 @@ Written, tested on made-up rows only (T4 and T5 stay open until they run on real
 The chat rechecked the paper's Table 4 from the page image; paper-notes.md stands.
 
 Next: T3 on 01-12 once the chat confirms it is extracted, then T4, then T5 with the real model.
+
+## 2026-12-22 (Claude chat, afternoon)
+- T1 done. Both archives downloaded; every CSV passed the zip checksum.
+  01-12: 11 CSVs, 22.3 GB. 03-11: 7 CSVs, 8.7 GB.
+- The chat reran the 4 unit tests: all pass.
+- README rewritten and the repository set up on GitHub.
+
+Next: T3 on both days, then T4 on 01-12, then review in the chat before going further.

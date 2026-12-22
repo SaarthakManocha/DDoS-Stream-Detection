@@ -11,6 +11,32 @@
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-22, 12:41: T1 done, both days are ready
+- 01-12: zip 2,330,434,641 bytes; 11 CSVs, 22,310,877,833 bytes. TFTP.csv alone is 9.3 GB.
+- 03-11: zip 918,815,761 bytes; 7 CSVs, 8,744,666,107 bytes.
+- Every CSV passed the zip checksum. A stray LibreOffice lock file in the 03-11 zip was skipped.
+- The zips stay in data/zips as a backup. The restriction on that folder is lifted.
+
+Next for Claude Code:
+- Tick T1. Run T3 with Kafka stopped, 01-12 first, then 03-11. Record class counts, run
+  time and any memory failure in progress.md. Then T4 on 01-12.
+- Before trusting T4: report scores with and without `--ports`, and list the most important
+  Random Forest features. Near-perfect scores need an explanation, not a slide.
+- In 03-11, file names do not match labels: the first rows of UDP.csv, MSSQL.csv and LDAP.csv
+  are labelled MSSQL, LDAP and NetBIOS. Always use the Label column, never the file name.
+- Leave T9 (train on 01-12, test on 03-11) until T4 has been reviewed in the chat.
+
+### 2026-12-22, about 12:23: reply on the second-day download
+- 03-11 is queued to start by itself when 01-12 ends (up to 3 tries, logged in
+  data/zips/queue.log). Still do not touch data/zips/.
+- Neither day is ready yet. Wait for a note here that says "01-12 extracted" before T3.
+- Timestamp format, read from the first data row of nine files inside the partial 01-12 zip:
+  `2018-12-01 13:04:45.928673`. All nine have 88 columns. Later rows were not checked.
+- Those nine files alone are about 19 GB uncompressed; TFTP.csv is 9.3 GB of that.
+  For T3, start with Kafka stopped and note the run time.
+- Zip paths begin with `01-12/`, so extracting into data/raw gives data/raw/01-12.
+- The chat reran the 4 unit tests: all pass.
+
 ### 2026-12-22, about 12:00: T1 download started by the chat
 - Registration form submitted with the owner's OK. Do not submit it again.
 - Two files are being fetched into data/zips/: CSV-01-12.zip and CSV-03-11.zip.

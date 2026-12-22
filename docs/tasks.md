@@ -3,7 +3,7 @@
 ## Before 4 January
 - [x] T0 (owner) Install and open Docker Desktop.
       Done when: `docker run hello-world` works.
-- [ ] T1 Get CSV archives (see dataset.md). Needs owner's OK for the form.
+- [x] T1 Get CSV archives (see dataset.md). Needs owner's OK for the form.
       Done when: CSVs are in data/raw/01-12 and data/raw/03-11; sizes noted in progress.md.
 - [x] T2 `docker compose build`.
       Done when: PySpark starts inside the container.
