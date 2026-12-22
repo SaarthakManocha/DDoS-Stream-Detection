@@ -1,0 +1,11 @@
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    ports:
+      - "9092:9092"
+  spark:
+    build: .
+    volumes:
+      - .:/app
+    ports:
+      - "4040:4040"
