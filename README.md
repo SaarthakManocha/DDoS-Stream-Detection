@@ -60,7 +60,8 @@ generates or sends attack traffic.
 ## Preliminary results (not yet reviewed)
 
 Trained on the earliest 70% of each attack type on day 01-12 and tested on the latest 30%:
-330,030 attack and 17,059 benign flows. Ports, addresses and times are not used. Seed 42.
+330,030 attack and 17,059 benign flows. Ports, IP addresses and
+timestamps are not used; flow duration and packet timing are. Seed 42.
 
 | Model | Benign recall | False positive rate | Attack recall | WebDDoS recall (132 flows) |
 |---|---|---|---|---|
@@ -71,7 +72,8 @@ Trained on the earliest 70% of each attack type on day 01-12 and tested on the l
 
 **Read these with care.** The single rule already catches at least 98% of nine of the twelve
 attack types, so the high scores mostly show that these attacks are easy to tell apart in this
-dataset. 75% of the test attack flows also repeat a training flow exactly; scores barely change
+dataset. It catches no Syn or UDPLag flows, yet both models score at least 0.999 on those, which
+is not explained yet. 75% of the test attack flows also repeat a training flow exactly; scores barely change
 without them. Training and testing share a day and attack types, so this is not evidence that
 the models detect new attacks. The unseen-day test will check that. Full reports:
 [without ports](docs/results/01-12.json), [with ports](docs/results/01-12_ports.json),

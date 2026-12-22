@@ -77,8 +77,10 @@ Precision and F1 depend on the sampling. Do not put these scores on a slide with
   destination_port is third (0.095).
 - `python src/explain_scores.py` (seed 42, about 3 min): 74.8% of test attack flows repeat a training
   flow exactly. On the rest only, Random Forest still gets attack recall 0.9988, FPR 0.0001.
+  88% of those flows are NTP, TFTP, UDP and SSDP. Logistic Regression drops on DNS: 0.986 to 0.926.
 - The same script: the single rule min_packet_length > 56.5 gets benign recall 0.9798 and
   catches at least 98% of nine attack types, but no Syn, UDPLag or WebDDoS. So most of the task is easy here.
+  Why both models still score at least 0.999 on Syn and UDPLag is not explained yet.
 - WebDDoS is the real weakness, and with 132 test flows its recall is uncertain.
 - Same day and same attack types on both sides: this does not show the models work on new traffic.
 

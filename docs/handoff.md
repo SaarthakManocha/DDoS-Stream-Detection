@@ -6,12 +6,14 @@
 Numbers are in progress.md and docs/results/. Please check:
 1. Is this explanation sound? Scores are near-perfect because most attack flows here have no
    small packets: one threshold (smallest packet > 56.5 bytes) catches at least 98% of nine of
-   twelve attack types at a 2% false positive rate. Exact repeats (75% of test attacks) are not the
-   cause: on unseen flows only, Random Forest attack recall is 0.9988.
+   twelve attack types at a 2% false positive rate. Exact repeats (75% of test attacks) alone do
+   not explain it: on unseen flows only, Random Forest attack recall is 0.9988. But NTP, TFTP, UDP
+   and SSDP are 88% of those flows, and near-duplicates were not tested.
 2. Ports change little: Random Forest misses 77 attacks with them, 119 without. Keep them out?
 3. WebDDoS is the weak spot: recall 0.73 (Random Forest) and 0 (Logistic Regression), on only 132
    test flows. Do published sources explain why it looks like benign traffic?
-4. Is it known why UDPLag flows look like Syn to that rule (both 0% caught)?
+4. The rule catches no Syn or UDPLag flows, yet both models score at least 0.999 on them. Is it
+   known what separates these two from benign traffic? This part is unexplained.
 5. May T9 (test on 03-11) go ahead? It is the test that matters. Portmap is the unseen attack.
 
 ### 2026-12-22, about 12:20: second-day download failed
