@@ -4,9 +4,9 @@ A Kafka and Spark pipeline that classifies network flows as benign or DDoS attac
 first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
-> **Status, 22 December 2026:** the pipeline code is written and tested on made-up
-> rows, and the full dataset is downloaded. It has not yet run on the real data, so
-> there are no detection results to report. See [progress](docs/progress.md) and
+> **Status, 23 December 2026:** both days of the real dataset, 70.4 million flows, are
+> cleaned and sampled. The models have not been evaluated on it yet, so there are no
+> detection results to report. See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -51,10 +51,10 @@ generates or sends attack traffic.
 |---|---|
 | Environment: Docker, Spark, Kafka | Working |
 | Dataset: 18 CSV files, about 31 GB | Downloaded, checksums passed |
-| Data preparation | Written, tested on made-up rows |
+| Data preparation | Done on real data: 70,427,637 flows read, 1,814,827 kept ([counts](docs/processed_counts.csv)) |
 | Logistic Regression and Random Forest | Written, tested on made-up rows |
 | Kafka replay and live scoring | Written, tested on made-up rows |
-| First run on real data | Next |
+| First training run on real data | Next |
 | XGBoost, dashboard, unseen-day test, throughput test | Planned |
 
 ## Run it
@@ -107,6 +107,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | Path | Contents |
 |---|---|
 | `src/prepare_data.py` | Cleans the CSVs, samples each attack type, saves Parquet |
+| `src/check_prepared.py` | Checks the prepared data for gaps and unreadable times |
 | `src/train.py` | Trains and evaluates the models with a time-based split |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
 | `src/stream_score.py` | Scores flows live and reports latency |

@@ -7,7 +7,7 @@
       Done when: CSVs are in data/raw/01-12 and data/raw/03-11; sizes noted in progress.md.
 - [x] T2 `docker compose build`.
       Done when: PySpark starts inside the container.
-- [ ] T3 Review and run src/prepare_data.py on real data.
+- [x] T3 Review and run src/prepare_data.py on real data.
       Done when: docs/processed_counts.csv holds the class counts for both days.
 - [ ] T4 Logistic Regression and Random Forest baselines.
       Done when: one command prints confusion matrix, attack precision/recall/F1,

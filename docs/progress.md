@@ -44,3 +44,16 @@ Next: T3 on 01-12 once the chat confirms it is extracted, then T4, then T5 with 
 - README rewritten and the repository set up on GitHub.
 
 Next: T3 on both days, then T4 on 01-12, then review in the chat before going further.
+
+## 2026-12-23 (Claude Code, third session)
+T3 done on real data, Kafka stopped, default 3 GB driver. No memory failure.
+- `docker compose run --rm spark python src/prepare_data.py --days 01-12` (seed 42): 21 min 6 s.
+  50,063,112 flows read, 1,156,953 kept.
+- The same with `--days 03-11`: 7 min 33 s. 20,364,525 flows read, 657,874 kept.
+- Counts per attack: docs/processed_counts.csv. Its run_date is 2026-12-22 because the
+  container's clock is UTC; it was after midnight in India.
+- Checks: rows read equal the CSV line counts minus headers on both days. All benign flows kept, no
+  blank labels. `src/check_prepared.py`: no unreadable timestamps; only the two rate columns have gaps.
+- Inbound is 1 for nearly every attack flow but for only 17% (01-12) and 20% (03-11) of benign
+  flows. It gives the label away, so leaving it out of the features was right.
+- 5 unit tests pass.
