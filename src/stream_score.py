@@ -6,6 +6,7 @@ Waits up to --wait seconds for the first flow, then stops after --idle seconds w
 """
 import argparse
 import os
+import statistics
 import tempfile
 import time
 
@@ -31,7 +32,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--broker", default="kafka:9092")
     ap.add_argument("--topic", default="flows")
-    ap.add_argument("--model", default="data/models/01-12/random_forest")
+    ap.add_argument("--model", default="data/models/01-12_to_03-11/logistic_regression")
     ap.add_argument("--trigger", default="1 second")
     ap.add_argument("--wait", type=int, default=600)
     ap.add_argument("--idle", type=int, default=60)
@@ -60,7 +61,7 @@ def main():
              .select("f.*", "sent"))
     scored = model.transform(flows).select("sent", "source_ip", "attack", "is_attack", "prediction")
 
-    state = {"last": time.time(), "total": 0, "wrong": 0}
+    state = {"last": time.time(), "total": 0, "missed": 0, "false_alarms": 0, "waits": []}
 
     def report(batch, batch_id):
         rows = batch.collect()  # one small batch, not the whole stream
@@ -70,11 +71,13 @@ def main():
         now = time.time()
         waits = sorted(now - r["sent"].timestamp() for r in rows)
         flagged = sum(r["prediction"] == 1 for r in rows)
-        wrong = sum(r["prediction"] != r["is_attack"] for r in rows)
-        state.update(last=now, total=state["total"] + len(rows), wrong=state["wrong"] + wrong)
+        missed = sum(r["is_attack"] == 1 and r["prediction"] == 0 for r in rows)
+        false_alarms = sum(r["is_attack"] == 0 and r["prediction"] == 1 for r in rows)
+        state.update(last=now, total=state["total"] + len(rows), missed=state["missed"] + missed,
+                     false_alarms=state["false_alarms"] + false_alarms, waits=state["waits"] + waits)
         r = rows[-1]
-        print(f"batch {batch_id:>4} | flows {len(rows):>5} | flagged {flagged:>5} | wrong {wrong:>4}"
-              f" | latency median {waits[len(waits) // 2]:.2f}s max {waits[-1]:.2f}s"
+        print(f"batch {batch_id:>4} | flows {len(rows):>5} | flagged {flagged:>5} | wrong {missed + false_alarms:>4}"
+              f" | latency median {statistics.median(waits):.2f}s max {waits[-1]:.2f}s"
               f" | last: {r['source_ip']} -> {'ATTACK' if r['prediction'] == 1 else 'benign'}"
               f" (truth: {r['attack']})", flush=True)
 
@@ -96,7 +99,9 @@ def main():
     spark.stop()
     if not state["total"]:
         raise SystemExit(f"FAIL no flows arrived within {args.wait}s")
-    print(f"DONE scored {state['total']:,} flows, {state['wrong']:,} wrong")
+    print(f"DONE scored {state['total']:,} flows, {state['missed'] + state['false_alarms']:,} wrong"
+          f" ({state['missed']:,} missed attacks, {state['false_alarms']:,} false alarms)"
+          f" | latency median {statistics.median(state['waits']):.2f}s max {max(state['waits']):.2f}s")
 
 
 if __name__ == "__main__":

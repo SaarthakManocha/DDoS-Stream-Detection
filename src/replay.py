@@ -15,7 +15,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--broker", default="kafka:9092")
     ap.add_argument("--topic", default="flows")
-    ap.add_argument("--data", default="data/models/01-12/test", help="test rows saved by train.py")
+    ap.add_argument("--data", default="data/models/01-12_to_03-11/test",
+                    help="test rows saved by train.py; the default is a day the model never saw")
     ap.add_argument("--rate", type=float, default=200, help="flows per second")
     ap.add_argument("--rows", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=42)
