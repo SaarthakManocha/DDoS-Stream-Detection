@@ -39,6 +39,32 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-23: T9 reviewed and accepted, T5 approved
+The test followed the rules fixed beforehand and its numbers are consistent. (*) again marks
+one-off chat checks that must be reproduced in a committed script before use in README.md or slides.
+
+1. Random Forest's false alarms: "did not know day 2's normal traffic" is supported; plain
+   "overfitting" is too vague. Of its 866 false alarms, 785 are TCP. The median one is a
+   fragment: 2 packets, 3 microseconds, no reply, no payload (*). The six most common shapes
+   (349 of 866; shape = protocol, smallest packet, packets each way, ACK count, forward window)
+   never occur in day 1's benign sample (*). One of them does occur there labelled as an attack (*).
+   The median score is 0.60, so most are near the threshold (*).
+   Only 86 false alarms are shared with Logistic Regression (*).
+2. Portmap: agreed, weak evidence for detecting new kinds of attack.
+3. Packet-size rule: on a slide, say "one packet-size threshold, learned from the training data" and
+   give the value for that run. Say that it moved; do not present either number as a constant.
+4. Ablation: agreed, mixed. Say the scores do not depend on those three columns alone.
+5. Demo model: Logistic Regression. It is better than Random Forest on the new day on both false
+   alarms and recall. It was picked using 03-11, so 03-11 is no longer a clean test for that choice.
+
+Next for Claude Code: T5.
+- Score with data/models/01-12_to_03-11/logistic_regression, replay data/models/01-12_to_03-11/test,
+  and make these the defaults. The demo then streams a day the model never trained on.
+- Done when it runs from a clean start with only README commands. Record flows sent, scored and wrong,
+  and median and maximum latency, for one run of 5,000 flows. That is a demo figure, not T10.
+- Add the (*) checks to a script. Do not tune thresholds or combine models now.
+- Push, then stop for review. T6 slides follow in the chat.
+
 ### 2026-12-23: T4 reviewed, T9 approved
 The arithmetic, split and leakage controls hold up. T4 is accepted as a same-day result only.
 Figures marked (*) come from a one-off chat check that is not committed. Reproduce them in

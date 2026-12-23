@@ -7,7 +7,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > **Status, 23 December 2026:** both days of the real dataset, 70.4 million flows, are
 > cleaned and sampled. Two baseline models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
-> rise. The unseen-day result is preliminary. See [progress](docs/progress.md) and
+> rise. See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -54,7 +54,7 @@ generates or sends attack traffic.
 | Dataset: 18 CSV files, about 31 GB | Downloaded, checksums passed |
 | Data preparation | Done on real data: 70,427,637 flows read, 1,814,827 kept ([counts](docs/processed_counts.csv)) |
 | Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 |
-| Unseen-day test: train on 01-12, test on 03-11 | Done on real data (preliminary) |
+| Unseen-day test: train on 01-12, test on 03-11 | Done on real data |
 | Kafka replay and live scoring | Written, tested on made-up rows |
 | XGBoost, dashboard, throughput test | Planned |
 
@@ -86,7 +86,7 @@ the models detect new attacks. The unseen-day test below is a stricter check. Fu
 [explanation](docs/results/01-12_explained.json),
 [per attack](docs/results/01-12_explained_attacks.json).
 
-## Unseen-day results (preliminary, not yet reviewed)
+## Unseen-day results (reviewed 23 December 2026)
 
 Trained on all of 01-12 and tested on all of 03-11: 600,909 attack and 56,965 benign flows.
 The settings and the rules for this test were fixed before the scores were seen. Seed 42.
