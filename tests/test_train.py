@@ -44,6 +44,12 @@ class Train(unittest.TestCase):
         self.assertEqual(train.seen_in_training(early, late, ["a", "b"]),
                          {"attack": 0.5, "benign": 0.0})
 
+    def test_tree_rule_names_columns(self):
+        class Tree:
+            toDebugString = "Tree of depth 1\n  If (feature 1 <= 5.0)\n  Else (feature 10 > 5.0)\n"
+        names = [f"c{i}" for i in range(11)]
+        self.assertEqual(train.tree_rule(Tree, names), ["If (c1 <= 5.0)", "Else (c10 > 5.0)"])
+
     def test_metrics_from_known_counts(self):
         r = train.score(tp=80, fp=5, tn=15, fn=20)
         self.assertEqual((r["attack_precision"], r["attack_recall"]), (0.9412, 0.8))

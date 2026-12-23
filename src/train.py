@@ -1,7 +1,7 @@
 """Stage 2: train Logistic Regression and Random Forest and compare them with "always attack".
 
 Run: docker compose run --rm spark python src/train.py
-Unseen day (T9): add --test-day 03-11
+Unseen day (T9): add --test-day 03-11, and --no-fingerprints for the ablation
 
 Default split: the earliest 70% of each attack type trains, the latest 30% tests. A random
 split would put near-identical flows on both sides. One cut across the whole day would put
@@ -11,10 +11,12 @@ import argparse
 import datetime
 import json
 import os
+import re
 import sys
 
 from pyspark.ml import Pipeline
-from pyspark.ml.classification import LogisticRegression, RandomForestClassifier
+from pyspark.ml.classification import (DecisionTreeClassifier, LogisticRegression,
+                                       RandomForestClassifier)
 from pyspark.ml.feature import Imputer, VectorAssembler
 from pyspark.sql import SparkSession, Window, functions as F
 
@@ -22,6 +24,9 @@ from pyspark.sql import SparkSession, Window, functions as F
 NOT_FEATURES = {"flow_id", "source_ip", "destination_ip", "timestamp", "simillarhttp", "inbound",
                 "label", "attack", "is_attack", "day"}
 PORTS = {"source_port", "destination_port"}
+# TCP window and header sizes come from the sender's software, so they may identify the attack
+# tool instead of the attack. The ablation leaves them out.
+FINGERPRINTS = {"init_win_bytes_forward", "init_win_bytes_backward", "min_seg_size_forward"}
 
 
 def split_by_time(df, train_share):
@@ -93,6 +98,12 @@ def top_features(model, features, k=15):
     return {name: round(float(v), 4) for name, v in pairs[:k]}
 
 
+def tree_rule(tree, features):
+    """A small decision tree as text, with column names instead of feature numbers."""
+    text = re.sub(r"feature (\d+)", lambda m: features[int(m[1])], tree.toDebugString)
+    return [line.strip() for line in text.splitlines()[1:] if line.strip()]
+
+
 def show(name, r):
     print(f"\n{name}\n                 predicted attack  predicted benign"
           f"\n  actual attack  {r['tp']:>16,}  {r['fn']:>16,}"
@@ -102,6 +113,8 @@ def show(name, r):
     if "recall_by_attack" in r:
         print("  recall by attack: " + ", ".join(f"{a} {v} (of {r['test_rows_by_attack'][a]:,})"
                                                   for a, v in r["recall_by_attack"].items()))
+    if "rule" in r:
+        print("  rule: " + " / ".join(r["rule"]))
     if "top_features" in r:
         print("  top features: " + ", ".join(f"{f} {v}" for f, v in r["top_features"].items()))
 
@@ -113,6 +126,8 @@ def main():
     ap.add_argument("--test-day", help="train on all of --day and test on all of this day")
     ap.add_argument("--train-share", type=float, default=0.7)
     ap.add_argument("--ports", action="store_true", help="also use source and destination port")
+    ap.add_argument("--no-fingerprints", action="store_true",
+                    help="leave out " + ", ".join(sorted(FINGERPRINTS)))
     ap.add_argument("--models", default="data/models")
     ap.add_argument("--results", default="docs/results")
     ap.add_argument("--seed", type=int, default=42)
@@ -132,6 +147,8 @@ def main():
         train, test = split_by_time(df, args.train_share)
 
     skip = NOT_FEATURES if args.ports else NOT_FEATURES | PORTS
+    if args.no_fingerprints:
+        skip = skip | FINGERPRINTS
     names = [c for c in df.columns if c not in skip and c in test.columns]
     filled = train.agg(*[F.count(c).alias(c) for c in names]).first()
     features = [c for c in names if filled[c]]  # a column with no values has no median
@@ -140,14 +157,15 @@ def main():
 
     # The test rows are saved so that the live demo replays flows the model never saw.
     run = (f"{args.day}_to_{args.test_day}" if args.test_day else args.day) \
-        + ("_ports" if args.ports else "")
+        + ("_ports" if args.ports else "") + ("_no_fingerprints" if args.no_fingerprints else "")
     test_path = os.path.join(args.models, run, "test")
     test.write.mode("overwrite").parquet(test_path)
     test = spark.read.parquet(test_path).cache()
 
-    filled_cols = [f"{c}_filled" for c in features]
     common = {"featuresCol": "features", "labelCol": "is_attack", "weightCol": "weight"}
     models = {
+        # One threshold on the smallest packet, learned here: how far does the easiest rule get?
+        "packet_size_rule": DecisionTreeClassifier(maxDepth=1, seed=args.seed, **common),
         "logistic_regression": LogisticRegression(maxIter=100, **common),
         "random_forest": RandomForestClassifier(numTrees=50, maxDepth=10, seed=args.seed, **common),
     }
@@ -162,13 +180,19 @@ def main():
     show("always_attack", report["results"]["always_attack"])
 
     for name, classifier in models.items():
+        cols = ["min_packet_length"] if name == "packet_size_rule" else features
+        if not set(cols) <= set(features):
+            continue  # the made-up test rows have no such column
+        filled_cols = [f"{c}_filled" for c in cols]
         # One pipeline holds cleaning and model, so streaming cannot prepare data differently.
         pipeline = Pipeline(stages=[
-            Imputer(strategy="median", inputCols=features, outputCols=filled_cols),
+            Imputer(strategy="median", inputCols=cols, outputCols=filled_cols),
             VectorAssembler(inputCols=filled_cols, outputCol="features"), classifier])
         model = pipeline.fit(train)
         model.write().overwrite().save(os.path.join(args.models, run, name))
         report["results"][name] = evaluate(model.transform(test))
+        if name == "packet_size_rule":
+            report["results"][name]["rule"] = tree_rule(model.stages[-1], cols)
         if name == "random_forest":
             report["results"][name]["top_features"] = top_features(model, features)
         show(name, report["results"][name])
