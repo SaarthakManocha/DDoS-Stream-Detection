@@ -23,7 +23,7 @@ Real-Time Streaming Data Using Machine Learning Methods With Kafka and Apache Sp
   on benign recall, false positive rate and recall for each attack type.
 - **The paper's figures are not used as targets.** Its reported metrics do not match
   its own confusion matrices. See [paper notes](docs/paper-notes.md).
-- **Unseen traffic matters.** A planned test trains on one capture day and tests on
+- **Unseen traffic matters.** A second test trains on one capture day and tests on
   the other, which includes an attack type missing from the first.
 
 ## How it works

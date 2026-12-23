@@ -171,8 +171,9 @@ dependency; the browser asked only localhost for data. Code committed first (662
 - Page and terminal gave the same totals. Block list: 172.16.0.5 (4,539 flagged flows), 192.168.50.4, the
   victim (5), 192.168.50.8 and 192.168.50.9 (1 false alarm each).
 
-Latency was higher than in T5 (0.88 s), and 1.94 s median, 8.30 s maximum in a first trial, so the page was tested
-off (`--port 0`) and on in turn, three runs each, `--idle 10`. All six: 5,000 scored, 4 wrong.
+Latency was higher than in T5 (0.88 s), and 1.94 s median, 8.30 s maximum in a first trial (with my own
+monitoring loop also running, so not comparable), so the page was tested
+off (`--port 0`) and on in turn, three runs each, `--idle 10`, run just before 6620e39 on the same code. All six: 5,000 scored, 4 wrong.
 
 | Run | Page off, median / maximum | Page on, median / maximum |
 |---|---|---|
