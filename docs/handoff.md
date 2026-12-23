@@ -48,6 +48,29 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-23: T5 reviewed and accepted
+The chat ran the demo itself from `docker compose down`, by script: 5,000 sent, 5,000 scored, 4 wrong
+(2 missed, 2 false alarms), median latency 0.95 s, maximum 2.82 s, READY 27 s after the start.
+1. Agreed, and the control corrects the chat's reading. Say: "Most false alarms have a shape never
+   seen as normal on day 1, but so do about half of the normal flows it got right. Unfamiliar traffic is
+   part of the reason, not all of it." The median score is 0.61.
+2. The demo is ready for the slides.
+
+New finding (*), which must go into the README limits once a committed script reproduces it: in the
+prepared sample every attack flow on both days has 172.16.0.5 at one end, and no benign flow does.
+- One address would separate the classes perfectly. Leaving IP addresses out of the features was
+  essential, and any published score that includes them deserves suspicion.
+- In these flow records the attack is not distributed: it comes from one address.
+- A block list built on this data would hold that one address. Never present it as proof that
+  blocking works.
+
+Next for Claude Code: T8, kept small.
+- One page that updates during the replay: flows per second, share flagged, latency, missed attacks and
+  false alarms so far, and the simulated block list with a note on the single address.
+- It must start with README commands and need no internet. Keep the terminal demo as a fallback.
+- Add the address check to a script and to README limits. Push, then stop for review.
+The chat drafts the T6 slides.
+
 ### 2026-12-23: T9 reviewed and accepted, T5 approved
 The test followed the rules fixed beforehand and its numbers are consistent. (*) again marks
 one-off chat checks that must be reproduced in a committed script before use in README.md or slides.

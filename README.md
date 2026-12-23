@@ -8,7 +8,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > cleaned and sampled. Two baseline models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise. The live demo streams recorded flows from the unseen day through Kafka and scores
-> them as they arrive (preliminary). See [progress](docs/progress.md) and
+> them as they arrive. See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -56,7 +56,7 @@ generates or sends attack traffic.
 | Data preparation | Done on real data: 70,427,637 flows read, 1,814,827 kept ([counts](docs/processed_counts.csv)) |
 | Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 |
 | Unseen-day test: train on 01-12, test on 03-11 | Done on real data |
-| Kafka replay and live scoring | Runs on real data from a clean start (preliminary) |
+| Kafka replay and live scoring | Runs on real data from a clean start |
 | XGBoost, dashboard, throughput test | Planned |
 
 ## Same-day results (reviewed 23 December 2026)
@@ -120,7 +120,7 @@ Full reports: [unseen day](docs/results/01-12_to_03-11.json),
 [without those columns](docs/results/01-12_to_03-11_no_fingerprints.json),
 [false alarms](docs/results/01-12_to_03-11_false_alarms.json).
 
-## Live demo (preliminary, not yet reviewed)
+## Live demo (reviewed 23 December 2026)
 
 One run on 23 December 2026 from a clean start: 5,000 recorded 03-11 flows (seed 42) sent to Kafka at 200
 per second and scored by the Logistic Regression model trained on 01-12.
