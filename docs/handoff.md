@@ -2,6 +2,20 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-23: T9 done by your rules, needs your review
+All (*) figures were reproduced: docs/results/01-12_explained_attacks.json. T9 numbers are in
+progress.md and docs/results/01-12_to_03-11*.json. Nothing was changed after seeing the scores.
+1. Random Forest was better on the same day and is worse on the new one (FPR 0.0001 to 0.0152,
+   Logistic Regression 0.0012 to 0.0065). Is overfitting to day 1's benign traffic a fair reading?
+   I have not tested it.
+2. Portmap recall is 0.998 to 0.999, but the packet-size rule gets 0.903, almost the same as on NetBIOS
+   (0.904). I call this weak evidence for detecting new attacks. Do you agree?
+3. The packet-size threshold moved from 56.5 (70% of 01-12) to 211.5 (all of 01-12). So the rule is
+   not one stable number. How should a slide put this?
+4. The ablation is mixed: Random Forest misses more (1,351 to 3,005, mostly Syn) but raises fewer
+   false alarms (866 to 606). Logistic Regression gets slightly worse on both.
+5. Which model should the T5 demo use? stream_score.py now defaults to the same-day Random Forest.
+
 ### 2026-12-23: T3 and T4 done, T4 needs your review
 Numbers are in progress.md and docs/results/. Please check:
 1. Is this explanation sound? Scores are near-perfect because most attack flows here have no

@@ -5,9 +5,9 @@ first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
 > **Status, 23 December 2026:** both days of the real dataset, 70.4 million flows, are
-> cleaned and sampled, and two baseline models are trained on the first day. Their
-> same-day scores are near-perfect mainly because this dataset is easy to separate, so
-> they are preliminary and say nothing yet about unseen traffic. See [progress](docs/progress.md) and
+> cleaned and sampled. Two baseline models are tested on the day they were trained on and
+> on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
+> rise. The unseen-day result is preliminary. See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -53,9 +53,10 @@ generates or sends attack traffic.
 | Environment: Docker, Spark, Kafka | Working |
 | Dataset: 18 CSV files, about 31 GB | Downloaded, checksums passed |
 | Data preparation | Done on real data: 70,427,637 flows read, 1,814,827 kept ([counts](docs/processed_counts.csv)) |
-| Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 (preliminary) |
+| Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 |
+| Unseen-day test: train on 01-12, test on 03-11 | Done on real data (preliminary) |
 | Kafka replay and live scoring | Written, tested on made-up rows |
-| XGBoost, dashboard, unseen-day test, throughput test | Planned |
+| XGBoost, dashboard, throughput test | Planned |
 
 ## Same-day results (reviewed 23 December 2026)
 
@@ -72,13 +73,46 @@ timestamps are not used; flow duration and packet timing are. Seed 42.
 
 **Read these with care.** The single rule already catches at least 98% of nine of the twelve
 attack types, so the high scores mostly show that these attacks are easy to tell apart in this
-dataset. It catches no Syn or UDPLag flows, yet both models score at least 0.999 on those, which
-is not explained yet. 75% of the test attack
+dataset. It catches no Syn or UDPLag flows, but those are simple too: against benign flows
+alone, two thresholds (ACK flag set, initial TCP window at most 7016) catch 0.9991 of Syn with no
+false alarms, and a depth-2 tree catches 0.997 of UDPLag at a false positive rate of 0.081. The Syn
+window is likely a fingerprint of the attack tool, not of SYN floods in general. WebDDoS can be
+separated as well (depth-3 tree: recall 1.00, false positive rate 0.009); the models neglect it
+because it is so rare. 75% of the test attack
 flows also repeat a training flow exactly. Without them, overall scores barely change, but
 Logistic Regression recall falls from 0.986 to 0.926 on DNS and from 0.999 to 0.964 on Syn. Training and testing share a day and attack types, so this is not evidence that
-the models detect new attacks. The unseen-day test will check that. Full reports:
+the models detect new attacks. The unseen-day test below is a stricter check. Full reports:
 [without ports](docs/results/01-12.json), [with ports](docs/results/01-12_ports.json),
-[explanation](docs/results/01-12_explained.json).
+[explanation](docs/results/01-12_explained.json),
+[per attack](docs/results/01-12_explained_attacks.json).
+
+## Unseen-day results (preliminary, not yet reviewed)
+
+Trained on all of 01-12 and tested on all of 03-11: 600,909 attack and 56,965 benign flows.
+The settings and the rules for this test were fixed before the scores were seen. Seed 42.
+
+| Model | Benign recall | False positive rate | Attack recall | Portmap recall (99,599 flows) |
+|---|---|---|---|---|
+| Always attack | 0.0000 | 1.0000 | 1.0000 | 1.0000 |
+| One rule: smallest packet over 211.5 bytes | 0.9972 | 0.0028 | 0.8012 | 0.9031 |
+| Logistic Regression | 0.9935 | 0.0065 | 0.9994 | 0.9989 |
+| Random Forest | 0.9848 | 0.0152 | 0.9978 | 0.9984 |
+
+- **False alarms rise on the new day**, for Random Forest from 1 benign flow in 17,059 to 866 in
+  56,965. The better model on the same day is the worse one here.
+- **Portmap is the only attack type not seen in training.** Both models catch it, but so does the
+  one packet-size rule, nine times in ten. It is weak evidence of detecting new kinds of attack.
+- **UDPLag is the weakest type:** 0.94 (Logistic Regression) and 0.92 (Random Forest) of 1,873 flows.
+  It is different traffic on each day: 87% TCP on 01-12, 91% UDP on 03-11.
+- **69% of the test attack flows repeat a training flow exactly**, even across days.
+- **Without the TCP window and minimum segment size columns**, attack recall is 0.9989 (Logistic
+  Regression) and 0.9950 (Random Forest), with false positive rates of 0.0092 and 0.0106. The scores do
+  not rest on those three columns alone; other tool fingerprints may remain.
+- **Limits:** this is a new day in the same dataset, not a new network. DNS, NTP, SNMP, SSDP, TFTP and
+  WebDDoS do not occur on 03-11, so the WebDDoS weakness is not tested here.
+
+Full reports: [unseen day](docs/results/01-12_to_03-11.json),
+[without those columns](docs/results/01-12_to_03-11_no_fingerprints.json).
 
 ## Run it
 
@@ -100,9 +134,10 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    ```
    docker compose run --rm spark python src/prepare_data.py
    docker compose run --rm spark python src/train.py
+   docker compose run --rm spark python src/train.py --test-day 03-11
    ```
 
-   Add `--days 01-12` to the first command to prepare one day only.
+   The last command is the unseen-day test. Add `--days 01-12` to the first to prepare one day only.
 
 4. Run the live demo:
 
@@ -132,7 +167,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/prepare_data.py` | Cleans the CSVs, samples each attack type, saves Parquet |
 | `src/check_prepared.py` | Checks the prepared data for gaps and unreadable times |
 | `src/train.py` | Trains and evaluates the models with a time-based split |
-| `src/explain_scores.py` | Checks why the scores are high: repeated flows and simple rules |
+| `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
 | `src/stream_score.py` | Scores flows live and reports latency |
 | `src/check_env.py`, `src/check_kafka.py` | Environment and Kafka checks |

@@ -1,9 +1,9 @@
 {
-  "command": "python src/explain_scores.py",
-  "date": "2026-12-22",
+  "command": "python src/explain_scores.py --part scores",
+  "date": "2026-12-23",
   "seed": 42,
-  "distinct_attack_rows_in_train": 227137,
   "attack_rows_in_train": 770060,
+  "distinct_attack_rows_in_train": 227137,
   "unseen_rows_only": {
     "logistic_regression": {
       "tp": 82694,

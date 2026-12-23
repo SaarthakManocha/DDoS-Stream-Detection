@@ -19,6 +19,6 @@
 ## After 4 January
 - [ ] T7  XGBoost (`xgboost.spark`; add dependencies to requirements.txt).
 - [ ] T8  Dashboard: attack rate, latency, simulated block list.
-- [ ] T9  Unseen-day test: train on 01-12, test on 03-11, report per attack type.
+- [x] T9  Unseen-day test: train on 01-12, test on 03-11, report per attack type.
 - [ ] T10 Throughput test: latency against input rate.
 - [ ] T11 Final report and slides.

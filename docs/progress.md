@@ -85,3 +85,48 @@ Precision and F1 depend on the sampling. Do not put these scores on a slide with
 - Same day and same attack types on both sides: this does not show the models work on new traffic.
 
 Next: the chat reviews T4. T5 and T9 have not been started.
+
+## 2026-12-23 (Claude Code, fourth session)
+The chat's starred checks are in `src/explain_scores.py --part attacks` (seed 42, under 2 min) and all
+match its figures. Against benign only, tested on the latest 30% of 01-12: Syn depth 2 recall 0.9991,
+FPR 0; UDPLag depth 2 recall 0.997, FPR 0.081; WebDDoS depth 3 recall 1.00, FPR 0.009. Median initial
+forward window: Syn 5840 on both days, benign 253 and 256. UDPLag: 87% TCP on 01-12, 91% UDP on 03-11.
+
+T9 done, PRELIMINARY until the chat reviews it. Seed 42, 4 GB driver, no ports. The code was committed
+(5043471) before the run and nothing was changed after seeing the scores. First, a rerun of T4 with the new
+code gave exactly the committed T4 scores.
+Train: all of 01-12, 1,100,090 attack and 56,863 benign. Test: all of 03-11, 600,909 and 56,965.
+- Main: `src/train.py --day 01-12 --test-day 03-11`, 5 min 9 s.
+- Ablation: the same with `--no-fingerprints` (without init_win_bytes_forward, init_win_bytes_backward,
+  min_seg_size_forward), 4 min 40 s.
+
+| Run | Model | Benign recall | FPR | Attack precision | Attack recall | F1 |
+|---|---|---|---|---|---|---|
+| both | Always attack | 0 | 1 | 0.9134 | 1 | 0.9547 |
+| both | Packet-size rule (min_packet_length > 211.5) | 0.9972 | 0.0028 | 0.9997 | 0.8012 | 0.8895 |
+| main | Logistic Regression | 0.9935 | 0.0065 | 0.9994 | 0.9994 | 0.9994 |
+| main | Random Forest | 0.9848 | 0.0152 | 0.9986 | 0.9978 | 0.9982 |
+| ablation | Logistic Regression | 0.9908 | 0.0092 | 0.9991 | 0.9989 | 0.9990 |
+| ablation | Random Forest | 0.9894 | 0.0106 | 0.9990 | 0.9950 | 0.9970 |
+
+Recall per attack (flows in the test set):
+
+| Attack | Flows | Packet rule | LR | RF | LR ablation | RF ablation |
+|---|---|---|---|---|---|---|
+| ldap | 99,837 | 0.9996 | 0.9999 | 0.9999 | 0.9999 | 0.9999 |
+| mssql | 99,942 | 0.9998 | 0.9999 | 0.9999 | 0.9999 | 0.9999 |
+| netbios | 99,699 | 0.9036 | 0.9999 | 1.0000 | 0.9999 | 1.0000 |
+| portmap (unseen type) | 99,599 | 0.9031 | 0.9989 | 0.9984 | 0.9990 | 0.9984 |
+| syn | 100,104 | 0.0011 | 0.9990 | 0.9898 | 0.9956 | 0.9733 |
+| udp | 99,855 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| udplag | 1,873 | 0.9124 | 0.9413 | 0.9215 | 0.9450 | 0.9226 |
+
+What it shows, and what it does not:
+- Recall holds on the new day; false alarms do not. Random Forest flags 1.5% of benign flows, up from 0.01%.
+- Portmap is the only unseen attack type, and one packet-size threshold already catches 90% of it.
+- 69% of the test attack flows repeat a training flow exactly, across days.
+- UDPLag is different traffic on each day, so its recall compares unlike things.
+- The ablation removes three columns, not every fingerprint: header-length columns remain.
+- DNS, NTP, SNMP, SSDP, TFTP and WebDDoS are not on 03-11. This is a new day, not a new network.
+
+Next: the chat reviews T9. T5 has not been started.
