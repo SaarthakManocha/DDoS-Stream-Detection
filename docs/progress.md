@@ -130,3 +130,27 @@ What it shows, and what it does not:
 - DNS, NTP, SNMP, SSDP, TFTP and WebDDoS are not on 03-11. This is a new day, not a new network.
 
 Next: the chat reviews T9. T5 has not been started.
+
+## 2026-12-23 (Claude Code, fifth session)
+False-alarm checks: `src/explain_false_alarms.py` (no randomness, about 1 min). Of Random Forest's 866 false
+alarms on 03-11, 785 are TCP and 86 are shared with Logistic Regression. Medians: 2 packets, 3 microseconds,
+no reply, no payload, score 0.6065 (the review says 0.60; it rounds to 0.61). The six most common shapes
+cover 349 alarms; none is benign on 01-12, and one occurs there as an attack (72 sampled flows).
+Extra control: 93% of the false alarms have a shape never benign on 01-12, but so do 53% of the benign
+flows it got right. New shapes alone do not explain the alarms.
+
+T5 done, PRELIMINARY until the chat reviews it. Code committed first (a849835). Clean start with
+`docker compose down`, then only README commands. The two were started by a shell script that waited for
+READY, not typed into two terminals.
+- `src/stream_score.py` with its new defaults: Logistic Regression trained on 01-12.
+- `src/replay.py --rate 200 --rows 5000`: random flows from 03-11 (seed 42), replayed in time order.
+- Sent 5,000 in 25.0 s. Scored 5,000. Wrong 4: 2 missed attacks, 2 false alarms.
+- Latency: median 0.88 s, maximum 2.88 s (second batch, while Spark warmed up). READY came after 22 s.
+- This is one demo run, not T10. The model was picked using 03-11, so this is not a clean test of it.
+- Another project's Postgres container was running on the laptop at the time.
+
+Two failures on the way: PySpark's vector_to_array needs pandas, which is not in the image, and my
+replacement first needed a running Spark session at import. Both fixed without a new dependency.
+7 unit tests pass.
+
+Next: the chat reviews T5, then T6 slides.

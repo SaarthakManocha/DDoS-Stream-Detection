@@ -7,7 +7,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > **Status, 23 December 2026:** both days of the real dataset, 70.4 million flows, are
 > cleaned and sampled. Two baseline models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
-> rise. See [progress](docs/progress.md) and
+> rise. The live demo streams recorded flows from the unseen day through Kafka and scores
+> them as they arrive (preliminary). See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -55,7 +56,7 @@ generates or sends attack traffic.
 | Data preparation | Done on real data: 70,427,637 flows read, 1,814,827 kept ([counts](docs/processed_counts.csv)) |
 | Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 |
 | Unseen-day test: train on 01-12, test on 03-11 | Done on real data |
-| Kafka replay and live scoring | Written, tested on made-up rows |
+| Kafka replay and live scoring | Runs on real data from a clean start (preliminary) |
 | XGBoost, dashboard, throughput test | Planned |
 
 ## Same-day results (reviewed 23 December 2026)
@@ -100,6 +101,10 @@ The settings and the rules for this test were fixed before the scores were seen.
 
 - **False alarms rise on the new day**, for Random Forest from 1 benign flow in 17,059 to 866 in
   56,965. The better model on the same day is the worse one here.
+- **What the false alarms look like:** 785 of the 866 are TCP. The median one has 2 packets, lasts 3
+  microseconds and has no reply. Their median score is 0.61, close to the 0.5 threshold. The six most
+  common shapes (349 alarms) never occur in day 1's benign traffic. New shapes are only part of the
+  answer: 93% of the false alarms have one, but so do 53% of the benign flows it got right.
 - **Portmap is the only attack type not seen in training.** Both models catch it, but so does the
   one packet-size rule, nine times in ten. It is weak evidence of detecting new kinds of attack.
 - **UDPLag is the weakest type:** 0.94 (Logistic Regression) and 0.92 (Random Forest) of 1,873 flows.
@@ -112,7 +117,21 @@ The settings and the rules for this test were fixed before the scores were seen.
   WebDDoS do not occur on 03-11, so the WebDDoS weakness is not tested here.
 
 Full reports: [unseen day](docs/results/01-12_to_03-11.json),
-[without those columns](docs/results/01-12_to_03-11_no_fingerprints.json).
+[without those columns](docs/results/01-12_to_03-11_no_fingerprints.json),
+[false alarms](docs/results/01-12_to_03-11_false_alarms.json).
+
+## Live demo (preliminary, not yet reviewed)
+
+One run on 23 December 2026 from a clean start: 5,000 recorded 03-11 flows (seed 42) sent to Kafka at 200
+per second and scored by the Logistic Regression model trained on 01-12.
+
+| Sent | Scored | Wrong | Median latency | Maximum latency |
+|---|---|---|---|---|
+| 5,000 | 5,000 | 4 (2 missed attacks, 2 false alarms) | 0.88 s | 2.88 s |
+
+Latency runs from sending a flow to having its prediction. Spark collects flows for up to a second before
+scoring, so most of the median is waiting. The slowest flows were in the first batches, while Spark warmed
+up. This is one demo run, not a throughput test, and the model was chosen using this same day.
 
 ## Run it
 
@@ -146,13 +165,13 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    docker compose run --rm spark python src/stream_score.py
    ```
 
-   When it prints `READY`, open a second terminal:
+   It scores a day the model never trained on. When it prints `READY`, open a second terminal:
 
    ```
    docker compose run --rm spark python src/replay.py --rate 200 --rows 5000
    ```
 
-   Stop Kafka afterwards with `docker compose down`.
+   The scorer prints a summary and stops 60 seconds after the last flow. Stop Kafka afterwards with `docker compose down`.
 
 **No dataset?** The unit tests use small made-up rows:
 
@@ -168,6 +187,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/check_prepared.py` | Checks the prepared data for gaps and unreadable times |
 | `src/train.py` | Trains and evaluates the models with a time-based split |
 | `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
+| `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
 | `src/stream_score.py` | Scores flows live and reports latency |
 | `src/check_env.py`, `src/check_kafka.py` | Environment and Kafka checks |

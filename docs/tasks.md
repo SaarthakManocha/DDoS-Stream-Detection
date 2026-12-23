@@ -12,7 +12,7 @@
 - [x] T4 Logistic Regression and Random Forest baselines.
       Done when: one command prints confusion matrix, attack precision/recall/F1,
       benign recall and false positive rate, next to an "always attack" baseline.
-- [ ] T5 (stretch) Replay into Kafka, score with Spark Structured Streaming.
+- [x] T5 (stretch) Replay into Kafka, score with Spark Structured Streaming.
       Done when: predictions print live from a clean start.
 - [ ] T6 Progress slides (content from the chat).
 

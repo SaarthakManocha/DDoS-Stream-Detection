@@ -6,7 +6,9 @@
 
 Offline: CSV -> src/prepare_data.py -> Parquet -> training -> saved PipelineModel.
 No Hadoop/HDFS: local disk is enough on one machine.
-Streaming will need the Spark-Kafka connector (spark-sql-kafka, matching Spark 3.5.4).
+Streaming uses the Spark-Kafka connector (spark-sql-kafka, matching Spark 3.5.4), built into the image.
+Demo model: Logistic Regression trained on 01-12. On 03-11 it beat Random Forest on false alarms and
+recall. That choice used 03-11, so 03-11 is no longer a clean test of it.
 
 ## Evaluation decisions
 - Drop identifiers from features: flow ID, IPs, timestamp, SimillarHTTP, Inbound.

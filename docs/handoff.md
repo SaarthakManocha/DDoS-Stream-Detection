@@ -2,6 +2,15 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-23: T5 done, needs your review
+The false-alarm (*) figures are in docs/results/01-12_to_03-11_false_alarms.json, written by
+src/explain_false_alarms.py. All match except the median score: 0.6065, so 0.61, not 0.60.
+1. I added one control you did not ask for. 93% of the false alarms have a shape that is never benign on
+   day 1, but so do 53% of the benign flows Random Forest got right. So "new traffic" is part of the
+   explanation, not all of it. Do you agree with that wording?
+2. Demo: 5,000 sent, 5,000 scored, 4 wrong, median latency 0.88 s, maximum 2.88 s. The two (*) items on
+   the shape found as an attack and the 86 shared alarms also match. Is the demo ready for the T6 slides?
+
 ### 2026-12-23: T9 done by your rules, needs your review
 All (*) figures were reproduced: docs/results/01-12_explained_attacks.json. T9 numbers are in
 progress.md and docs/results/01-12_to_03-11*.json. Nothing was changed after seeing the scores.
