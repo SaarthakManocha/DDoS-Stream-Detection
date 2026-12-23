@@ -1,0 +1,48 @@
+{
+  "command": "python src/check_addresses.py",
+  "date": "2026-12-23",
+  "note": "prepared sample: benign flows complete, attack flows sampled",
+  "most_common_attack_source": "172.16.0.5",
+  "counts": [
+    {
+      "day": "01-12",
+      "is_attack": 0,
+      "flows": 56863,
+      "as_source": 0,
+      "as_destination": 0,
+      "at_neither_end": 56863
+    },
+    {
+      "day": "01-12",
+      "is_attack": 1,
+      "flows": 1100090,
+      "as_source": 1099271,
+      "as_destination": 819,
+      "at_neither_end": 0
+    },
+    {
+      "day": "03-11",
+      "is_attack": 0,
+      "flows": 56965,
+      "as_source": 0,
+      "as_destination": 0,
+      "at_neither_end": 56965
+    },
+    {
+      "day": "03-11",
+      "is_attack": 1,
+      "flows": 600909,
+      "as_source": 599871,
+      "as_destination": 1038,
+      "at_neither_end": 0
+    }
+  ],
+  "attack_targets": {
+    "01-12 192.168.50.1": 1099271,
+    "03-11 192.168.50.4": 599871
+  },
+  "sources_of_attack_flows_towards_it": {
+    "01-12 192.168.50.1": 819,
+    "03-11 192.168.50.4": 1038
+  }
+}

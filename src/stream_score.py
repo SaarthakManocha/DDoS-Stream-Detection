@@ -1,7 +1,8 @@
 """Stage 3b: score flows from Kafka as they arrive. Start this before src/replay.py.
 
 Run: docker compose up -d --wait kafka
-     docker compose run --rm spark python src/stream_score.py
+     docker compose run --rm -p 127.0.0.1:8050:8050 spark python src/stream_score.py
+Live page: http://localhost:8050 (needs the -p part; the terminal output works without it).
 Waits up to --wait seconds for the first flow, then stops after --idle seconds without one.
 """
 import argparse
@@ -15,6 +16,8 @@ from confluent_kafka.admin import AdminClient, NewTopic
 from pyspark.ml import PipelineModel
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import DoubleType, IntegerType, StringType, StructField, StructType
+
+import dashboard
 
 
 def ensure_topic(broker, topic):
@@ -37,10 +40,18 @@ def main():
     ap.add_argument("--wait", type=int, default=600)
     ap.add_argument("--idle", type=int, default=60)
     ap.add_argument("--driver-memory", default="2g")
+    ap.add_argument("--port", type=int, default=8050, help="port of the live page; 0 turns it off")
     args = ap.parse_args()
     if not os.path.isdir(args.model):
         raise SystemExit(f"No saved model at {args.model}; run src/train.py first")
     ensure_topic(args.broker, args.topic)
+
+    totals = dashboard.Totals(args.model)
+    if args.port:
+        try:
+            dashboard.serve(totals, args.port)
+        except OSError as e:
+            print(f"No live page, scoring goes on without it: {e}", flush=True)
 
     spark = (SparkSession.builder.appName("stream_score").master("local[*]")
              .config("spark.driver.memory", args.driver_memory)
@@ -61,7 +72,7 @@ def main():
              .select("f.*", "sent"))
     scored = model.transform(flows).select("sent", "source_ip", "attack", "is_attack", "prediction")
 
-    state = {"last": time.time(), "total": 0, "missed": 0, "false_alarms": 0, "waits": []}
+    state = {"last": time.time()}
 
     def report(batch, batch_id):
         rows = batch.collect()  # one small batch, not the whole stream
@@ -70,11 +81,9 @@ def main():
         # From the producer sending a flow to its prediction being available here.
         now = time.time()
         waits = sorted(now - r["sent"].timestamp() for r in rows)
-        flagged = sum(r["prediction"] == 1 for r in rows)
-        missed = sum(r["is_attack"] == 1 and r["prediction"] == 0 for r in rows)
-        false_alarms = sum(r["is_attack"] == 0 and r["prediction"] == 1 for r in rows)
-        state.update(last=now, total=state["total"] + len(rows), missed=state["missed"] + missed,
-                     false_alarms=state["false_alarms"] + false_alarms, waits=state["waits"] + waits)
+        flagged, missed, false_alarms = totals.add(
+            [(r["source_ip"], r["is_attack"], r["prediction"]) for r in rows], waits, now)
+        state["last"] = now
         r = rows[-1]
         print(f"batch {batch_id:>4} | flows {len(rows):>5} | flagged {flagged:>5} | wrong {missed + false_alarms:>4}"
               f" | latency median {statistics.median(waits):.2f}s max {waits[-1]:.2f}s"
@@ -87,21 +96,22 @@ def main():
     # "latest" is fixed when the first trigger runs; flows sent before that would be missed.
     while query.isActive and query.lastProgress is None:
         time.sleep(0.5)
+    totals.ready = True
     print("READY: start src/replay.py now", flush=True)
 
     state["last"] = time.time()
     while query.isActive and time.time() - state["last"] < (
-            args.idle if state["total"] else args.wait):
+            args.idle if totals.scored else args.wait):
         time.sleep(1)
     if query.exception():
         raise query.exception()
     query.stop()
     spark.stop()
-    if not state["total"]:
+    if not totals.scored:
         raise SystemExit(f"FAIL no flows arrived within {args.wait}s")
-    print(f"DONE scored {state['total']:,} flows, {state['missed'] + state['false_alarms']:,} wrong"
-          f" ({state['missed']:,} missed attacks, {state['false_alarms']:,} false alarms)"
-          f" | latency median {statistics.median(state['waits']):.2f}s max {max(state['waits']):.2f}s")
+    print(f"DONE scored {totals.scored:,} flows, {totals.missed + totals.false_alarms:,} wrong"
+          f" ({totals.missed:,} missed attacks, {totals.false_alarms:,} false alarms)"
+          f" | latency median {statistics.median(totals.waits):.2f}s max {max(totals.waits):.2f}s")
 
 
 if __name__ == "__main__":

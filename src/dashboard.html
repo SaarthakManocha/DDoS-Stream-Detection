@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live DDoS detection demo</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light; --page:#f9f9f9; --card:#fff; --ink:#191919; --muted:#666; --grid:#e7e7e7;
+  --axis:#c2c2c2; --edge:rgba(11,11,11,.10); --series:#257de0; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#0b0b0b; --card:#191919; --ink:#efefef;
+  --muted:#9c9c9c; --grid:#303030; --axis:#474747; --edge:rgba(255,255,255,.10); --series:#338ced; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1160px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; justify-content: space-between; }
+h1 { font-size: 24px; margin: 0; } h2 { font-size: 16px; margin: 0; }
+p { margin: 0; } .muted { color: var(--muted); font-size: 14px; }
+#status { font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 16px; min-width: 0; }
+.tiles { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.value { font-size: 34px; font-weight: 600; line-height: 1.25; }
+.two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+svg { display: block; width: 100%; height: 180px; margin-top: 8px; }
+svg text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.read { min-height: 21px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); font-size: 15px; }
+th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, td:first-child { text-align: left; }
+.scroll { max-height: 260px; overflow: auto; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Live DDoS detection demo</h1>
+  <p id="status" role="status">Connecting</p>
+  <p class="muted" style="flex-basis:100%">Recorded, labelled flows from the CICDDoS2019 dataset, replayed on one laptop.
+    No attack traffic is sent. <span id="model"></span></p>
+</header>
+<section class="tiles" aria-label="Totals so far">
+  <div class="card"><div class="muted">Flows per second</div><div class="value" id="rate">–</div><div class="muted" id="scored"></div></div>
+  <div class="card"><div class="muted">Flagged as attack</div><div class="value" id="share">–</div><div class="muted" id="truth"></div></div>
+  <div class="card"><div class="muted">Median latency</div><div class="value" id="latency">–</div><div class="muted" id="worst"></div></div>
+  <div class="card"><div class="muted">Missed attacks</div><div class="value" id="missed">–</div><div class="muted" id="ofattacks"></div></div>
+  <div class="card"><div class="muted">False alarms</div><div class="value" id="alarms">–</div><div class="muted" id="ofbenign"></div></div>
+</section>
+<p class="muted">Missed attacks and false alarms can be counted only because the recorded flows carry labels.
+  The flagged share reflects this sample, where the share of benign flows is far higher than in the full dataset or a real network.</p>
+<section class="two">
+  <div class="card"><h2>Flows scored per second</h2><p class="muted" id="ratenote"></p>
+    <svg id="ratechart" role="img" aria-label="Flows scored per second over time"></svg><p class="muted read" id="rateread"></p></div>
+  <div class="card"><h2>Median latency of each batch, in seconds</h2><p class="muted">From sending a flow to having its prediction</p>
+    <svg id="latchart" role="img" aria-label="Median latency of each batch over time"></svg><p class="muted read" id="latread"></p></div>
+</section>
+<section class="card">
+  <h2>Simulated block list <span class="muted" id="listed"></span></h2>
+  <p class="muted">Source address of every flagged flow. Nothing is really blocked.</p>
+  <table><thead><tr><th>Source address</th><th>Flagged flows</th><th>Of these, false alarms</th></tr></thead><tbody id="blocked"></tbody></table>
+  <p class="muted"><strong>This does not show that blocking works.</strong> In this dataset sample, every attack flow has
+    one address, 172.16.0.5, at one end, so one address stands for the whole attack.
+    192.168.50.4 (192.168.50.1 on day 01-12) is the victim: it appears when an attack flow was recorded in the
+    opposite direction. Blocking it would finish the attacker's job. Any other entry is a false alarm.</p>
+</section>
+<details class="card"><summary>Numbers behind the charts</summary>
+  <div class="scroll"><table><thead><tr><th>Seconds since first batch</th><th>Flows</th><th>Median latency (s)</th><th>Maximum latency (s)</th></tr></thead><tbody id="batches"></tbody></table></div>
+</details>
+</main>
+<script>
+const $ = id => document.getElementById(id), whole = n => Math.round(n).toLocaleString("en-IN");
+const put = (id, text) => { $(id).textContent = text; };
+const hover = {};
+let seen = false, last = null;
+
+function rows(id, data) {
+  $(id).replaceChildren(...data.map(cells => {
+    const tr = document.createElement("tr");
+    tr.append(...cells.map(c => { const td = document.createElement("td"); td.textContent = c; return td; }));
+    return tr;
+  }));
+}
+
+function chart(id, points, from, to, digits, read, unit) {
+  const svg = $(id), w = svg.clientWidth, h = 180, l = 44, r = 12, t = 10, b = 24;
+  const draw = [], add = (name, attrs, text) => {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    draw.push(e);
+  };
+  const top = Math.max(...points.map(p => p[1]), 0), power = 10 ** Math.floor(Math.log10(top / 2 || 1));
+  const step = [1, 2, 5, 10].map(k => k * power).find(s => s * 3 >= top) || 1, max = step * Math.max(1, Math.ceil(top / step));
+  const x = v => l + (v - from) / Math.max(1, to - from) * (w - l - r), y = v => h - b - v / max * (h - t - b);
+  for (let v = 0; v <= max * 1.001; v += step) {
+    add("line", {x1: l, x2: w - r, y1: y(v), y2: y(v), stroke: `var(--${v ? "grid" : "axis"})`});
+    add("text", {x: l - 6, y: y(v) + 4, "text-anchor": "end"}, step < 1 ? v.toFixed(1) : whole(v));
+  }
+  add("text", {x: l, y: h - 6}, Math.round(from) + " s");
+  if (to > from) add("text", {x: w - r, y: h - 6, "text-anchor": "end"}, Math.round(to) + " s");
+  put(read, "");
+  if (points.length) {
+    add("polyline", {points: points.map(p => x(p[0]) + "," + y(p[1])).join(" "), fill: "none", stroke: "var(--series)",
+      "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"});
+    let p = points[points.length - 1];
+    if (hover[id] !== undefined) {
+      const near = v => Math.abs(x(v[0]) - hover[id]);
+      p = points.reduce((a, c) => near(c) < near(a) ? c : a);
+      add("line", {x1: x(p[0]), x2: x(p[0]), y1: t, y2: h - b, stroke: "var(--axis)"});
+    }
+    add("circle", {cx: x(p[0]), cy: y(p[1]), r: 5, fill: "var(--series)", stroke: "var(--card)", "stroke-width": 2});
+    put(read, `At ${Math.round(p[0])} s: ${p[1].toFixed(digits)} ${unit}`);
+  }
+  svg.replaceChildren(...draw);
+}
+
+function show(s) {
+  const has = s.scored > 0, benign = s.scored - s.attacks;
+  put("model", "Model: " + s.model.split("/").slice(-2).join(" / ") + ".");
+  put("status", !s.ready ? "Spark is starting" : !has ? "Ready, waiting for flows" : s.rate > 0 ? "● Live" : "No new flows");
+  put("rate", has ? whole(s.rate) : "–");
+  put("scored", whole(s.scored) + " scored so far");
+  put("share", has ? (100 * s.flagged / s.scored).toFixed(1) + "%" : "–");
+  put("truth", has ? (100 * s.attacks / s.scored).toFixed(1) + "% are attacks by label" : "");
+  put("latency", has ? s.latency_median.toFixed(2) + " s" : "–");
+  put("worst", has ? "maximum " + s.latency_max.toFixed(2) + " s" : "");
+  put("missed", has ? whole(s.missed) : "–"); put("ofattacks", has ? "of " + whole(s.attacks) + " attack flows" : "");
+  put("alarms", has ? whole(s.false_alarms) : "–"); put("ofbenign", has ? "of " + whole(benign) + " benign flows" : "");
+  put("ratenote", `Average of the last ${s.window} seconds`);
+  put("listed", !has ? "" : s.blocked_total > s.blocked.length ? `(top ${s.blocked.length} of ${s.blocked_total} addresses)` : `(${s.blocked_total})`);
+  rows("blocked", s.blocked.length ? s.blocked.map(b => [b.ip, whole(b.flagged), whole(b.false_alarms)]) : [["None yet", "", ""]]);
+  rows("batches", s.batches.map(b => [b[0].toFixed(1), whole(b[1]), b[2].toFixed(2), b[3].toFixed(2)]));
+  const from = s.rates.length ? s.rates[0][0] : 0, to = s.rates.length ? s.rates[s.rates.length - 1][0] : 0;
+  chart("ratechart", s.rates, from, to, 0, "rateread", "flows per second");
+  chart("latchart", s.batches.map(b => [b[0], b[2]]).filter(p => p[0] >= from), from, to, 2, "latread", "s");
+}
+
+for (const id of ["ratechart", "latchart"]) {
+  $(id).addEventListener("pointermove", e => { hover[id] = e.offsetX; if (last) show(last); });
+  $(id).addEventListener("pointerleave", () => { delete hover[id]; if (last) show(last); });
+}
+
+async function poll() {
+  try {
+    const s = await (await fetch("/state", {signal: AbortSignal.timeout(3000)})).json();
+    last = s; seen = true; show(s);
+  } catch {
+    put("status", seen ? "Scorer stopped. These are its last numbers." : "No scorer running");
+  }
+  setTimeout(poll, 1000);
+}
+poll();
+</script>
+</body>
+</html>
