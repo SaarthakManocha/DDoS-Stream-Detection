@@ -116,7 +116,6 @@ function chart(id, points, from, to, digits, read, unit) {
 function show(s) {
   const has = s.scored > 0, benign = s.scored - s.attacks;
   put("model", "Model: " + s.model.split("/").slice(-2).join(" / ") + ".");
-  put("status", !s.ready ? "Spark is starting" : !has ? "Ready, waiting for flows" : s.rate > 0 ? "● Live" : "No new flows");
   put("rate", has ? whole(s.rate) : "–");
   put("scored", whole(s.scored) + " scored so far");
   put("share", has ? (100 * s.flagged / s.scored).toFixed(1) + "%" : "–");
@@ -139,10 +138,13 @@ for (const id of ["ratechart", "latchart"]) {
   $(id).addEventListener("pointerleave", () => { delete hover[id]; if (last) show(last); });
 }
 
+addEventListener("resize", () => { if (last) show(last); });
+
 async function poll() {
   try {
     const s = await (await fetch("/state", {signal: AbortSignal.timeout(3000)})).json();
     last = s; seen = true; show(s);
+    put("status", !s.ready ? "Spark is starting" : !s.scored ? "Ready, waiting for flows" : s.rate > 0 ? "● Live" : "No new flows");
   } catch {
     put("status", seen ? "Scorer stopped. These are its last numbers." : "No scorer running");
   }

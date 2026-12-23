@@ -8,7 +8,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > cleaned and sampled. Two baseline models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise. The live demo streams recorded flows from the unseen day through Kafka and scores
-> them as they arrive. See [progress](docs/progress.md) and
+> them as they arrive, in the terminal and on a local live page. See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -39,8 +39,8 @@ flowchart LR
     G --> H{{Kafka topic: flows}}
     H --> I[stream_score.py<br/>Spark Structured Streaming]
     E --> I
-    I --> J[Live predictions<br/>and latency]
-    J -.planned.-> K[Dashboard and<br/>simulated block list]
+    I --> J[Terminal output]
+    I --> K[Live page with<br/>simulated block list]
 ```
 
 It runs on one laptop: one Kafka broker and Spark in local mode, both in Docker.
@@ -57,7 +57,8 @@ generates or sends attack traffic.
 | Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 |
 | Unseen-day test: train on 01-12, test on 03-11 | Done on real data |
 | Kafka replay and live scoring | Runs on real data from a clean start |
-| XGBoost, dashboard, throughput test | Planned |
+| Live page with simulated block list | Runs on real data from a clean start (preliminary) |
+| XGBoost, throughput test | Planned |
 
 ## Same-day results (reviewed 23 December 2026)
 
@@ -113,6 +114,11 @@ The settings and the rules for this test were fixed before the scores were seen.
 - **Without the TCP window and minimum segment size columns**, attack recall is 0.9989 (Logistic
   Regression) and 0.9950 (Random Forest), with false positive rates of 0.0092 and 0.0106. The scores do
   not rest on those three columns alone; other tool fingerprints may remain.
+- **One IP address gives the attack away.** In the prepared sample every attack flow on both days has
+  172.16.0.5 at one end, and no benign flow does. The models never see addresses; with them, one lookup
+  would score perfectly, so any published score that includes them deserves suspicion. It also means the
+  attack in these records comes from one address and is not distributed. Benign flows are complete here,
+  attack flows are sampled ([counts](docs/results/attack_addresses.json)).
 - **Limits:** this is a new day in the same dataset, not a new network. DNS, NTP, SNMP, SSDP, TFTP and
   WebDDoS do not occur on 03-11, so the WebDDoS weakness is not tested here.
 
@@ -132,6 +138,18 @@ per second and scored by the Logistic Regression model trained on 01-12.
 Latency runs from sending a flow to having its prediction. Spark collects flows for up to a second before
 scoring, so most of the median is waiting. The slowest flows were in the first batches, while Spark warmed
 up. This is one demo run, not a throughput test, and the model was chosen using this same day.
+
+### Live page (preliminary, not yet reviewed)
+
+The same replay from a clean start with the page open, 23 December 2026: 5,000 scored, the same 4 wrong, median
+latency 1.24 s, maximum 4.92 s. Latency varies between runs on this laptop. In six alternating runs the median
+was 0.84 to 1.26 s without the page and 1.15 to 1.49 s with it. The ranges overlap, so three runs each cannot
+show whether the page adds delay.
+
+The page also shows a simulated block list: the source address of every flagged flow. **It is not evidence that
+blocking works.** In the run above it held four addresses: the attacker (4,539 flagged flows), the victim (5), because some
+attack flows are recorded from the victim's side, and two harmless machines (1 false alarm each). Blocking everything on
+it would have cut off the victim.
 
 ## Run it
 
@@ -162,16 +180,19 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
 
    ```
    docker compose up -d --wait kafka
-   docker compose run --rm spark python src/stream_score.py
+   docker compose run --rm -p 127.0.0.1:8050:8050 spark python src/stream_score.py
    ```
 
-   It scores a day the model never trained on. When it prints `READY`, open a second terminal:
+   It scores a day the model never trained on. Open <http://localhost:8050> for the live page, which needs no
+   internet. When the terminal prints `READY`, open a second terminal:
 
    ```
    docker compose run --rm spark python src/replay.py --rate 200 --rows 5000
    ```
 
-   The scorer prints a summary and stops 60 seconds after the last flow. Stop Kafka afterwards with `docker compose down`.
+   The scorer prints a summary and stops 60 seconds after the last flow. The page
+   keeps its last numbers until you reload it. If the page fails, the terminal shows the same scores; without the
+   `-p` part the demo runs in the terminal only. Stop Kafka afterwards with `docker compose down`.
 
 **No dataset?** The unit tests use small made-up rows:
 
@@ -189,7 +210,9 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
 | `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
+| `src/check_addresses.py` | Checks how far one IP address separates the classes |
 | `src/stream_score.py` | Scores flows live and reports latency |
+| `src/dashboard.py`, `src/dashboard.html` | Live page and simulated block list, started by the scorer |
 | `src/check_env.py`, `src/check_kafka.py` | Environment and Kafka checks |
 | `tests/` | Unit tests and a made-up data generator |
 | `docs/results/` | Reports written by the scripts, with command, seed and date |

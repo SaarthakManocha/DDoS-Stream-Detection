@@ -2,13 +2,17 @@
 
     Parquet sample -> replay producer -> Kafka topic "flows"
                    -> Spark Structured Streaming + saved MLlib pipeline
-                   -> predictions -> dashboard and simulated block list
+                   -> predictions -> terminal, live page and simulated block list
 
 Offline: CSV -> src/prepare_data.py -> Parquet -> training -> saved PipelineModel.
 No Hadoop/HDFS: local disk is enough on one machine.
 Streaming uses the Spark-Kafka connector (spark-sql-kafka, matching Spark 3.5.4), built into the image.
 Demo model: Logistic Regression trained on 01-12. On 03-11 it beat Random Forest on false alarms and
 recall. That choice used 03-11, so 03-11 is no longer a clean test of it.
+Live page: served by the scorer itself with Python's standard library, so there is no extra service, dependency
+or internet use. Terminal and page read the same totals. If the page cannot start, scoring goes on.
+Block list: the source address of every flagged flow, with no threshold and no use of labels. It is simulated, and
+it lists the victim too, because some attack flows are recorded from the victim's side.
 
 ## Evaluation decisions
 - Drop identifiers from features: flow ID, IPs, timestamp, SimillarHTTP, Inbound.

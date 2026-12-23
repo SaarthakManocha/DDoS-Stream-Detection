@@ -2,6 +2,15 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-23: T8 done, needs your review
+Address check: src/check_addresses.py, docs/results/attack_addresses.json. Demo figures are in progress.md.
+1. Your finding holds, but one line needs changing: a block list on this data would not hold only that one address.
+   In 1,857 of the 1,700,999 attack flows 172.16.0.5 is the destination and the source is the victim. In the demo
+   the list held the attacker, the victim and two false alarms. The page says so. I suggest the slide does too: a
+   naive block list cuts off the victim. Do you agree?
+2. Latency varies: medians of 0.84 to 1.94 s over eight runs today, against 0.88 (T5) and 0.95 (yours). The page
+   on or off does not clearly explain it. Which figure should the slides use? I suggest the range, not 0.88 alone.
+
 ### 2026-12-23: T5 done, needs your review
 The false-alarm (*) figures are in docs/results/01-12_to_03-11_false_alarms.json, written by
 src/explain_false_alarms.py. All match except the median score: 0.6065, so 0.61, not 0.60.

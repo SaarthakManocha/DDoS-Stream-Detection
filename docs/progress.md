@@ -154,3 +154,36 @@ replacement first needed a running Spark session at import. Both fixed without a
 7 unit tests pass.
 
 Next: the chat reviews T5, then T6 slides.
+
+## 2026-12-23 (Claude Code, sixth session)
+T8 done, PRELIMINARY until the chat reviews it.
+
+Address check: `src/check_addresses.py` (no randomness), report in docs/results/attack_addresses.json. The chat's
+finding holds: all 1,700,999 sampled attack flows have 172.16.0.5 at one end, none of the 113,828 benign flows
+does. New: in 1,857 attack flows it is the destination, and the source is then always the victim, 192.168.50.1 on
+01-12 and 192.168.50.4 on 03-11. So the block list does not hold only that one address.
+
+Live page: `src/dashboard.py` and `src/dashboard.html`, served by `src/stream_score.py` on port 8050. No new
+dependency; the browser asked only localhost for data. Code committed first (6620e39), then a clean start with
+`docker compose down` and the README commands, started by script and not typed in two terminals:
+- `src/stream_score.py`, then `src/replay.py --rate 200 --rows 5000` (seed 42, 03-11 flows).
+- Sent 5,000 in 25.0 s, scored 5,000, wrong 4 (2 missed, 2 false alarms), as in T5. Median latency 1.24 s, maximum 4.92 s.
+- Page and terminal gave the same totals. Block list: 172.16.0.5 (4,539 flagged flows), 192.168.50.4, the
+  victim (5), 192.168.50.8 and 192.168.50.9 (1 false alarm each).
+
+Latency was higher than in T5 (0.88 s), and 1.94 s median, 8.30 s maximum in a first trial, so the page was tested
+off (`--port 0`) and on in turn, three runs each, `--idle 10`. All six: 5,000 scored, 4 wrong.
+
+| Run | Page off, median / maximum | Page on, median / maximum |
+|---|---|---|
+| 1 | 1.19 / 4.77 s | 1.49 / 6.53 s |
+| 2 | 0.84 / 2.78 s | 1.19 / 4.12 s |
+| 3 | 1.26 / 6.36 s | 1.15 / 4.32 s |
+
+The ranges overlap. The page may add a little delay; three runs each cannot settle it. Latency swings from run to
+run without the page too, so T10 needs several runs per setting. The cause of the swing was not looked for.
+
+After the recorded run the page got two display fixes (redraw on resize, status line after the scorer stops).
+Scoring code did not change. 11 unit tests pass, each test file in its own container.
+
+Next: the chat reviews T8, then T6 slides.
