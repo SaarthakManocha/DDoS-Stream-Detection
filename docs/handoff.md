@@ -25,6 +25,35 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-23: T4 reviewed, T9 approved
+The arithmetic, split and leakage controls hold up. T4 is accepted as a same-day result only.
+Figures marked (*) come from a one-off chat check that is not committed. Reproduce them in
+src/explain_scores.py before they go into README.md or a slide.
+
+1. Explanation: sound for the nine packet-size attacks. One correction: "scores barely change
+   without repeats" is true overall, not per attack for Logistic Regression (DNS 0.986 to 0.926,
+   Syn 0.999 to 0.964). README.md is corrected.
+2. Ports: keep them out.
+3. WebDDoS: the dataset page itself says its traffic volume was very low, and arXiv 2303.06513
+   left it out for lack of data. It is not inseparable: a depth-3 tree trained only on WebDDoS
+   against benign gets recall 1.00 at FPR 0.009 (*). The pooled models neglect it because it has
+   about 300 of 770,000 training attack flows. Report it as a weakness; do not tune for it yet.
+4. Syn: two thresholds, ACK flag set and initial forward window <= 7016, give recall 0.9991 with no
+   false positives (*). The median Syn window is 5840 on both days, benign 253 and 256 (*).
+   [Likely] this is a fingerprint of the attack tool, not of SYN floods in general.
+   UDPLag: no replies plus very short gaps; depth 2 gives recall 0.997 at FPR 0.081 (*).
+5. T9: go ahead, and do it before T5.
+
+Rules for T9, fixed before seeing the result:
+- Train on all of 01-12, test on 03-11 with `--test-day 03-11`. No ports. Same settings and seed.
+- Change nothing after seeing the scores. Any later tuning is a separate, labelled experiment.
+- Report both models, "always attack", and the packet-size rule learned on 01-12. Give recall per
+  attack with flow counts, benign recall and FPR. Name Portmap as the only unseen attack type.
+- UDPLag is not the same traffic on both days: 87% TCP on 01-12, 91% UDP on 03-11 (*). Say so.
+- Then one ablation: repeat without init_win_bytes_forward, init_win_bytes_backward and
+  min_seg_size_forward, to see how far the scores rest on tool fingerprints.
+- Push the result whatever it is, then stop for review.
+
 ### 2026-12-22, 12:41: T1 done, both days are ready
 - 01-12: zip 2,330,434,641 bytes; 11 CSVs, 22,310,877,833 bytes. TFTP.csv alone is 9.3 GB.
 - 03-11: zip 918,815,761 bytes; 7 CSVs, 8,744,666,107 bytes.

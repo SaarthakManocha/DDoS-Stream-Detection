@@ -57,7 +57,7 @@ generates or sends attack traffic.
 | Kafka replay and live scoring | Written, tested on made-up rows |
 | XGBoost, dashboard, unseen-day test, throughput test | Planned |
 
-## Preliminary results (not yet reviewed)
+## Same-day results (reviewed 23 December 2026)
 
 Trained on the earliest 70% of each attack type on day 01-12 and tested on the latest 30%:
 330,030 attack and 17,059 benign flows. Ports, IP addresses and
@@ -73,8 +73,9 @@ timestamps are not used; flow duration and packet timing are. Seed 42.
 **Read these with care.** The single rule already catches at least 98% of nine of the twelve
 attack types, so the high scores mostly show that these attacks are easy to tell apart in this
 dataset. It catches no Syn or UDPLag flows, yet both models score at least 0.999 on those, which
-is not explained yet. 75% of the test attack flows also repeat a training flow exactly; scores barely change
-without them. Training and testing share a day and attack types, so this is not evidence that
+is not explained yet. 75% of the test attack
+flows also repeat a training flow exactly. Without them, overall scores barely change, but
+Logistic Regression recall falls from 0.986 to 0.926 on DNS and from 0.999 to 0.964 on Syn. Training and testing share a day and attack types, so this is not evidence that
 the models detect new attacks. The unseen-day test will check that. Full reports:
 [without ports](docs/results/01-12.json), [with ports](docs/results/01-12_ports.json),
 [explanation](docs/results/01-12_explained.json).
