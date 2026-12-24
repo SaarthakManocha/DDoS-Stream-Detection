@@ -10,8 +10,9 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
 > at the default cut-off. The live demo streams recorded flows from the unseen day through Kafka and scores
 > them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**,
-> and adding a day of that network to training does not repair attack detection. See [progress](docs/progress.md) and
-> [tasks](docs/tasks.md).
+> and adding a day of that network to training does not repair attack detection. Counting flows per target address, with no
+> model, catches that network's large HTTP flood within 16 seconds but misses a small UDP flood entirely (preliminary, one day).
+> See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
 
@@ -63,7 +64,8 @@ generates or sends attack traffic.
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
 | Adding one day of the new network to training | Done on real data: fewer false alarms, but HOIC is missed |
-| Counting flows per target over time, crash test, throughput test | Planned |
+| Counting flows per target address over time | Preliminary, real data: one day of three could be scored |
+| Crash test, throughput test | Planned |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -232,7 +234,8 @@ cannot be used. The second test is 03-11, to see what the change costs on the fi
 
 - **Fewer false alarms:** XGBoost goes from 0.1576 to 0.0005 on N and Random Forest from 0.2177 to 0.0043.
 - **HOIC is lost.** Before, two models caught the empty HOIC flows. After, all three miss every HOIC flow. No model, before or after,
-  catches HOIC flows that carry requests. Random Forest and XGBoost gain LOIC-UDP, but that is only 1,730 flows.
+  catches HOIC flows that carry requests. Random Forest and XGBoost gain LOIC-UDP, but that is only 1,730 flows,
+  and not a new attack for them: T15 found that 797 of the raw 20-02 flows labelled LOIC-HTTP are a UDP flood, and some were in this training sample.
 - **It costs accuracy on 03-11.** Random Forest misses 47,474 attacks instead of 2,797, mostly SYN floods.
 - **On N our own data adds nothing visible.** Training on 20-02 alone does as well there, and for Logistic Regression better (0.0116 against
   0.1108 false positive rate). On 03-11 that control is useless: it misses nearly every attack.
@@ -259,6 +262,34 @@ cannot be used. The second test is 03-11, to see what the change costs on the fi
   separate the days. 21-02 and 22-02 are partial days. One seed, one extra day, one new attack type in training (LOIC-HTTP).
 
 Full reports: [training on both networks](docs/results/adapt_network.json), [reversed-connection check](docs/results/ids2018_reversed.json).
+
+## Counting flows per target instead of judging each flow (preliminary, 24 December 2026)
+
+No model. Flows are counted per destination address in 10-second windows on the raw, unsampled files. A window is flagged if its
+count is above both the address's own calm level (mean plus 3 standard deviations) and the 99.9th percentile of all calm
+address-windows. The calm period is the traffic before the day's first attack flow; labels were used only to find it and to
+score the alerts. Rules and code were committed before scoring. Nothing was tuned.
+
+| 20-02 | Attack windows caught | Attack flows in flagged windows | First attack flow to first alert |
+|---|---|---|---|
+| LOIC-HTTP flood, 10:13 to 11:16 | 376 of 378 | 574,668 of 575,394 | 16 s |
+| UDP flood, 13:14 to 13:29 | 0 of 56 | 0 of 797 | never |
+| Whole day | 376 of 434 (0.8664) | 574,668 of 576,191 (0.9974) | 16 s |
+
+False alarms: 37 in 10.2 hours, 3.61 an hour, or 5.07 an hour over the 7.3 busy hours. All 37 are on two internal service
+addresses, 169.254.169.254 (29, Amazon's instance metadata service) and 172.31.0.2 (8, most likely the network's DNS server).
+
+- **01-12 and 03-11 are not scored.** Their calm periods last 0 and 2.2 seconds, and the rule fixed beforehand asks for 10 minutes.
+  So this is one day, one network and one victim.
+- **It misses small floods.** The second condition came out at 683 flows per 10 seconds for every address. The UDP flood peaks
+  at 25 flows in a window, because each of its flows is a long stream of packets. Counting flows cannot see that.
+- **The easy flood was easy.** The victim normally gets 0.3 flows per window and got a median of 1,530 during the HTTP flood.
+- **HOIC, the attack the models miss, is untested here:** its file has no addresses. 22-02 has none either.
+- It sees floods, not slow attacks, and a sudden rush of real visitors would look the same.
+- The 16 seconds are a best case. Flows are counted at their start time, but the flow recorder reports a flow only once it ends.
+- 20-02 is stamped with a 12-hour clock without AM/PM, corrected as described in [dataset.md](docs/dataset.md).
+
+Full report: [counting per target](docs/results/watch_crowd.json).
 
 ## Live demo (reviewed 23 December 2026)
 
@@ -320,6 +351,7 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    docker compose run --rm spark python src/check_labels.py
    docker compose run --rm spark python src/check_reversed.py
    docker compose run --rm spark python src/adapt_network.py
+   docker compose run --rm spark python src/watch_crowd.py
    ```
 
 4. Run the live demo:
@@ -361,6 +393,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/check_labels.py` | Checks whether the other network's benign flows are really benign |
 | `src/check_reversed.py` | Looks for attack connections recorded in reverse, before scoring |
 | `src/adapt_network.py` | Trains with one day of the other network: before, after and control. If memory runs out, repeat it with `--reuse-models --driver-memory 3g` |
+| `src/watch_crowd.py` | Counts flows per target address in 10-second windows and flags unusual jumps, no model |
 | `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
 | `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |

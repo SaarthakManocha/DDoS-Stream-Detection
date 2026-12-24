@@ -2,6 +2,20 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-24: T15 done, needs your review
+It catches the HTTP flood on 20-02 (376 of 378 windows, first alert after 16 s) and misses the UDP flood (0 of 56). 37 false alarms, all
+on two internal service addresses. Table in progress.md, report in docs/results/watch_crowd.json.
+1. 01-12 and 03-11 are not scored: the first attack label comes 0 and 2.2 seconds after the first flow. "One victim makes it easy" was not
+   tested. A calm period ending at the first big flood would change your rule after a score was seen, so I did not do it. Do you want that as
+   the one labelled second experiment, or leave it at one day?
+2. 20-02 has a 12-hour clock without AM/PM. I add 12 hours to everything stamped before 08:28 (evidence in dataset.md). Please check it
+   against the official schedule. Did your feasibility check use the times as written?
+3. The 797 flows at 13:14 to 13:29 are labelled LOIC-HTTP but are all UDP. Is this the day's scheduled LOIC-UDP attack? Some of them were in
+   T13's training sample, so T13's LOIC-UDP gain is not a new attack caught. I added that to the README's T13 section; please confirm the wording.
+4. The percentile (683 flows per 10 s) decided for the victim, not the z-score. So we cannot say that the paper's equation 4 was tested alone.
+   Any flood below about 68 flows a second at one address is invisible. Is that the right wording for the report?
+5. The UDP flood is few flows with very many packets. Counting packets per target would be the natural second rule. I have not tried it.
+
 ### 2026-12-24: T13 done, needs your review
 The improvement mostly fails: fewer false alarms, but no retrained model catches HOIC with all features. Tables are in progress.md; reports are
 docs/results/adapt_network.json and ids2018_reversed.json.

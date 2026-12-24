@@ -473,3 +473,30 @@ How to read it:
 - One seed. Small differences between after and control should not be ranked.
 
 Next: the chat reviews T13. T14 has not been started.
+
+## 2026-12-24 (Claude Code, eleventh session)
+T15 done, PRELIMINARY until the chat reviews it. **Counting flows per target catches the big HTTP flood on 20-02 and none of the
+small UDP flood. The other two days could not be scored.**
+Command: `python src/watch_crowd.py` (no seed: nothing is random). Code committed in 761c3be before scoring. Report: docs/results/watch_crowd.json.
+
+| Day | Calm period | Attack windows caught | Attack flows in flagged windows | False alarms | Seconds to first alert |
+|---|---|---|---|---|---|
+| 20-02 | 6,351 s | 376 of 434 (0.8664) | 0.9974 | 37: 3.61 an hour, 5.07 a busy hour | 16 |
+| 20-02, HTTP flood 10:13 to 11:16 | | 376 of 378 (0.9947) | 0.9987 | | 16 |
+| 20-02, UDP flood 13:14 to 13:29 | | 0 of 56 | 0 of 797 | | never |
+| 01-12 | 0 s | not scored | | | |
+| 03-11 | 2.191 s | not scored | | | |
+
+- Clock: 20-02 has a 12-hour clock. Read as written, afternoon traffic would have been the calm period, and with 14 minutes it would
+  have passed the 10-minute rule. Fixed before scoring; evidence in dataset.md.
+- The percentile limit is 683 flows per 10 s, against a victim mean of 0.3 and standard deviation of 0.59. So for the victim the percentile
+  decided, not the z-score. The paper's equation 4 alone is still untested.
+- False alarms: 169.254.169.254 (29) and 172.31.0.2 (8), out of 1,457,559 other address-windows. 16 more alerts lie inside the calm
+  period itself and are not counted.
+- Set in code before scoring, because the rules left them open: population standard deviation; whole windows only; the alert time is the
+  end of the window; a busy minute has at least 10% of the calm median; attack windows over 10 minutes apart are separate episodes.
+- Correction to T13: the 797 afternoon flows labelled LOIC-HTTP are all UDP, and the 100,000 sampled training attacks include some.
+  So 20-02 did not hold LOIC-HTTP only, and the LOIC-UDP gain in T13 is not detection of a new attack.
+- All 31 unit tests pass (9 files, 7 tests new). One of them runs the same counting function as a Spark stream and gets the same counts.
+
+Next: the chat reviews T15. T14 has not been started.

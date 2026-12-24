@@ -1,0 +1,162 @@
+{
+  "command": "python src/watch_crowd.py",
+  "date": "2026-12-24",
+  "seed": null,
+  "rule": {
+    "window_seconds": 10,
+    "standard_deviations": 3,
+    "percentile": 0.999,
+    "minimum_calm_seconds": 600
+  },
+  "days": {
+    "20-02": {
+      "flows": 7948748,
+      "attack_flows": 576191,
+      "first_flow": "08:28:03",
+      "first_attack_flow": "10:13:54",
+      "calm_seconds": 6351.0,
+      "scored": true,
+      "baseline": {
+        "calm_windows": 635,
+        "addresses": 13012,
+        "address_windows": 365830,
+        "percentile_limit": 683.0,
+        "median_flows_per_minute": 14332.0,
+        "alerts_inside_the_calm_period_itself": 16
+      },
+      "whole_day": {
+        "first_attack_flow": "10:13:54",
+        "last_attack_window": "13:29:10",
+        "attack_windows": 434,
+        "attack_windows_caught": 376,
+        "share_of_windows_caught": 0.8664,
+        "attack_flows": 576191,
+        "attack_flows_in_flagged_windows": 574668,
+        "share_of_flows_in_flagged_windows": 0.9974,
+        "seconds_to_first_alert": 16.0
+      },
+      "episodes": [
+        {
+          "first_attack_flow": "10:13:54",
+          "last_attack_window": "11:16:40",
+          "attack_windows": 378,
+          "attack_windows_caught": 376,
+          "share_of_windows_caught": 0.9947,
+          "attack_flows": 575394,
+          "attack_flows_in_flagged_windows": 574668,
+          "share_of_flows_in_flagged_windows": 0.9987,
+          "seconds_to_first_alert": 16.0,
+          "flows_per_attack_window": {
+            "least": 130,
+            "median": 1530.5,
+            "most": 1623
+          }
+        },
+        {
+          "first_attack_flow": "13:14:17",
+          "last_attack_window": "13:29:10",
+          "attack_windows": 56,
+          "attack_windows_caught": 0,
+          "share_of_windows_caught": 0.0,
+          "attack_flows": 797,
+          "attack_flows_in_flagged_windows": 0,
+          "share_of_flows_in_flagged_windows": 0.0,
+          "seconds_to_first_alert": null,
+          "flows_per_attack_window": {
+            "least": 2,
+            "median": 14.0,
+            "most": 25
+          }
+        }
+      ],
+      "targets": [
+        {
+          "address": "172.31.69.25",
+          "attack_windows": 434,
+          "caught": 376,
+          "attack_flows": 576191,
+          "calm_mean": 0.3,
+          "calm_std": 0.59
+        }
+      ],
+      "false_alarms": {
+        "count": 37,
+        "scored_hours": 10.236,
+        "per_hour": 3.61,
+        "count_in_busy_minutes": 37,
+        "busy_hours": 7.3,
+        "per_busy_hour": 5.07,
+        "other_address_windows_after_calm": 1457559,
+        "per_clock_hour": {
+          "10:00": 3,
+          "11:00": 17,
+          "12:00": 6,
+          "13:00": 3,
+          "14:00": 1,
+          "15:00": 7
+        },
+        "addresses": 2,
+        "worst_addresses": [
+          {
+            "address": "169.254.169.254",
+            "false_alarms": 29,
+            "share": 0.7838,
+            "median_flows": 729.0,
+            "most_flows": 841,
+            "seen_in_calm_period": true,
+            "calm_mean": 163.89,
+            "calm_std": 151.42
+          },
+          {
+            "address": "172.31.0.2",
+            "false_alarms": 8,
+            "share": 0.2162,
+            "median_flows": 2051.5,
+            "most_flows": 2301,
+            "seen_in_calm_period": true,
+            "calm_mean": 802.25,
+            "calm_std": 369.52
+          }
+        ]
+      },
+      "attack_flows_by_hour_protocol_and_target": [
+        {
+          "hour": "10:00",
+          "protocol": "6",
+          "address": "172.31.69.25",
+          "flows": 423621
+        },
+        {
+          "hour": "11:00",
+          "protocol": "6",
+          "address": "172.31.69.25",
+          "flows": 151773
+        },
+        {
+          "hour": "13:00",
+          "protocol": "17",
+          "address": "172.31.69.25",
+          "flows": 797
+        }
+      ]
+    },
+    "01-12": {
+      "flows": 50063112,
+      "attack_flows": 50006249,
+      "first_flow": "09:17:11",
+      "first_attack_flow": "09:17:11",
+      "calm_seconds": 0.0,
+      "scored": false,
+      "reason": "calm period shorter than 10 minutes"
+    },
+    "03-11": {
+      "flows": 20364525,
+      "attack_flows": 20307560,
+      "first_flow": "09:18:16",
+      "first_attack_flow": "09:18:19",
+      "calm_seconds": 2.191,
+      "scored": false,
+      "reason": "calm period shorter than 10 minutes"
+    }
+  }
+}

@@ -36,6 +36,11 @@ src/check_reversed.py (labels, no model) -> src/adapt_network.py: before (saved 
 dataset and class at equal total weight), control (20-02 only). Tests: N (benign 22-02, attacks 21-02) and 03-11. All of it twice,
 with and without the window and segment-size columns. Models go to data/models/adapt_network; the demo does not use them.
 
+## Counting per target (T15)
+Raw CSVs -> src/watch_crowd.py: a Spark window aggregation counts flows per destination address every 10 seconds, then compares each count
+with the address's own calm level and with a limit for the whole network. No model and no feature columns. The counting function
+also runs on a stream (tested on made-up rows); it is not part of the live demo.
+
 ## Models
 Core: Logistic Regression, Random Forest, XGBoost.
 XGBoost 3.0.5 (CPU build, `xgboost.spark`) sits in the same Spark pipeline as the other two: same cleaning, features,

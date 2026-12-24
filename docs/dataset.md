@@ -41,6 +41,7 @@
   count jumps from 16 to 15,680 flows a minute. Minutes stamped 08:00 to 08:27 (8 to 62 flows) belong to the evening.
   src/watch_crowd.py adds 12 hours to everything stamped before 08:28. A few dozen evening flows an hour stamped 08:28 to 08:59
   cannot be told apart and stay in the morning. Read as written, 01:00 would look like calm time before the attack.
-- Attack flows on 20-02: 10:13 to 11:16 (about 9,200 a minute) and 13:14 to 13:29 (797 in total).
+- Attack flows on 20-02: 10:13 to 11:16 (about 9,200 a minute, all TCP) and 13:14 to 13:29 (797 in total, all UDP although labelled
+  LOIC-HTTP).
 - 01-12 has no calm period: its first flow, 09:17:11, is labelled attack. On 03-11 the first attack label comes 2 seconds after the
   first flow. Before the big floods these are a few flows a minute between the attacker and the victim, mostly TCP.
