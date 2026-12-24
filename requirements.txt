@@ -1,3 +1,9 @@
 pyspark==3.5.4
 numpy==1.26.4
 confluent-kafka==2.6.1
+# XGBoost without GPU code. xgboost.spark also needs the four packages below it.
+xgboost-cpu==3.0.5
+pandas==2.2.3
+pyarrow==17.0.0
+scikit-learn==1.5.2
+scipy==1.14.1

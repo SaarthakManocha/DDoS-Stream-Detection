@@ -1,4 +1,4 @@
-"""Stage 2: train Logistic Regression and Random Forest and compare them with "always attack".
+"""Stage 2: train Logistic Regression, Random Forest and XGBoost, compared with "always attack".
 
 Run: docker compose run --rm spark python src/train.py
 Unseen day (T9): add --test-day 03-11, and --no-fingerprints for the ablation
@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+from importlib.metadata import version
 
 from pyspark.ml import Pipeline
 from pyspark.ml.classification import (DecisionTreeClassifier, LogisticRegression,
@@ -98,6 +99,13 @@ def top_features(model, features, k=15):
     return {name: round(float(v), 4) for name, v in pairs[:k]}
 
 
+def xgboost_classifier(seed):
+    """Library defaults except the seed. The class weights are the same as for the other models."""
+    from xgboost.spark import SparkXGBClassifier  # here, so that scripts importing this file skip it
+    return SparkXGBClassifier(features_col="features", label_col="is_attack", weight_col="weight",
+                              random_state=seed)
+
+
 def tree_rule(tree, features):
     """A small decision tree as text, with column names instead of feature numbers."""
     text = re.sub(r"feature (\d+)", lambda m: features[int(m[1])], tree.toDebugString)
@@ -168,10 +176,12 @@ def main():
         "packet_size_rule": DecisionTreeClassifier(maxDepth=1, seed=args.seed, **common),
         "logistic_regression": LogisticRegression(maxIter=100, **common),
         "random_forest": RandomForestClassifier(numTrees=50, maxDepth=10, seed=args.seed, **common),
+        "xgboost": xgboost_classifier(args.seed),
     }
     attacks = test.where("is_attack = 1").count()
     report = {"command": "python " + " ".join(sys.argv), "date": datetime.date.today().isoformat(),
-              "seed": args.seed, "train_attack": n_train[1], "train_benign": n_train[0],
+              "seed": args.seed, "xgboost_version": version("xgboost-cpu"),
+              "train_attack": n_train[1], "train_benign": n_train[0],
               "features": features,
               "test_rows_seen_in_training": seen_in_training(train, test, features),
               "results": {"always_attack": score(attacks, test.count() - attacks, 0, 0)}}

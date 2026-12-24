@@ -1,8 +1,11 @@
 """Run: docker compose run --rm spark python -m unittest discover -s tests -v"""
 import os
 import sys
+import tempfile
 import unittest
 
+from pyspark.ml import Pipeline, PipelineModel
+from pyspark.ml.feature import VectorAssembler
 from pyspark.sql import SparkSession
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
@@ -49,6 +52,19 @@ class Train(unittest.TestCase):
             toDebugString = "Tree of depth 1\n  If (feature 1 <= 5.0)\n  Else (feature 10 > 5.0)\n"
         names = [f"c{i}" for i in range(11)]
         self.assertEqual(train.tree_rule(Tree, names), ["If (c1 <= 5.0)", "Else (c10 > 5.0)"])
+
+    def test_xgboost_pipeline_survives_saving(self):
+        rows = [(float(i), i % 7 / 7, int(i >= 20), 1.0) for i in range(40)]
+        df = self.spark.createDataFrame(rows, ["a", "b", "is_attack", "weight"])
+        model = Pipeline(stages=[VectorAssembler(inputCols=["a", "b"], outputCol="features"),
+                                 train.xgboost_classifier(42)]).fit(df)
+        with tempfile.TemporaryDirectory() as path:
+            model.write().overwrite().save(path)
+            loaded = PipelineModel.load(path)
+            before, after = [[(r["prediction"], r["probability"]) for r in m.transform(df).collect()]
+                             for m in (model, loaded)]
+        self.assertEqual(before, after)
+        self.assertEqual([p for p, _ in before], [float(r[2]) for r in rows])
 
     def test_metrics_from_known_counts(self):
         r = train.score(tp=80, fp=5, tn=15, fn=20)
