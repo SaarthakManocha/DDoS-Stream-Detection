@@ -1,7 +1,8 @@
 {
   "command": "python src/train.py --day 01-12 --test-day 03-11",
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "seed": 42,
+  "xgboost_version": "3.0.5",
   "train_attack": 1100090,
   "train_benign": 56863,
   "features": [
@@ -208,6 +209,35 @@
         "ack_flag_count": 0.0316,
         "fwd_packet_length_max": 0.0269,
         "bwd_iat_mean": 0.0262
+      }
+    },
+    "xgboost": {
+      "tp": 600843,
+      "fp": 1174,
+      "tn": 55791,
+      "fn": 66,
+      "attack_precision": 0.998,
+      "attack_recall": 0.9999,
+      "attack_f1": 0.999,
+      "benign_recall": 0.9794,
+      "false_positive_rate": 0.0206,
+      "test_rows_by_attack": {
+        "ldap": 99837,
+        "mssql": 99942,
+        "netbios": 99699,
+        "portmap": 99599,
+        "syn": 100104,
+        "udp": 99855,
+        "udplag": 1873
+      },
+      "recall_by_attack": {
+        "ldap": 0.9999,
+        "mssql": 0.9999,
+        "netbios": 0.9999,
+        "portmap": 0.9999,
+        "syn": 0.9998,
+        "udp": 1.0,
+        "udplag": 0.9952
       }
     }
   }

@@ -26,5 +26,7 @@ it lists the victim too, because some attack flows are recorded from the victim'
 - Same preprocessing for training and streaming (one saved pipeline).
 
 ## Models
-Core: Logistic Regression, Random Forest, then XGBoost.
+Core: Logistic Regression, Random Forest, XGBoost.
+XGBoost 3.0.5 (CPU build, `xgboost.spark`) sits in the same Spark pipeline as the other two: same cleaning, features,
+class weights and seed, library defaults otherwise. The demo still uses Logistic Regression.
 Naive Bayes, SVM, K-Means only if faculty asks for all six from the paper.

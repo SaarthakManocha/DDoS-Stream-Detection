@@ -1,0 +1,83 @@
+{
+  "command": "python src/check_repeat.py",
+  "date": "2026-12-24",
+  "seed": 42,
+  "runs": {
+    "01-12": {
+      "logistic_regression": [
+        {
+          "false_alarms": 20,
+          "missed_attacks": 796
+        },
+        {
+          "false_alarms": 20,
+          "missed_attacks": 796
+        },
+        {
+          "false_alarms": 20,
+          "missed_attacks": 796
+        },
+        {
+          "false_alarms": 20,
+          "missed_attacks": 796
+        }
+      ],
+      "xgboost": [
+        {
+          "false_alarms": 4,
+          "missed_attacks": 71
+        },
+        {
+          "false_alarms": 4,
+          "missed_attacks": 71
+        },
+        {
+          "false_alarms": 4,
+          "missed_attacks": 71
+        },
+        {
+          "false_alarms": 4,
+          "missed_attacks": 71
+        }
+      ]
+    },
+    "01-12_to_03-11": {
+      "logistic_regression": [
+        {
+          "false_alarms": 368,
+          "missed_attacks": 351
+        },
+        {
+          "false_alarms": 368,
+          "missed_attacks": 351
+        },
+        {
+          "false_alarms": 368,
+          "missed_attacks": 351
+        },
+        {
+          "false_alarms": 368,
+          "missed_attacks": 351
+        }
+      ],
+      "xgboost": [
+        {
+          "false_alarms": 1174,
+          "missed_attacks": 66
+        },
+        {
+          "false_alarms": 1174,
+          "missed_attacks": 66
+        },
+        {
+          "false_alarms": 1174,
+          "missed_attacks": 66
+        },
+        {
+          "false_alarms": 1174,
+          "missed_attacks": 66
+        }
+      ]
+    }
+  }
+}

@@ -4,10 +4,11 @@ A Kafka and Spark pipeline that classifies network flows as benign or DDoS attac
 first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
-> **Status, 23 December 2026:** both days of the real dataset, 70.4 million flows, are
-> cleaned and sampled. Two baseline models are tested on the day they were trained on and
+> **Status, 24 December 2026:** both days of the real dataset, 70.4 million flows, are
+> cleaned and sampled. Three models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
-> rise. The live demo streams recorded flows from the unseen day through Kafka and scores
+> rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
+> (preliminary). The live demo streams recorded flows from the unseen day through Kafka and scores
 > them as they arrive, in the terminal and on a local live page. See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
@@ -32,7 +33,7 @@ Real-Time Streaming Data Using Machine Learning Methods With Kafka and Apache Sp
 flowchart LR
     A[CICDDoS2019 CSVs] --> B[prepare_data.py<br/>clean and sample]
     B --> C[(Parquet)]
-    C --> D[train.py<br/>Logistic Regression,<br/>Random Forest]
+    C --> D[train.py<br/>Logistic Regression,<br/>Random Forest, XGBoost]
     D --> E[(Saved pipeline)]
     D --> F[(Held-out flows)]
     F --> G[replay.py]
@@ -56,11 +57,12 @@ generates or sends attack traffic.
 | Data preparation | Done on real data: 70,427,637 flows read, 1,814,827 kept ([counts](docs/processed_counts.csv)) |
 | Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 |
 | Unseen-day test: train on 01-12, test on 03-11 | Done on real data |
+| XGBoost, on both tests | Done on real data (preliminary) |
 | Kafka replay and live scoring | Runs on real data from a clean start |
-| Live page with simulated block list | Runs on real data from a clean start (preliminary) |
-| XGBoost, throughput test | Planned |
+| Live page with simulated block list | Runs on real data from a clean start |
+| Test on a different network, crash test, throughput test | Planned |
 
-## Same-day results (reviewed 23 December 2026)
+## Same-day results (reviewed 23 December 2026, XGBoost row preliminary)
 
 Trained on the earliest 70% of each attack type on day 01-12 and tested on the latest 30%:
 330,030 attack and 17,059 benign flows. Ports, IP addresses and
@@ -72,6 +74,7 @@ timestamps are not used; flow duration and packet timing are. Seed 42.
 | One rule: smallest packet over 56.5 bytes | 0.9798 | 0.0202 | 0.8165 | 0.0000 |
 | Logistic Regression | 0.9988 | 0.0012 | 0.9976 | 0.0000 |
 | Random Forest | 0.9999 | 0.0001 | 0.9996 | 0.7348 |
+| XGBoost (preliminary) | 0.9998 | 0.0002 | 0.9998 | 1.0000 |
 
 **Read these with care.** The single rule already catches at least 98% of nine of the twelve
 attack types, so the high scores mostly show that these attacks are easy to tell apart in this
@@ -79,8 +82,9 @@ dataset. It catches no Syn or UDPLag flows, but those are simple too: against be
 alone, two thresholds (ACK flag set, initial TCP window at most 7016) catch 0.9991 of Syn with no
 false alarms, and a depth-2 tree catches 0.997 of UDPLag at a false positive rate of 0.081. The Syn
 window is likely a fingerprint of the attack tool, not of SYN floods in general. WebDDoS can be
-separated as well (depth-3 tree: recall 1.00, false positive rate 0.009); the models neglect it
-because it is so rare. 75% of the test attack
+separated as well (depth-3 tree: recall 1.00, false positive rate 0.009); Logistic Regression
+and Random Forest neglect it because it is so rare. XGBoost catches all 132, which is too few to promise the same
+elsewhere. 75% of the test attack
 flows also repeat a training flow exactly. Without them, overall scores barely change, but
 Logistic Regression recall falls from 0.986 to 0.926 on DNS and from 0.999 to 0.964 on Syn. Training and testing share a day and attack types, so this is not evidence that
 the models detect new attacks. The unseen-day test below is a stricter check. Full reports:
@@ -88,7 +92,7 @@ the models detect new attacks. The unseen-day test below is a stricter check. Fu
 [explanation](docs/results/01-12_explained.json),
 [per attack](docs/results/01-12_explained_attacks.json).
 
-## Unseen-day results (reviewed 23 December 2026)
+## Unseen-day results (reviewed 23 December 2026, XGBoost figures preliminary)
 
 Trained on all of 01-12 and tested on all of 03-11: 600,909 attack and 56,965 benign flows.
 The settings and the rules for this test were fixed before the scores were seen. Seed 42.
@@ -99,16 +103,21 @@ The settings and the rules for this test were fixed before the scores were seen.
 | One rule: smallest packet over 211.5 bytes | 0.9972 | 0.0028 | 0.8012 | 0.9031 |
 | Logistic Regression | 0.9935 | 0.0065 | 0.9994 | 0.9989 |
 | Random Forest | 0.9848 | 0.0152 | 0.9978 | 0.9984 |
+| XGBoost (preliminary) | 0.9794 | 0.0206 | 0.9999 | 0.9999 |
 
 - **False alarms rise on the new day**, for Random Forest from 1 benign flow in 17,059 to 866 in
-  56,965. The better model on the same day is the worse one here.
+  56,965. It beat Logistic Regression on the same day and is worse than it here.
+- **XGBoost trades false alarms for recall (preliminary).** It misses 66 attacks, against 351 for Logistic
+  Regression and 1,351 for Random Forest. It also wrongly flags 1,174 benign flows, about 1 in 49, against 368 and
+  866. It uses library defaults, seed 42 and the same features and class weights; nothing was tuned.
 - **What the false alarms look like:** 785 of the 866 are TCP. The median one has 2 packets, lasts 3
   microseconds and has no reply. Their median score is 0.61, close to the 0.5 threshold. The six most
   common shapes (349 alarms) never occur in day 1's benign traffic. New shapes are only part of the
   answer: 93% of the false alarms have one, but so do 53% of the benign flows it got right.
-- **Portmap is the only attack type not seen in training.** Both models catch it, but so does the
+- **Portmap is the only attack type not seen in training.** All three models catch it, but so does the
   one packet-size rule, nine times in ten. It is weak evidence of detecting new kinds of attack.
-- **UDPLag is the weakest type:** 0.94 (Logistic Regression) and 0.92 (Random Forest) of 1,873 flows.
+- **UDPLag is the weakest type:** 0.94 (Logistic Regression), 0.92 (Random Forest) and 0.995
+  (XGBoost, preliminary) of 1,873 flows.
   It is different traffic on each day: 87% TCP on 01-12, 91% UDP on 03-11.
 - **69% of the test attack flows repeat a training flow exactly**, even across days.
 - **Without the TCP window and minimum segment size columns**, attack recall is 0.9989 (Logistic
@@ -139,7 +148,7 @@ Latency runs from sending a flow to having its prediction. Spark collects flows 
 scoring, so most of the median is waiting. The slowest flows were in the first batches, while Spark warmed
 up. This is one demo run, not a throughput test, and the model was chosen using this same day.
 
-### Live page (preliminary, not yet reviewed)
+### Live page (accepted 24 December 2026 from the log and code; the reviewer has not run the page)
 
 The same replay from a clean start with the page open, 23 December 2026: 5,000 scored, the same 4 wrong, median
 latency 1.24 s, maximum 4.92 s. Latency varies between runs on this laptop. In six alternating runs the median
@@ -207,6 +216,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/prepare_data.py` | Cleans the CSVs, samples each attack type, saves Parquet |
 | `src/check_prepared.py` | Checks the prepared data for gaps and unreadable times |
 | `src/train.py` | Trains and evaluates the models with a time-based split |
+| `src/check_repeat.py` | Trains the same models several times to see whether the counts move |
 | `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
 | `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |

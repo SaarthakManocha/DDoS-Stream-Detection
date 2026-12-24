@@ -1,7 +1,8 @@
 {
   "command": "python src/train.py --day 01-12",
-  "date": "2026-12-22",
+  "date": "2026-12-24",
   "seed": 42,
+  "xgboost_version": "3.0.5",
   "train_attack": 770060,
   "train_benign": 39804,
   "features": [
@@ -100,10 +101,55 @@
       "benign_recall": 0.0,
       "false_positive_rate": 1.0
     },
+    "packet_size_rule": {
+      "tp": 269459,
+      "fp": 345,
+      "tn": 16714,
+      "fn": 60571,
+      "attack_precision": 0.9987,
+      "attack_recall": 0.8165,
+      "attack_f1": 0.8984,
+      "benign_recall": 0.9798,
+      "false_positive_rate": 0.0202,
+      "test_rows_by_attack": {
+        "dns": 29943,
+        "ldap": 30144,
+        "mssql": 29881,
+        "netbios": 29989,
+        "ntp": 30246,
+        "snmp": 29846,
+        "ssdp": 29920,
+        "syn": 29814,
+        "tftp": 30007,
+        "udp": 30090,
+        "udplag": 30018,
+        "webddos": 132
+      },
+      "recall_by_attack": {
+        "dns": 0.9864,
+        "ldap": 0.9999,
+        "mssql": 1.0,
+        "netbios": 0.9997,
+        "ntp": 0.9957,
+        "snmp": 0.9996,
+        "ssdp": 0.9999,
+        "syn": 0.0,
+        "tftp": 0.9987,
+        "udp": 0.9999,
+        "udplag": 0.0,
+        "webddos": 0.0
+      },
+      "rule": [
+        "If (min_packet_length <= 56.5)",
+        "Predict: 0.0",
+        "Else (min_packet_length > 56.5)",
+        "Predict: 1.0"
+      ]
+    },
     "logistic_regression": {
       "tp": 329234,
-      "fp": 21,
-      "tn": 17038,
+      "fp": 20,
+      "tn": 17039,
       "fn": 796,
       "attack_precision": 0.9999,
       "attack_recall": 0.9976,
@@ -193,6 +239,45 @@
         "bwd_iat_mean": 0.0293,
         "init_win_bytes_forward": 0.0255,
         "subflow_bwd_packets": 0.0186
+      }
+    },
+    "xgboost": {
+      "tp": 329959,
+      "fp": 4,
+      "tn": 17055,
+      "fn": 71,
+      "attack_precision": 1.0,
+      "attack_recall": 0.9998,
+      "attack_f1": 0.9999,
+      "benign_recall": 0.9998,
+      "false_positive_rate": 0.0002,
+      "test_rows_by_attack": {
+        "dns": 29943,
+        "ldap": 30144,
+        "mssql": 29881,
+        "netbios": 29989,
+        "ntp": 30246,
+        "snmp": 29846,
+        "ssdp": 29920,
+        "syn": 29814,
+        "tftp": 30007,
+        "udp": 30090,
+        "udplag": 30018,
+        "webddos": 132
+      },
+      "recall_by_attack": {
+        "dns": 0.9989,
+        "ldap": 1.0,
+        "mssql": 1.0,
+        "netbios": 0.9999,
+        "ntp": 0.9998,
+        "snmp": 1.0,
+        "ssdp": 1.0,
+        "syn": 0.9992,
+        "tftp": 1.0,
+        "udp": 1.0,
+        "udplag": 1.0,
+        "webddos": 1.0
       }
     }
   }

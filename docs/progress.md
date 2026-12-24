@@ -188,3 +188,42 @@ After the recorded run the page got two display fixes (redraw on resize, status 
 Scoring code did not change. 11 unit tests pass, each test file in its own container.
 
 Next: the chat reviews T8, then T6 slides.
+
+## 2026-12-24 (Claude Code, seventh session)
+T7 done, PRELIMINARY until the chat reviews it. XGBoost 3.0.5 (`xgboost-cpu`) through `xgboost.spark`: library defaults
+except seed 42, same splits, features and class weights as the other models. The newest XGBoost needs Python 3.12, so
+3.0.5 was picked before any score was seen. The code was committed (7ba160b) before the real runs and train.py was not
+changed afterwards. 4 GB driver, one run after the other:
+- `src/train.py --day 01-12`, 6 min 0 s.
+- `src/train.py --day 01-12 --test-day 03-11`, 6 min 6 s.
+
+| Test | Model | Benign recall | FPR | Attack precision | Attack recall | F1 | False alarms | Missed attacks |
+|---|---|---|---|---|---|---|---|---|
+| same day | Logistic Regression | 0.9988 | 0.0012 | 0.9999 | 0.9976 | 0.9988 | 20 | 796 |
+| same day | Random Forest | 0.9999 | 0.0001 | 1.0000 | 0.9996 | 0.9998 | 1 | 119 |
+| same day | XGBoost | 0.9998 | 0.0002 | 1.0000 | 0.9998 | 0.9999 | 4 | 71 |
+| unseen day | Logistic Regression | 0.9935 | 0.0065 | 0.9994 | 0.9994 | 0.9994 | 368 | 351 |
+| unseen day | Random Forest | 0.9848 | 0.0152 | 0.9986 | 0.9978 | 0.9982 | 866 | 1,351 |
+| unseen day | XGBoost | 0.9794 | 0.0206 | 0.9980 | 0.9999 | 0.9990 | 1,174 | 66 |
+
+XGBoost recall per attack:
+- Same day: dns 0.9989, syn 0.9992, ntp 0.9998, netbios 0.9999, webddos 1.0 (132 flows), the other seven 1.0.
+- Unseen day: udplag 0.9952 (1,873 flows), syn 0.9998, portmap (unseen type) 0.9999, udp 1.0, ldap, mssql and
+  netbios 0.9999.
+
+What it shows: XGBoost misses the fewest attacks on both days, but on the new day it flags about 1 benign flow in 49,
+the worst of the three. Why it does so has not been checked.
+
+Repeatability: on the unseen day the older models' counts match T9 exactly. On the same day one count moved: Logistic
+Regression has 20 false alarms, T4 had 21. No rounded score changed.
+- `src/check_repeat.py` (seed 42, 31 min) trained Logistic Regression and XGBoost four times per split. All counts
+  were the same each time, so XGBoost's 1,174 false alarms are not a one-off.
+- That check missed the variation, because it is one Spark session. Running the T9 train.py as separate jobs gave 20, then
+  21 with the old packages and 21 with the new ones. So the new packages are not the cause; it is noise of one flow.
+- Likely cause, not proven: the same-day split shuffles the rows, so sums are added in a different order.
+
+The image grew to 1.93 GB. On it, 12 unit tests, check_env.py and check_kafka.py pass. The live demo
+(`src/stream_score.py --idle 10`, `src/replay.py --rate 200 --rows 5000`, seed 42) still scores 5,000 of 5,000 with the
+same 4 wrong; median latency 0.84 s, maximum 2.50 s in this one run.
+
+Next: the chat reviews T7. T12 has not been started and nothing was downloaded for it.

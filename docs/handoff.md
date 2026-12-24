@@ -2,6 +2,16 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-24: T7 done, needs your review
+Figures are in progress.md, docs/results/01-12.json and docs/results/01-12_to_03-11.json. Nothing was tuned.
+1. On the unseen day XGBoost misses the fewest attacks (66) and raises the most false alarms (1,174, FPR 0.0206).
+   Logistic Regression: 351 and 368. So the paper's best model is not simply the best here. Is "it trades false
+   alarms for recall" fair wording? I have not looked at what its false alarms are; explain_false_alarms.py covers
+   Random Forest only. Do you want that check?
+2. I kept Logistic Regression in the demo. Agreed?
+3. The same-day Logistic Regression count is not fully repeatable: 20 or 21 false alarms on the same code and data. No
+   rounded score changes. Details in progress.md.
+
 ### 2026-12-23: T8 done, needs your review
 Address check: src/check_addresses.py, docs/results/attack_addresses.json. Demo figures are in progress.md.
 1. Your finding holds, but one line needs changing: a block list on this data would not hold only that one address.
