@@ -74,6 +74,8 @@ def main():
     ap.add_argument("--report", default="docs/results/adapt_network.json")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--driver-memory", default="4g")
+    ap.add_argument("--reuse-models", action="store_true",
+                    help="load models an earlier run of this script saved, instead of training them again")
     args = ap.parse_args()
 
     spark = (SparkSession.builder.appName("adapt_network").master("local[*]")
@@ -122,9 +124,13 @@ def main():
             else:
                 # Weights are the same as in train.py when there is only one dataset.
                 train, counts = equal_weights(df)
-                train = train.select(*features, "is_attack", "weight").cache()
                 out["training"][when] = counts
-                for name in MODELS:
+                # Only complete models: a half-saved one fails to load, it cannot give wrong scores.
+                missing = [n for n in MODELS if not (args.reuse_models and os.path.exists(
+                    os.path.join(folder, n, "metadata", "_SUCCESS")) and os.path.isdir(os.path.join(folder, n, "stages")))]
+                out.setdefault("models_reused", {})[when] = [n for n in MODELS if n not in missing]
+                train = train.select(*features, "is_attack", "weight").cache()
+                for name in missing:
                     model = pipeline(features, classifiers(args.seed)[name]).fit(train)
                     model.write().overwrite().save(os.path.join(folder, name))
                     print(f"trained {variant} {when} {name}", flush=True)
