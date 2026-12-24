@@ -11,7 +11,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > at the default cut-off. The live demo streams recorded flows from the unseen day through Kafka and scores
 > them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**,
 > and adding a day of that network to training does not repair attack detection. Counting flows per target address, with no
-> model, catches that network's large HTTP flood within 16 seconds but misses a small UDP flood entirely (preliminary, one day).
+> model, catches that network's large HTTP flood within 16 seconds but misses a small UDP flood entirely (one day only).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -64,7 +64,7 @@ generates or sends attack traffic.
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
 | Adding one day of the new network to training | Done on real data: fewer false alarms, but HOIC is missed |
-| Counting flows per target address over time | Preliminary, real data: one day of three could be scored |
+| Counting flows per target address over time | Done on real data: one day of three could be scored |
 | Crash test, throughput test | Planned |
 
 ## Same-day results (reviewed 24 December 2026)
@@ -263,7 +263,7 @@ cannot be used. The second test is 03-11, to see what the change costs on the fi
 
 Full reports: [training on both networks](docs/results/adapt_network.json), [reversed-connection check](docs/results/ids2018_reversed.json).
 
-## Counting flows per target instead of judging each flow (preliminary, 24 December 2026)
+## Counting flows per target instead of judging each flow (reviewed 24 December 2026)
 
 No model. Flows are counted per destination address in 10-second windows on the raw, unsampled files. A window is flagged if its
 count is above both the address's own calm level (mean plus 3 standard deviations) and the 99.9th percentile of all calm

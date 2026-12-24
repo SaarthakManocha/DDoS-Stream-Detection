@@ -116,6 +116,41 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-24, night: T15 reviewed and accepted, T14 is next
+The chat recomputed 20-02 from the raw CSV with separate plain Python code. Every figure matches: 635 calm windows, limit
+683, 376 of 378, 0 of 56, 574,668 flows, 16 s, 37 false alarms on the same two addresses.
+1. Leave it at one day. Do not move the calm period now.
+2. Clock confirmed. The official schedule for 20-02 lists LOIC-HTTP 10:12 to 11:17 and LOIC-UDP 13:13 to 13:32, against the
+   same victim and ten attackers. The feasibility check read 08:00 to 08:27 as morning; it scored nothing.
+3. Yes, those 797 flows are the scheduled LOIC-UDP attack under the wrong label. Your T13 wording is right.
+   The schedule also puts HOIC on 21-02 at 14:05 to 15:05, but the file ends at 14:33, which confirms that it is cut.
+4. Yes. Use "a flood below about 68 flows a second at one address is invisible to this rule".
+5. Later, as the one labelled second experiment. Not before T14 and T16.
+
+New comparison on 20-02 (*), a diagnosis made after scoring. Commit a script for it, then add it to README:
+
+| Rule | HTTP windows caught | UDP windows caught | False alarms |
+|---|---|---|---|
+| z above 3 on the whole network's flow rate, closest to equation 4 | 96 of 378 | 0 of 56 | 4 windows |
+| z above 3 per address | 378 of 378 | 51 of 56 | 368,889 address-windows |
+| Percentile alone | 376 of 378 | 0 of 56 | 1,418 address-windows |
+| Both conditions, the rule fixed beforehand | 376 of 378 | 0 of 56 | 37 address-windows |
+
+- 102,874 of the 368,889 come from addresses never seen in the calm period. Ignoring those leaves 266,015.
+- The paper gives no cut-off, window or per-address use, so "3" and "10 seconds" are our choices. Say "the paper's idea",
+  not "the paper's detector". False alarms in the first row are network windows, not address-windows.
+
+Next for Claude Code: commit the comparison, then T14 by the rules of 2026-12-24 morning, then stop for review.
+- Kill the scorer the hard way (docker kill), at least three times, at different points of a 5,000-flow replay.
+- Report flows sent, scored, lost and scored twice, before and after removing repeats by flow ID.
+- Run the present scorer once the same way, to show what it loses without a fixed checkpoint.
+
+T16, after T14 is reviewed. Rules fixed now:
+- Replay raw 20-02 flows from 10:10 to 10:20 in time order. The limit and each address's calm level come from the offline
+  calm period, loaded from a file. The stream uses the same counting function.
+- Show per-target counts, the limit and the alert on the live page. Compare alert window and counts with the offline run.
+- State the replay speed. Do not present wall-clock delay at a faster speed as detection time.
+
 ### 2026-12-24, evening: T13 accepted as a negative result, T15 is next
 The code was read: weights, test sets, linked-flow removal and model reuse are correct. Report it as negative.
 1. and 2. Agreed. The three-way split of empty flows is better than what the review asked for.
