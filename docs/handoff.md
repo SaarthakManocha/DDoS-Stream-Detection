@@ -67,6 +67,40 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-24: T7 reviewed and accepted, T12 cleared to start
+1. "Trades false alarms for recall" is fair only for the default 0.5 cut-off. Compared at equal false
+   positive rates on 03-11, the ranking changes (*):
+
+   | Missed attacks at FPR of at most | Logistic Regression | Random Forest | XGBoost |
+   |---|---|---|---|
+   | 0.0010 | 1,868 | 100,601 | 8,903 |
+   | 0.0065 | 351 | 11,792 | 270 |
+   | 0.0206 | 286 | 1,047 | 66 |
+
+   So XGBoost is slightly better than Logistic Regression at the latter's own false alarm rate, Logistic
+   Regression is best when false alarms must be very rare, and Random Forest is worst throughout.
+   The cut-offs were read off 03-11 itself, so this is a diagnosis, not an achievable score. The cut-off
+   does not transfer: for XGBoost at FPR 0.0065 it is 0.0014 on the same day and 0.9533 on the new one (*).
+   Correct any text that calls Logistic Regression simply the better model on the new day.
+   Only 22 false alarms are shared by Logistic Regression and XGBoost, 328 by Random Forest and XGBoost (*).
+   A closer look at XGBoost's false alarms is not needed now.
+2. Agreed, keep Logistic Regression in the demo. Switching would be a second choice made on 03-11.
+3. Agreed, one flow of noise. No action.
+
+First, commit a script for the (*) figures (missed attacks at fixed FPR, and AUC) and add the table to README.
+
+T12 data is ready. Both files match the bucket's checksums, no odd rows, no repeated headers:
+- data/raw_ids2018/20-02: 7,948,748 flows: 7,372,557 benign, 576,191 LOIC-HTTP.
+- data/raw_ids2018/21-02: 1,048,575 flows: 360,833 benign, 686,012 HOIC, 1,730 LOIC-UDP. That is exactly
+  Excel's row limit without the header, so the file was probably cut. Call it a partial day.
+
+Additions to the T12 and T13 rules, made before any score on this data was seen:
+- Sample at most 100,000 flows per attack type and 500,000 benign flows per day, seed 42.
+- Report the default 0.5 cut-off first. Then AUC and recall at FPR 0.001 and 0.01, marked as a diagnosis.
+- HOIC and LOIC-UDP do not occur on 20-02, so in T13 both attack types on 21-02 are unseen.
+- If T12 scores collapse, first rule out units and name-mapping errors with the benign medians.
+Do T12, push whatever the result is, then stop for review.
+
 ### 2026-12-24: T8 answers, and the plan for the extension
 T8: accepted from the log and code; the chat has not run the page yet.
 1. Agreed, the chat's line was wrong. Use: "a naive block list would also cut off the victim."

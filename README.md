@@ -8,7 +8,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > cleaned and sampled. Three models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
-> (preliminary). The live demo streams recorded flows from the unseen day through Kafka and scores
+> at the default cut-off. The live demo streams recorded flows from the unseen day through Kafka and scores
 > them as they arrive, in the terminal and on a local live page. See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
@@ -57,12 +57,12 @@ generates or sends attack traffic.
 | Data preparation | Done on real data: 70,427,637 flows read, 1,814,827 kept ([counts](docs/processed_counts.csv)) |
 | Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 |
 | Unseen-day test: train on 01-12, test on 03-11 | Done on real data |
-| XGBoost, on both tests | Done on real data (preliminary) |
+| XGBoost, on both tests | Done on real data |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, crash test, throughput test | Planned |
 
-## Same-day results (reviewed 23 December 2026, XGBoost row preliminary)
+## Same-day results (reviewed 24 December 2026)
 
 Trained on the earliest 70% of each attack type on day 01-12 and tested on the latest 30%:
 330,030 attack and 17,059 benign flows. Ports, IP addresses and
@@ -74,7 +74,7 @@ timestamps are not used; flow duration and packet timing are. Seed 42.
 | One rule: smallest packet over 56.5 bytes | 0.9798 | 0.0202 | 0.8165 | 0.0000 |
 | Logistic Regression | 0.9988 | 0.0012 | 0.9976 | 0.0000 |
 | Random Forest | 0.9999 | 0.0001 | 0.9996 | 0.7348 |
-| XGBoost (preliminary) | 0.9998 | 0.0002 | 0.9998 | 1.0000 |
+| XGBoost | 0.9998 | 0.0002 | 0.9998 | 1.0000 |
 
 **Read these with care.** The single rule already catches at least 98% of nine of the twelve
 attack types, so the high scores mostly show that these attacks are easy to tell apart in this
@@ -92,7 +92,7 @@ the models detect new attacks. The unseen-day test below is a stricter check. Fu
 [explanation](docs/results/01-12_explained.json),
 [per attack](docs/results/01-12_explained_attacks.json).
 
-## Unseen-day results (reviewed 23 December 2026, XGBoost figures preliminary)
+## Unseen-day results (reviewed 24 December 2026)
 
 Trained on all of 01-12 and tested on all of 03-11: 600,909 attack and 56,965 benign flows.
 The settings and the rules for this test were fixed before the scores were seen. Seed 42.
@@ -103,11 +103,11 @@ The settings and the rules for this test were fixed before the scores were seen.
 | One rule: smallest packet over 211.5 bytes | 0.9972 | 0.0028 | 0.8012 | 0.9031 |
 | Logistic Regression | 0.9935 | 0.0065 | 0.9994 | 0.9989 |
 | Random Forest | 0.9848 | 0.0152 | 0.9978 | 0.9984 |
-| XGBoost (preliminary) | 0.9794 | 0.0206 | 0.9999 | 0.9999 |
+| XGBoost | 0.9794 | 0.0206 | 0.9999 | 0.9999 |
 
 - **False alarms rise on the new day**, for Random Forest from 1 benign flow in 17,059 to 866 in
   56,965. It beat Logistic Regression on the same day and is worse than it here.
-- **XGBoost trades false alarms for recall (preliminary).** It misses 66 attacks, against 351 for Logistic
+- **At the default cut-off, XGBoost trades false alarms for recall.** It misses 66 attacks, against 351 for Logistic
   Regression and 1,351 for Random Forest. It also wrongly flags 1,174 benign flows, about 1 in 49, against 368 and
   866. It uses library defaults, seed 42 and the same features and class weights; nothing was tuned.
 - **What the false alarms look like:** 785 of the 866 are TCP. The median one has 2 packets, lasts 3
@@ -117,7 +117,7 @@ The settings and the rules for this test were fixed before the scores were seen.
 - **Portmap is the only attack type not seen in training.** All three models catch it, but so does the
   one packet-size rule, nine times in ten. It is weak evidence of detecting new kinds of attack.
 - **UDPLag is the weakest type:** 0.94 (Logistic Regression), 0.92 (Random Forest) and 0.995
-  (XGBoost, preliminary) of 1,873 flows.
+  (XGBoost) of 1,873 flows.
   It is different traffic on each day: 87% TCP on 01-12, 91% UDP on 03-11.
 - **69% of the test attack flows repeat a training flow exactly**, even across days.
 - **Without the TCP window and minimum segment size columns**, attack recall is 0.9989 (Logistic
