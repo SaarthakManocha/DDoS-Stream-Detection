@@ -9,8 +9,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
 > at the default cut-off. The live demo streams recorded flows from the unseen day through Kafka and scores
-> them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**
-> (preliminary). See [progress](docs/progress.md) and
+> them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**. See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -61,7 +60,7 @@ generates or sends attack traffic.
 | XGBoost, on both tests | Done on real data |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
-| Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there (preliminary) |
+| Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
 | Adding one day of the new network to training, crash test, throughput test | Planned |
 
 ## Same-day results (reviewed 24 December 2026)
@@ -124,10 +123,10 @@ The settings and the rules for this test were fixed before the scores were seen.
   | 0.0065 | 351 | 11,792 | 270 |
   | 0.0206 | 286 | 1,047 | 66 |
 
-  In this run Logistic Regression is best when false alarms must be very rare, XGBoost is slightly better at Logistic
+  XGBoost is slightly better at Logistic
   Regression's own rate, and Random Forest is worst throughout. **This is a diagnosis, not an achievable score:** the
   cut-offs were read off this same day. They do not carry over either: to keep XGBoost at 0.0065, the cut-off is 0.0014
-  on the same-day test and 0.9539 here ([report](docs/results/cutoffs.json)). The top row is also fragile (preliminary): trained again without one
+  on the same-day test and 0.9539 here ([report](docs/results/cutoffs.json)). Do not rank the models by the top row, it is fragile: trained again without one
   duplicate column, Logistic Regression misses 33,985 there, Random Forest 42,506 and XGBoost still 8,903.
 - **Portmap is the only attack type not seen in training.** All three models catch it, but so does the
   one packet-size rule, nine times in ten. It is weak evidence of detecting new kinds of attack.
@@ -150,7 +149,11 @@ Full reports: [unseen day](docs/results/01-12_to_03-11.json),
 [without those columns](docs/results/01-12_to_03-11_no_fingerprints.json),
 [false alarms](docs/results/01-12_to_03-11_false_alarms.json).
 
-## A different network (24 December 2026, preliminary)
+## A different network (20-02 reviewed 24 December 2026, 21-02 withdrawn)
+
+> **Correction:** nearly all "benign" flows on 21-02 are almost certainly the HOIC attack's own connections
+> recorded from the server's side: same hour, same byte counts, directions swapped. False positive rates, AUC and every cut-off based on that day are therefore
+> **not valid** and are marked so below. Recall on its attack flows and all 20-02 figures stand.
 
 The same three models, trained on 01-12 only, tested on two days of CSE-CIC-IDS2018, a different network recorded by
 the same institute. Nothing from it was used for training, filling gaps or tuning. The rules were fixed before any score was
@@ -163,15 +166,15 @@ seen. Seed 42, default 0.5 cut-off.
 | | Logistic Regression | 0.3911 | LOIC-HTTP 0.0087 |
 | | Random Forest | 0.1259 | LOIC-HTTP 0.4954 |
 | | XGBoost | 0.1329 | LOIC-HTTP 0.4954 |
-| 21-02 (partial day) | Always attack | 1.0000 | HOIC 1.0000, LOIC-UDP 1.0000 |
-| | Packet-size rule | 0.0009 | HOIC 0.0000, LOIC-UDP 0.0000 |
-| | Logistic Regression | 0.3094 | HOIC 0.7615, LOIC-UDP 1.0000 |
-| | Random Forest | 0.0036 | HOIC 0.7615, LOIC-UDP 0.0000 |
-| | XGBoost | 0.0003 | HOIC 0.0000, LOIC-UDP 0.0000 |
+| 21-02 (partial day) | Always attack | not valid | HOIC 1.0000, LOIC-UDP 1.0000 |
+| | Packet-size rule | not valid | HOIC 0.0000, LOIC-UDP 0.0000 |
+| | Logistic Regression | not valid | HOIC 0.7615, LOIC-UDP 1.0000 |
+| | Random Forest | not valid | HOIC 0.7615, LOIC-UDP 0.0000 |
+| | XGBoost | not valid | HOIC 0.0000, LOIC-UDP 0.0000 |
 
 Test flows: 500,000 benign and 100,000 LOIC-HTTP on 20-02; 360,833 benign, 100,000 HOIC and 1,730 LOIC-UDP on 21-02.
 
-- **No model is usable there.** Logistic Regression, used in the live demo, flags 39% and 31% of benign flows. XGBoost
+- **No model is usable there.** Logistic Regression, used in the live demo, flags 39% of benign flows on 20-02. XGBoost
   catches none of the attacks on 21-02. The near-perfect scores above do not carry over.
 - **It is not a unit or naming error, as far as the checks can show.** Twelve rules, such as rate = packets / duration, hold for
   every sampled flow of both datasets, and the columns line up ([report](docs/results/ids2018_columns.json)).
@@ -182,12 +185,11 @@ Test flows: 500,000 benign and 100,000 LOIC-HTTP on 20-02; 360,833 benign, 100,0
   | 20-02 | Logistic Regression | 0.1735 | 0.0000 | 0.0000 |
   | | Random Forest | 0.7352 | 0.0000 | 0.0000 |
   | | XGBoost | 0.7716 | 0.0000 | 0.3597 |
-  | 21-02 | Logistic Regression | 0.6862 | 0.0000 | 0.0000 |
-  | | Random Forest | 0.7791 | 0.0003 | 0.7655 |
-  | | XGBoost | 0.9982 | 0.0170 | 1.0000 |
+  | 21-02 | Logistic Regression | not valid | not valid | not valid |
+  | | Random Forest | not valid | not valid | not valid |
+  | | XGBoost | not valid | not valid | not valid |
 
-  On 21-02 XGBoost ranks attacks above most benign flows, but its 0.5 cut-off is far too high for that network. On 20-02 no
-  cut-off rescues any model; Logistic Regression ranks most attacks below benign traffic.
+  On 20-02 no cut-off rescues any model; Logistic Regression ranks most attacks below benign traffic.
 - **Limits:** new network and new attack types change together, since none of these three attack labels occurs in 01-12, so this
   test cannot say which one hurts more. 21-02 stops at Excel's row limit, and its benign traffic is 99.5% TCP. The models were
   trained again without a duplicate column that the new data lacks; on 03-11 that leaves XGBoost unchanged and moves Random

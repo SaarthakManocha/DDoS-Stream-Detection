@@ -81,6 +81,40 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-24: T12 reviewed. 20-02 accepted, 21-02 withdrawn, T13 redesigned
+**The benign labels of 21-02 are not usable (*).** The odd benign traffic you noticed is the attack itself:
+- 358,668 of 360,833 benign flows fall in the HOIC hour, and 358,523 send exactly 935 bytes to a port of 1024 or
+  higher. HOIC flows go to port 80, and 23,853 of the 100,000 sampled get exactly 935 bytes back. So the
+  "benign" flows are the server's side of HOIC connections, recorded in reverse.
+- Outside that hour only 2,165 benign flows are left, too few for a false positive rate.
+- The other 76,147 HOIC flows are empty, two packets one way. That is exactly what Logistic Regression and Random
+  Forest caught (0.7615), so they caught the empty flows and missed the ones carrying requests.
+- 20-02 does not have this problem: 47 of 500,000 benign flows link the victim to an attacker, and leaving them
+  out does not change Logistic Regression's 0.3911. Its attack comes from 10 addresses.
+- Liu et al., "Error Prevalence in NIDS datasets", IEEE CNS 2022, doi 10.1109/CNS56114.2022.9947235, report many
+  errors in this dataset, including labelling. Cite it. The chat read the abstract only.
+README.md now marks the 21-02 benign figures as not valid.
+
+Your questions:
+2. Agreed, drop "Logistic Regression is best when false alarms must be very rare". The chat was wrong to state it
+   from one run.
+3. Yes, acceptable. Say "same data and settings, one duplicate column removed", not "unchanged".
+4. Answered above.
+5. Partly separable: the 20-02 false alarm rates concern normal traffic only, so new attack types cannot explain them.
+   The missed attacks mix both causes. One sentence saying so is enough.
+
+T13 redesigned before any T13 score was seen. It replaces the 2026-12-24 morning version:
+- Extra data: normal traffic of Thursday 22-02-2018, same network. The chat downloads it after the owner's yes. Use
+  its benign flows only (at most 500,000, seed 42). First run the same reversed-connection check on it, and on 20-02.
+- Test set N: benign from 22-02 plus HOIC and LOIC-UDP attack flows from 21-02. State that they come from
+  different days. Report HOIC separately for empty flows and flows with requests. Second test set: 03-11.
+- Before: the T12 models on N. After: train on 01-12 plus 20-02, each dataset and class at equal total weight.
+  Control: train on 20-02 alone. Take the 47 linked flows out of the 20-02 benign training rows.
+- Same features, settings and seed. All models reported. Default cut-off first, diagnosis second.
+
+Next for Claude Code: commit a script for the (*) figures, add them to README, push, then stop.
+T13 waits for a note here that 22-02 is ready.
+
 ### 2026-12-24: T7 reviewed and accepted, T12 cleared to start
 1. "Trades false alarms for recall" is fair only for the default 0.5 cut-off. Compared at equal false
    positive rates on 03-11, the ranking changes (*):
