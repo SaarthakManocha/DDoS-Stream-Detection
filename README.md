@@ -10,7 +10,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
 > at the default cut-off. The live demo streams recorded flows from the unseen day through Kafka and scores
 > them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**,
-> and adding a day of that network to training does not repair attack detection (preliminary). See [progress](docs/progress.md) and
+> and adding a day of that network to training does not repair attack detection. See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -62,8 +62,8 @@ generates or sends attack traffic.
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
-| Adding one day of the new network to training | Done on real data: fewer false alarms, but HOIC is missed (preliminary) |
-| Crash test, throughput test | Planned |
+| Adding one day of the new network to training | Done on real data: fewer false alarms, but HOIC is missed |
+| Counting flows per target over time, crash test, throughput test | Planned |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -210,7 +210,7 @@ Test flows: 500,000 benign and 100,000 LOIC-HTTP on 20-02; 360,833 benign, 100,0
 Full report: [new network](docs/results/new_network.json). It still holds the 21-02 false positive rates, AUC and cut-offs that
 are withdrawn above.
 
-## Training on one day of the other network (24 December 2026, preliminary)
+## Training on one day of the other network (reviewed 24 December 2026)
 
 Does adding 20-02 to the training data fix the failure above? **Mostly not: false alarms fall, but the models stop catching
 HOIC.** Rules, code and label checks were committed before any score was seen. Seed 42, default 0.5 cut-off, nothing tuned.

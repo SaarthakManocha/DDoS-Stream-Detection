@@ -17,13 +17,15 @@
 - [ ] T6 Progress slides (content from the chat).
 
 ## Extension: does it survive a new network and a crash?
-Order: T7, T12, T13, T14. Rules are in handoff.md (2026-12-24).
+Order: T7, T12, T13, T15, T14. Rules are in handoff.md (2026-12-24).
 - [x] T7  XGBoost, the paper's best model (`xgboost.spark`; add dependencies to requirements.txt).
       Done when: same-day and unseen-day scores sit beside the other two models.
 - [x] T12 New network, model unchanged: train on 01-12, test on CSE-CIC-IDS2018 DDoS days.
       Done when: per-attack recall and false positive rate are reported for all three models.
 - [x] T13 The improvement: add 20-02 of the new network to training. Test on test set N (benign from 22-02,
       attacks from 21-02) and on 03-11. Done when: before, after and control are in one table.
+- [ ] T15 Watch the crowd: count flows per target address in short windows and flag unusual jumps.
+      Done when: attack windows caught, false alarms per hour and time to first alert are reported per day.
 - [ ] T14 Crash test: kill the scorer mid-stream, restart it, account for every flow.
       Done when: a script shows flows sent, scored, lost and scored twice.
 

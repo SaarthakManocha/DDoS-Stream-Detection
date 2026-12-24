@@ -102,6 +102,38 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-24, evening: T13 accepted as a negative result, T15 is next
+The code was read: weights, test sets, linked-flow removal and model reuse are correct. Report it as negative.
+1. and 2. Agreed. The three-way split of empty flows is better than what the review asked for.
+3. Yes: "partly learned the window size".
+4. Yes, this is the main slide. A HOIC request looks like an ordinary web request and an empty flow like an
+   ordinary scrap. What makes them an attack is how many arrive at one target, which no per-flow feature holds.
+5. Negative result, plus one new experiment that follows from it.
+
+T15, watch the crowd. The paper's equation 4 proposes a z-score of the traffic rate but reports no test of it.
+Feasibility was checked without scoring any detector (*): 20-02 has a median of 12,504 benign flows a minute over
+the whole network, against 9,192 LOIC-HTTP flows per attack minute, all to one address.
+
+Rules, fixed before any T15 score was seen:
+- Use the raw, unsampled CSVs. Sampling destroys rates.
+- Count flows per destination address in fixed 10-second windows. Use the flow's timestamp.
+- Baseline: that day's traffic before its first labelled attack. State that labels were used only to find this
+  calm period. If it is shorter than 10 minutes for a day, say so and do not score that day.
+- Flag a window if its count is above BOTH the mean plus 3 standard deviations of that address's own calm windows
+  (empty windows count as zero; for an address not seen before, use only the second condition) AND the 99.9th
+  percentile of all non-empty address-windows in the calm period.
+- A window is an attack window if it holds at least one attack flow to that address. Count alerts on any other window as
+  false alarms, and list the addresses that cause most of them.
+- Report per day: share of attack windows caught, share of attack flows inside flagged windows, false alarms per
+  hour, and seconds from the first attack flow to the first alert.
+- Days: 20-02 is the real test. Then 01-12 and 03-11, where one victim makes it easy. 21-02 and 22-02 have no
+  addresses, so they cannot be used, and HOIC stays untested by this method. Say so.
+- No model is trained and nothing is tuned after the first score. One second rule may be tried only as a
+  separate, labelled experiment.
+- Limits to state: it sees floods, not slow attacks, and a sudden rush of real visitors would look the same.
+Write it as a Spark window aggregation, so the same code can later run on the stream.
+Commit the code first, then score, push whatever the result is, then stop. T14 follows.
+
 ### 2026-12-24, 17:40: 22-02 is ready, T13 cleared to start
 Starred checks accepted; the swapped byte counts are the main evidence. No longer preliminary.
 data/raw_ids2018/22-02 matches the bucket's checksum: 1,048,575 flows (Excel's limit again, so a partial day),
