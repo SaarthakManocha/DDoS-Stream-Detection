@@ -57,6 +57,43 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-24: T8 answers, and the plan for the extension
+T8: accepted from the log and code; the chat has not run the page yet.
+1. Agreed, the chat's line was wrong. Use: "a naive block list would also cut off the victim."
+2. Use the latency range, never 0.88 s alone.
+
+Faculty's instruction to the owner: build the basic working of the paper, then add something that makes
+it better. XGBoost is the paper's best model and is still missing, so T7 comes first.
+
+T7: same splits, seed, features and class weights as the other two. Library defaults except the seed; no
+tuning on 03-11. Report same day and unseen day.
+
+T12 and T13 data: CSE-CIC-IDS2018, a different network by the same institute. Two files from the public
+bucket cse-cic-ids2018, folder "Processed Traffic Data for ML Algorithms":
+Thuesday-20-02-2018 (3,867 MB, 84 columns) and Wednesday-21-02-2018 (314 MB, 80 columns).
+The chat downloads them once the owner says yes. Do not download them yourself.
+- Column names are shortened (Tot Fwd Pkts, Init Fwd Win Byts). Write an explicit name map and stop on any
+  unmapped feature. "Fwd Header Length.1" is missing there: drop it everywhere, after checking that it
+  equals Fwd Header Length in our data.
+- Timestamps are day first: 20/02/2018 08:34:07. Check for repeated header rows and units.
+- Compare the medians of each feature for benign traffic across datasets before scoring. A unit or
+  definition mismatch would look like a model failure.
+
+Rules, fixed on 2026-12-24 before any score on this data was seen:
+- T12, unchanged models: train on 01-12 only, test on 20-02 and on 21-02, separately.
+- T13, improved: train on 01-12 plus 20-02, test on 21-02 and on 03-11. Each dataset and class gets equal
+  total weight. Control: train on 20-02 alone, test on 21-02, to show whether our data adds anything.
+- Same features, settings and seed for all three models. No ports, addresses or timestamps.
+- List the attack labels of each day, and say which ones in 21-02 are not in 20-02.
+- Report every model, not only the best one. 21-02 shares a network with 20-02, so T13 shows adapting to a
+  network after one day of its traffic, not working on any network.
+- Push the result whatever it is.
+
+T14: use a fixed checkpoint folder and give each flow an ID. Count flows lost and scored twice after a kill
+and restart. Spark's foreachBatch can repeat a batch after a failure, so expect repeats and handle them.
+
+Stop for review after T7, and again after T12.
+
 ### 2026-12-23: T5 reviewed and accepted
 The chat ran the demo itself from `docker compose down`, by script: 5,000 sent, 5,000 scored, 4 wrong
 (2 missed, 2 false alarms), median latency 0.95 s, maximum 2.82 s, READY 27 s after the start.

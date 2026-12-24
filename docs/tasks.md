@@ -16,9 +16,19 @@
       Done when: predictions print live from a clean start.
 - [ ] T6 Progress slides (content from the chat).
 
-## After 4 January
-- [ ] T7  XGBoost (`xgboost.spark`; add dependencies to requirements.txt).
+## Extension: does it survive a new network and a crash?
+Order: T7, T12, T13, T14. Rules are in handoff.md (2026-12-24).
+- [ ] T7  XGBoost, the paper's best model (`xgboost.spark`; add dependencies to requirements.txt).
+      Done when: same-day and unseen-day scores sit beside the other two models.
+- [ ] T12 New network, model unchanged: train on 01-12, test on CSE-CIC-IDS2018 DDoS days.
+      Done when: per-attack recall and false positive rate are reported for all three models.
+- [ ] T13 The improvement: add one day of the new network to training, test on its other day.
+      Done when: before and after are in one table, with the control.
+- [ ] T14 Crash test: kill the scorer mid-stream, restart it, account for every flow.
+      Done when: a script shows flows sent, scored, lost and scored twice.
+
+## Later
 - [x] T8  Dashboard: attack rate, latency, simulated block list.
 - [x] T9  Unseen-day test: train on 01-12, test on 03-11, report per attack type.
-- [ ] T10 Throughput test: latency against input rate.
+- [ ] T10 Throughput test: latency against input rate, several runs per rate.
 - [ ] T11 Final report and slides.
