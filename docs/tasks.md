@@ -22,8 +22,8 @@ Order: T7, T12, T13, T14. Rules are in handoff.md (2026-12-24).
       Done when: same-day and unseen-day scores sit beside the other two models.
 - [x] T12 New network, model unchanged: train on 01-12, test on CSE-CIC-IDS2018 DDoS days.
       Done when: per-attack recall and false positive rate are reported for all three models.
-- [ ] T13 The improvement: add one day of the new network to training, test on its other day.
-      Done when: before and after are in one table, with the control.
+- [ ] T13 The improvement: add 20-02 of the new network to training. Test on test set N (benign from 22-02,
+      attacks from 21-02) and on 03-11. Done when: before, after and control are in one table.
 - [ ] T14 Crash test: kill the scorer mid-stream, restart it, account for every flow.
       Done when: a script shows flows sent, scored, lost and scored twice.
 

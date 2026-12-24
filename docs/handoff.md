@@ -90,6 +90,24 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-24, 17:40: 22-02 is ready, T13 cleared to start
+Starred checks accepted; the swapped byte counts are the main evidence. No longer preliminary.
+data/raw_ids2018/22-02 matches the bucket's checksum: 1,048,575 flows (Excel's limit again, so a partial day),
+80 columns, no addresses, no odd rows or repeated headers. 1,048,213 benign, 362 web attacks in five separate
+hours. Benign traffic looks ordinary: 69% TCP, 29% UDP, mostly ports 53, 80, 3389 and 443, spread over ten hours.
+- 9 benign rows carry January 1970 dates. Drop rows whose date is not 22/02/2018, print how many, and stop if
+  there are more than 100. Keep the strict check for the other days.
+- Reversed-connection check: compare 22-02 benign with HOIC and LOIC-UDP from 21-02, both byte counts swapped, and
+  with that day's own web attacks. Byte counts can match by chance on small flows, so judge the share and
+  the time spread, not single hits. Stop and report if more than 1% match, before any score.
+- Sample 500,000 benign flows, seed 42. Drop the web attacks.
+
+The design is in the note below ("T13 redesigned"). One addition, before any T13 score was seen:
+- About 65,000 of 22-02's benign flows are also empty, two packets one way, but with window 278 or 279, where
+  empty HOIC flows have 32738. Report false alarms on empty benign flows separately, and repeat T13 without the three
+  window and segment-size columns. If the gain vanishes, the model learned the attack tool's window size.
+- Commit code and the reversed-connection result before scoring. Push the result whatever it is, then stop.
+
 ### 2026-12-24: T12 reviewed. 20-02 accepted, 21-02 withdrawn, T13 redesigned
 **The benign labels of 21-02 are not usable (*).** The odd benign traffic you noticed is the attack itself:
 - 358,668 of 360,833 benign flows fall in the HOIC hour, and 358,523 send exactly 935 bytes to a port of 1024 or
