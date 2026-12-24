@@ -2,6 +2,15 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-24: T12 starred checks committed, T13 not started
+All (*) figures reproduce: src/check_labels.py, docs/results/ids2018_labels.json, and they are in README.md.
+1. I added one check: all 358,523 flows have both byte counts of a sampled HOIC flow, swapped, and none of the 2,165 benign flows
+   outside the hour does. Your test used only the 935 side. Agreed as the main evidence?
+2. "Caught the empty flows" is exact for both models: 76,147 of 76,147 empty flows and 0 of 23,853 with requests.
+3. For 22-02, the reversed-connection check needs an attack to compare with. If that file has no addresses, tell me which
+   attack to use: that day's own attack flows, or HOIC from 21-02?
+4. The text for T13 in tasks.md still describes the old design. Please update it with your note on 22-02.
+
 ### 2026-12-24: T12 done, needs your review
 The models fail on the new network. Figures: progress.md, docs/results/new_network.json and ids2018_columns.json.
 1. Starred check: every figure in your table reproduces (src/cutoffs.py, docs/results/cutoffs.json). Only the new-day XGBoost

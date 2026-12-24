@@ -1,0 +1,105 @@
+{
+  "command": "python src/check_labels.py",
+  "date": "2026-12-24",
+  "21-02": {
+    "benign": {
+      "benign_flows": 360833,
+      "clock_hours_with_hoic": [
+        2
+      ],
+      "benign_in_those_hours": 358668,
+      "benign_outside_those_hours": 2165,
+      "in_hour_sending_935_bytes_to_a_port_from_1024": 358523,
+      "in_hour_with_swapped_byte_counts_of_a_hoic_flow": 358523,
+      "outside_hour_with_swapped_byte_counts_of_a_hoic_flow": 0
+    },
+    "sampled_hoic_flows": {
+      "935 bytes back": {
+        "flows": 23853,
+        "to_port_80": 23853,
+        "two_packets_one_way": 0
+      },
+      "empty": {
+        "flows": 76147,
+        "to_port_80": 76147,
+        "two_packets_one_way": 76147
+      }
+    },
+    "hoic_flagged_at_0.5": {
+      "935 bytes back": {
+        "logistic_regression": {
+          "flows": 23853,
+          "flagged": 0,
+          "share": 0.0
+        },
+        "random_forest": {
+          "flows": 23853,
+          "flagged": 0,
+          "share": 0.0
+        },
+        "xgboost": {
+          "flows": 23853,
+          "flagged": 0,
+          "share": 0.0
+        }
+      },
+      "empty": {
+        "logistic_regression": {
+          "flows": 76147,
+          "flagged": 76147,
+          "share": 1.0
+        },
+        "random_forest": {
+          "flows": 76147,
+          "flagged": 76147,
+          "share": 1.0
+        },
+        "xgboost": {
+          "flows": 76147,
+          "flagged": 0,
+          "share": 0.0
+        }
+      }
+    }
+  },
+  "20-02": {
+    "attacker_addresses": 10,
+    "victim_addresses": 1,
+    "benign_flows": 500000,
+    "benign_linking_victim_and_attacker": 47,
+    "benign_flagged_at_0.5": {
+      "logistic_regression": {
+        "flows": 500000,
+        "flagged": 195552,
+        "share": 0.3911
+      },
+      "random_forest": {
+        "flows": 500000,
+        "flagged": 62944,
+        "share": 0.1259
+      },
+      "xgboost": {
+        "flows": 500000,
+        "flagged": 66458,
+        "share": 0.1329
+      }
+    },
+    "benign_flagged_at_0.5_without_linked": {
+      "logistic_regression": {
+        "flows": 499953,
+        "flagged": 195548,
+        "share": 0.3911
+      },
+      "random_forest": {
+        "flows": 499953,
+        "flagged": 62911,
+        "share": 0.1258
+      },
+      "xgboost": {
+        "flows": 499953,
+        "flagged": 66455,
+        "share": 0.1329
+      }
+    }
+  }
+}

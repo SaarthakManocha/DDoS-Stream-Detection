@@ -176,6 +176,16 @@ Test flows: 500,000 benign and 100,000 LOIC-HTTP on 20-02; 360,833 benign, 100,0
 
 - **No model is usable there.** Logistic Regression, used in the live demo, flags 39% of benign flows on 20-02. XGBoost
   catches none of the attacks on 21-02. The near-perfect scores above do not carry over.
+- **Why 21-02's benign flows cannot be used.** 358,668 of the 360,833 fall in the clock hour of the HOIC attack. Of those, 358,523
+  send exactly 935 bytes to a port of 1024 or higher, the size of the web server's answer to a HOIC request. All 358,523 also
+  have both byte counts of a HOIC flow with the directions swapped; none of the 2,165 benign flows outside that hour does (this
+  last check is preliminary). Those 2,165 are too few for a false positive rate ([report](docs/results/ids2018_labels.json)).
+- **The 0.7615 on HOIC is not real detection.** 76,147 of the 100,000 sampled HOIC flows are empty: two packets, one way, no
+  data. Logistic Regression and Random Forest flag every one of those and none of the 23,853 that carry a request.
+  XGBoost flags none of either.
+- **20-02 does not show this problem.** Only 47 of its 500,000 sampled benign flows link the victim to one of the 10 attacking
+  addresses. Without them Logistic Regression still flags 0.3911, and the other two models change by at most 0.0001.
+- **Errors in this dataset are known.** Liu et al. (2022, below) report many, labelling included.
 - **It is not a unit or naming error, as far as the checks can show.** Twelve rules, such as rate = packets / duration, hold for
   every sampled flow of both datasets, and the columns line up ([report](docs/results/ids2018_columns.json)).
 - **Diagnosis, with cut-offs read off the test day itself:**
@@ -190,12 +200,14 @@ Test flows: 500,000 benign and 100,000 LOIC-HTTP on 20-02; 360,833 benign, 100,0
   | | XGBoost | not valid | not valid | not valid |
 
   On 20-02 no cut-off rescues any model; Logistic Regression ranks most attacks below benign traffic.
-- **Limits:** new network and new attack types change together, since none of these three attack labels occurs in 01-12, so this
-  test cannot say which one hurts more. 21-02 stops at Excel's row limit, and its benign traffic is 99.5% TCP. The models were
+- **Limits:** none of these three attack labels occurs in 01-12, so the missed attacks mix two causes, a new network and new attack
+  types. The false alarms on 20-02 concern normal traffic only, so new attack types cannot explain them. 21-02 stops at Excel's
+  row limit. The models were
   trained again without a duplicate column that the new data lacks; on 03-11 that leaves XGBoost unchanged and moves Random
   Forest from 866 to 685 false alarms and from 1,351 to 2,797 missed attacks.
 
-Full report: [new network](docs/results/new_network.json).
+Full report: [new network](docs/results/new_network.json). It still holds the 21-02 false positive rates, AUC and cut-offs that
+are withdrawn above.
 
 ## Live demo (reviewed 23 December 2026)
 
@@ -254,6 +266,7 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    docker compose run --rm spark python src/prepare_ids2018.py
    docker compose run --rm spark python src/compare_networks.py
    docker compose run --rm spark python src/new_network.py
+   docker compose run --rm spark python src/check_labels.py
    ```
 
 4. Run the live demo:
@@ -292,6 +305,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/prepare_ids2018.py` | Brings the other network's CSVs into the same columns |
 | `src/compare_networks.py` | Checks units and benign medians across both datasets, before scoring |
 | `src/new_network.py` | Tests the models on the other network |
+| `src/check_labels.py` | Checks whether the other network's benign flows are really benign |
 | `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
 | `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
@@ -318,4 +332,7 @@ The dataset, trained models and the paper's PDF are not in the repository.
   Distributed Denial of Service (DDoS) Attack Dataset and Taxonomy," *IEEE ICCST*, 2019.
 - CSE-CIC-IDS2018, Communications Security Establishment and Canadian Institute for Cybersecurity:
   [dataset page](https://www.unb.ca/cic/datasets/ids-2018.html).
+- L. Liu, G. Engelen, T. Lynar, D. Essam and W. Joosen, "Error Prevalence in NIDS datasets: A Case Study on
+  CIC-IDS-2017 and CSE-CIC-IDS-2018," *IEEE CNS*, 2022, pp. 254-262.
+  [doi:10.1109/CNS56114.2022.9947235](https://doi.org/10.1109/CNS56114.2022.9947235)
 - Flow counts: [arXiv:2306.17190](https://arxiv.org/abs/2306.17190), Table III.

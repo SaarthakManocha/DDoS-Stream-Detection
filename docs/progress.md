@@ -284,3 +284,18 @@ How to read it:
 - The ranking at very low false positive rates is not stable, which weakens one line of the T7 review.
 
 Next: the chat reviews T12. T13 has not been started.
+
+## 2026-12-24 (Claude Code, ninth session)
+Starred checks from the T12 review: `src/check_labels.py` (no randomness, prepared samples and saved T12 models), report in
+docs/results/ids2018_labels.json. All figures match the review.
+- 21-02 benign: 358,668 of 360,833 in the clock hour of HOIC, 358,523 of them sending exactly 935 bytes to a port from 1024 up,
+  2,165 outside the hour. **The T12 false positive rates, AUC and cut-offs for 21-02 in the entry above are withdrawn.**
+- Added: all 358,523 have both byte counts of a sampled HOIC flow with directions swapped; none outside the hour does.
+- HOIC, 100,000 sampled: 76,147 empty (two packets, one way) and 23,853 with exactly 935 bytes back. Logistic Regression and Random
+  Forest flag all of the first and none of the second. XGBoost flags none.
+- 20-02: 47 of 500,000 benign flows link the victim and one of 10 attackers. Without them the false positive rates are 0.3911
+  (Logistic Regression, unchanged), 0.1258 (Random Forest, was 0.1259) and 0.1329 (XGBoost, unchanged).
+
+I had seen that 21-02's benign traffic was odd before scoring and only noted it. Checking it then would have caught this.
+
+Next: T13 waits for the chat's note that 22-02 is ready. It has not been started.

@@ -28,3 +28,7 @@
   2019 data that column equals `Fwd Header Length` in every row. 21-02 has no addresses, source port or flow ID.
 - Some long numbers are stored with three digits only (5.63E+07). No unreadable number or timestamp was found.
 - Benign traffic on 21-02 is 99.5% TCP; on the other three days it is 60 to 70%.
+- **Do not use the benign flows of 21-02.** 358,523 of 360,833 are the HOIC attack's own connections recorded from the server's
+  side (src/check_labels.py). Its attack flows are usable, but 76% of the sampled HOIC flows are empty.
+- 20-02: 47 of the 500,000 sampled benign flows link the victim and an attacker. The attack comes from 10 addresses.
+- Known errors: Liu et al., IEEE CNS 2022, doi 10.1109/CNS56114.2022.9947235.
