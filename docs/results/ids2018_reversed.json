@@ -1,0 +1,155 @@
+{
+  "command": "python src/check_reversed.py",
+  "date": "2026-12-24",
+  "limit": 0.01,
+  "above_limit": [],
+  "days": {
+    "21-02 (known bad)": {
+      "benign_flows": 360833,
+      "benign_per_hour": {
+        "1": 25,
+        "2": 358668,
+        "8": 145,
+        "9": 281,
+        "10": 1714
+      },
+      "HOIC and LOIC-UDP of 21-02": {
+        "matching": 358523,
+        "share": 0.993598,
+        "matching_per_hour": {
+          "2": 358523
+        },
+        "attack_flows_per_hour": {
+          "2": 100000,
+          "10": 1730
+        },
+        "most_common": [
+          {
+            "total_length_of_fwd_packets": 935.0,
+            "total_length_of_bwd_packets": 314.0,
+            "destination_port": 52413.0,
+            "count": 6
+          },
+          {
+            "total_length_of_fwd_packets": 935.0,
+            "total_length_of_bwd_packets": 314.0,
+            "destination_port": 56808.0,
+            "count": 6
+          },
+          {
+            "total_length_of_fwd_packets": 935.0,
+            "total_length_of_bwd_packets": 314.0,
+            "destination_port": 56809.0,
+            "count": 6
+          },
+          {
+            "total_length_of_fwd_packets": 935.0,
+            "total_length_of_bwd_packets": 314.0,
+            "destination_port": 56810.0,
+            "count": 6
+          },
+          {
+            "total_length_of_fwd_packets": 935.0,
+            "total_length_of_bwd_packets": 314.0,
+            "destination_port": 56811.0,
+            "count": 6
+          }
+        ]
+      }
+    },
+    "20-02": {
+      "benign_flows": 500000,
+      "benign_per_hour": {
+        "1": 55384,
+        "2": 55696,
+        "3": 56493,
+        "4": 54800,
+        "5": 20518,
+        "6": 431,
+        "7": 214,
+        "8": 32005,
+        "9": 58310,
+        "10": 60158,
+        "11": 61075,
+        "12": 44916
+      },
+      "LOIC-HTTP of 20-02": {
+        "matching": 0,
+        "share": 0.0,
+        "matching_per_hour": {},
+        "attack_flows_per_hour": {
+          "1": 139,
+          "10": 73394,
+          "11": 26467
+        },
+        "most_common": []
+      },
+      "HOIC and LOIC-UDP of 21-02": {
+        "matching": 0,
+        "share": 0.0,
+        "matching_per_hour": {},
+        "attack_flows_per_hour": {
+          "2": 100000,
+          "10": 1730
+        },
+        "most_common": []
+      },
+      "benign_linking_victim_and_attacker": 47
+    },
+    "22-02": {
+      "benign_flows": 500000,
+      "benign_per_hour": {
+        "1": 52914,
+        "2": 43755,
+        "3": 38940,
+        "4": 46676,
+        "5": 23643,
+        "8": 35499,
+        "9": 59237,
+        "10": 62997,
+        "11": 77246,
+        "12": 59093
+      },
+      "HOIC of 21-02": {
+        "matching": 0,
+        "share": 0.0,
+        "matching_per_hour": {},
+        "attack_flows_per_hour": {
+          "2": 100000
+        },
+        "most_common": []
+      },
+      "LOIC-UDP of 21-02": {
+        "matching": 0,
+        "share": 0.0,
+        "matching_per_hour": {},
+        "attack_flows_per_hour": {
+          "10": 1730
+        },
+        "most_common": []
+      },
+      "web attacks of 22-02": {
+        "matching": 1,
+        "share": 2e-06,
+        "matching_per_hour": {
+          "2": 1
+        },
+        "attack_flows_per_hour": {
+          "1": 22,
+          "2": 59,
+          "4": 31,
+          "10": 161,
+          "11": 89
+        },
+        "most_common": [
+          {
+            "total_length_of_fwd_packets": 189884.0,
+            "total_length_of_bwd_packets": 56083.0,
+            "destination_port": 53373.0,
+            "count": 1
+          }
+        ]
+      }
+    }
+  }
+}

@@ -36,6 +36,15 @@ class PrepareIds2018(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 p.check_values(self.spark.createDataFrame([good, bad], cols), "20-02")
 
+    def test_a_few_wrong_dates_are_dropped_on_one_day_only(self):
+        rows = [("22/02/2018 08:00:00",)] * 5 + [("11/01/1970 01:00:00",), (None,)]
+        df = self.spark.createDataFrame(rows, ["timestamp"])
+        self.assertEqual(p.drop_wrong_dates(df, "22-02").count(), 5)
+        self.assertEqual(p.drop_wrong_dates(df, "21-02").count(), 7)  # left for the strict check
+        many = self.spark.createDataFrame(rows[-1:] * 101, "timestamp string")
+        with self.assertRaises(SystemExit):
+            p.drop_wrong_dates(many, "22-02")
+
     def test_labels_and_exact_caps(self):
         rows = [("Benign", str(i)) for i in range(2000)] + [("DDOS attack-HOIC", "1")] * 30
         df = p.prepare(self.spark.createDataFrame(rows, ["label", "flow_duration"]))

@@ -13,10 +13,14 @@ from pyspark.sql import SparkSession, Window, functions as F
 
 from prepare_data import COUNT_COLS, attack_counts, clean_name, find_csvs, number, save_counts
 
-DAYS = ("20-02", "21-02")
+DAYS = ("20-02", "21-02", "22-02")
+# 22-02 has a few flows dated January 1970. They are dropped; more than this many stops the run.
+WRONG_DATES_ALLOWED = {"22-02": 100}
 TEXT = {"flow_id", "source_ip", "destination_ip", "timestamp", "label"}
 LABELS = {"Benign": "benign", "DDoS attacks-LOIC-HTTP": "loichttp",
-          "DDOS attack-HOIC": "hoic", "DDOS attack-LOIC-UDP": "loicudp"}
+          "DDOS attack-HOIC": "hoic", "DDOS attack-LOIC-UDP": "loicudp",
+          # Web attacks on 22-02: kept for the label check only, never used for training or testing.
+          "Brute Force -Web": "webbruteforce", "Brute Force -XSS": "webxss", "SQL Injection": "websql"}
 # Their shortened name -> our name. fwd_header_length_1, a copy of fwd_header_length, is not in this data.
 NAMES = {
     "src_ip": "source_ip", "src_port": "source_port", "dst_ip": "destination_ip",
@@ -66,14 +70,29 @@ def our_names(header):
     return [NAMES.get(n, n) for n in names]
 
 
+def on_day(day):
+    """False also for a timestamp that cannot be read."""
+    when = F.to_timestamp("timestamp", "dd/MM/yyyy HH:mm:ss")
+    return F.coalesce(F.date_format(when, "dd-MM-yyyy") == f"{day}-2018", F.lit(False))
+
+
+def drop_wrong_dates(df, day):
+    allowed = WRONG_DATES_ALLOWED.get(day, 0)
+    if not allowed:
+        return df  # check_values stops at the first wrong date
+    wrong = df.where(~on_day(day)).count()
+    print(f"{day}  dropped {wrong} flows with another date (at most {allowed} allowed)")
+    if wrong > allowed:
+        raise SystemExit(f"{day}: too many flows with another date")
+    return df.where(on_day(day))
+
+
 def check_values(df, day):
     """Count values that would silently turn into gaps, and stop if there are any."""
     numbers = [c for c in df.columns if c not in TEXT]
     bad = [F.sum((F.col(c).isNotNull() & F.col(c).cast("double").isNull()).cast("int")).alias(c)
            for c in numbers]
-    when = F.to_timestamp("timestamp", "dd/MM/yyyy HH:mm:ss")
-    other_day = when.isNull() | (F.date_format(when, "dd-MM") != day)
-    row = df.agg(*bad, F.sum(other_day.cast("int")).alias("timestamp")).first().asDict()
+    row = df.agg(*bad, F.sum((~on_day(day)).cast("int")).alias("timestamp")).first().asDict()
     bad = {c: n for c, n in row.items() if n}
     if bad:
         raise SystemExit(f"{day}: values that cannot be read, per column: {bad}")
@@ -118,6 +137,7 @@ def main():
             raise SystemExit(f"Expected one CSV for {day} under {args.raw}, found {len(paths)}")
         df = spark.read.csv(paths[0], header=True)
         df = df.toDF(*our_names(df.columns))
+        df = drop_wrong_dates(df, day)
         check_values(df, day)
         df = prepare(df)
         counts = attack_counts(df)

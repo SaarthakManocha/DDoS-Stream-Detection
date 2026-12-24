@@ -18,7 +18,8 @@ from pyspark.sql import SparkSession, functions as F
 from train import NOT_FEATURES, PORTS
 
 DAYS = {"01-12": "data/processed", "03-11": "data/processed",
-        "20-02": "data/processed_ids2018", "21-02": "data/processed_ids2018"}
+        "20-02": "data/processed_ids2018", "21-02": "data/processed_ids2018",
+        "22-02": "data/processed_ids2018"}
 PACKETS = "(total_fwd_packets + total_backward_packets)"
 BYTES = "(total_length_of_fwd_packets + total_length_of_bwd_packets)"
 # name: (left side, right side, which flows)

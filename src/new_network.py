@@ -26,7 +26,8 @@ RATES = (0.001, 0.01)
 
 
 def results(rows, name):
-    """The report of train.evaluate, from a pandas frame of predictions at the 0.5 cut-off."""
+    """The report of train.evaluate, from a pandas frame of predictions at the 0.5 cut-off.
+    "attack" may hold finer groups than attack types."""
     attack, benign = rows[rows["is_attack"] == 1], rows[rows["is_attack"] == 0]
     tp, fp = int(attack[f"{name}_says"].sum()), int(benign[f"{name}_says"].sum())
     result = score(tp, fp, len(benign) - fp, len(attack) - tp)

@@ -22,11 +22,12 @@ class CheckLabels(unittest.TestCase):
 
     def test_twin_needs_both_byte_counts_swapped(self):
         cols = ["id", c.FWD, c.BWD]
-        attack = self.spark.createDataFrame([(0, 316.0, 935.0), (1, 0.0, 0.0), (2, 316.0, 935.0)], cols)
+        attack = self.spark.createDataFrame([(0, 316.0, 935.0), (1, 0.0, 0.0), (2, 316.0, 935.0),
+                                              (3, 50.0, 0.0)], cols)
         benign = self.spark.createDataFrame(
-            [(1, 935.0, 316.0), (2, 316.0, 935.0), (3, 935.0, 7.0), (4, 0.0, 0.0)], cols)
+            [(1, 935.0, 316.0), (2, 316.0, 935.0), (3, 935.0, 7.0), (4, 0.0, 0.0), (5, 0.0, 50.0)], cols)
         got = {r["id"]: r["twin"] for r in c.with_swapped_twin(benign, attack).collect()}
-        self.assertEqual(got, {1: 1, 2: 0, 3: 0, 4: 0})  # empty flows match nothing, no row is doubled
+        self.assertEqual(got, {1: 1, 2: 0, 3: 0, 4: 0, 5: 1})  # empty flows match nothing, no row is doubled
 
     def test_linked_in_either_direction(self):
         flows = self.spark.createDataFrame(

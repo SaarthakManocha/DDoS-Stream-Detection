@@ -24,8 +24,9 @@ FREE_PORT = 1024  # ports from here up are used by clients, not by a web server
 
 
 def with_swapped_twin(benign, attack):
-    """Mark benign flows whose two byte counts both occur, swapped, in an attack flow that has data."""
-    twins = (attack.where(f"{FWD} > 0 AND {BWD} > 0")
+    """Mark benign flows whose two byte counts both occur, swapped, in an attack flow that has data.
+    One of the two may be zero, since some attacks get no answer."""
+    twins = (attack.where(f"{FWD} > 0 OR {BWD} > 0")
              .select(F.col(BWD).alias(FWD), F.col(FWD).alias(BWD)).distinct()
              .withColumn("twin", F.lit(1)))
     return benign.join(F.broadcast(twins), [FWD, BWD], "left").fillna(0, ["twin"])
