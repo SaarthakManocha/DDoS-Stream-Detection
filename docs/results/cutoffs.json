@@ -1,0 +1,177 @@
+{
+  "command": "python src/cutoffs.py",
+  "date": "2026-12-24",
+  "note": "Diagnosis only: the cut-offs were read off the test rows themselves.",
+  "runs": {
+    "01-12": {
+      "benign": 17059,
+      "attack": 330030,
+      "false_alarms_at_0.5": {
+        "logistic_regression": 20,
+        "random_forest": 1,
+        "xgboost": 4
+      },
+      "shared_false_alarms_at_0.5": {
+        "logistic_regression and random_forest": 0,
+        "logistic_regression and xgboost": 0,
+        "random_forest and xgboost": 1
+      },
+      "models": {
+        "logistic_regression": {
+          "auc": 0.999767,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.6883381569587317,
+              "false_alarms": 17,
+              "missed_attacks": 833,
+              "attack_recall": 0.9975
+            },
+            "0.0065": {
+              "cut_off": 0.031154599556098783,
+              "false_alarms": 110,
+              "missed_attacks": 242,
+              "attack_recall": 0.9993
+            },
+            "0.0206": {
+              "cut_off": 0.006825667178829042,
+              "false_alarms": 350,
+              "missed_attacks": 231,
+              "attack_recall": 0.9993
+            }
+          }
+        },
+        "random_forest": {
+          "auc": 0.999999,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.18986812943407763,
+              "false_alarms": 14,
+              "missed_attacks": 19,
+              "attack_recall": 0.9999
+            },
+            "0.0065": {
+              "cut_off": 0.08457641522675391,
+              "false_alarms": 103,
+              "missed_attacks": 7,
+              "attack_recall": 1.0
+            },
+            "0.0206": {
+              "cut_off": 0.031612874907346177,
+              "false_alarms": 319,
+              "missed_attacks": 1,
+              "attack_recall": 1.0
+            }
+          }
+        },
+        "xgboost": {
+          "auc": 1.0,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.01630665361881256,
+              "false_alarms": 17,
+              "missed_attacks": 2,
+              "attack_recall": 1.0
+            },
+            "0.0065": {
+              "cut_off": 0.0014127647737041116,
+              "false_alarms": 110,
+              "missed_attacks": 0,
+              "attack_recall": 1.0
+            },
+            "0.0206": {
+              "cut_off": 0.00013825844507664442,
+              "false_alarms": 350,
+              "missed_attacks": 0,
+              "attack_recall": 1.0
+            }
+          }
+        }
+      }
+    },
+    "01-12_to_03-11": {
+      "benign": 56965,
+      "attack": 600909,
+      "false_alarms_at_0.5": {
+        "logistic_regression": 368,
+        "random_forest": 866,
+        "xgboost": 1174
+      },
+      "shared_false_alarms_at_0.5": {
+        "logistic_regression and random_forest": 86,
+        "logistic_regression and xgboost": 22,
+        "random_forest and xgboost": 328
+      },
+      "models": {
+        "logistic_regression": {
+          "auc": 0.999686,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.9525433557524821,
+              "false_alarms": 56,
+              "missed_attacks": 1868,
+              "attack_recall": 0.9969
+            },
+            "0.0065": {
+              "cut_off": 0.49652903217651856,
+              "false_alarms": 369,
+              "missed_attacks": 351,
+              "attack_recall": 0.9994
+            },
+            "0.0206": {
+              "cut_off": 0.024783073994660954,
+              "false_alarms": 1173,
+              "missed_attacks": 286,
+              "attack_recall": 0.9995
+            }
+          }
+        },
+        "random_forest": {
+          "auc": 0.999159,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.8416565107061913,
+              "false_alarms": 26,
+              "missed_attacks": 100601,
+              "attack_recall": 0.8326
+            },
+            "0.0065": {
+              "cut_off": 0.6304152678873315,
+              "false_alarms": 364,
+              "missed_attacks": 11792,
+              "attack_recall": 0.9804
+            },
+            "0.0206": {
+              "cut_off": 0.48178013669312136,
+              "false_alarms": 934,
+              "missed_attacks": 1047,
+              "attack_recall": 0.9983
+            }
+          }
+        },
+        "xgboost": {
+          "auc": 0.999959,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.9998557567596436,
+              "false_alarms": 56,
+              "missed_attacks": 8903,
+              "attack_recall": 0.9852
+            },
+            "0.0065": {
+              "cut_off": 0.9539178013801575,
+              "false_alarms": 370,
+              "missed_attacks": 270,
+              "attack_recall": 0.9996
+            },
+            "0.0206": {
+              "cut_off": 0.5053327679634094,
+              "false_alarms": 1173,
+              "missed_attacks": 66,
+              "attack_recall": 0.9999
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -114,6 +114,18 @@ The settings and the rules for this test were fixed before the scores were seen.
   microseconds and has no reply. Their median score is 0.61, close to the 0.5 threshold. The six most
   common shapes (349 alarms) never occur in day 1's benign traffic. New shapes are only part of the
   answer: 93% of the false alarms have one, but so do 53% of the benign flows it got right.
+- **At equal false positive rates the ranking changes.** Attacks missed by each model, of 600,909:
+
+  | False positive rate of at most | Logistic Regression | Random Forest | XGBoost |
+  |---|---|---|---|
+  | 0.0010 | 1,868 | 100,601 | 8,903 |
+  | 0.0065 | 351 | 11,792 | 270 |
+  | 0.0206 | 286 | 1,047 | 66 |
+
+  Logistic Regression is best when false alarms must be very rare, XGBoost is slightly better at Logistic
+  Regression's own rate, and Random Forest is worst throughout. **This is a diagnosis, not an achievable score:** the
+  cut-offs were read off this same day. They do not carry over either: to keep XGBoost at 0.0065, the cut-off is 0.0014
+  on the same-day test and 0.9539 here ([report](docs/results/cutoffs.json)).
 - **Portmap is the only attack type not seen in training.** All three models catch it, but so does the
   one packet-size rule, nine times in ten. It is weak evidence of detecting new kinds of attack.
 - **UDPLag is the weakest type:** 0.94 (Logistic Regression), 0.92 (Random Forest) and 0.995
@@ -217,6 +229,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/check_prepared.py` | Checks the prepared data for gaps and unreadable times |
 | `src/train.py` | Trains and evaluates the models with a time-based split |
 | `src/check_repeat.py` | Trains the same models several times to see whether the counts move |
+| `src/cutoffs.py` | Compares the models at equal false positive rates (diagnosis only) |
 | `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
 | `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
