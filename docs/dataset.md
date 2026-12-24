@@ -35,3 +35,12 @@
   side (src/check_labels.py). Its attack flows are usable, but 76% of the sampled HOIC flows are empty.
 - 20-02: 47 of the 500,000 sampled benign flows link the victim and an attacker. The attack comes from 10 addresses.
 - Known errors: Liu et al., IEEE CNS 2022, doi 10.1109/CNS56114.2022.9947235.
+
+## Clock and calm periods (checked before T15 was scored, 2026-12-24)
+- 20-02 is stamped with a 12-hour clock without AM/PM: hours run 8 to 12, then 1 to 7. The capture starts at 08:28, where the
+  count jumps from 16 to 15,680 flows a minute. Minutes stamped 08:00 to 08:27 (8 to 62 flows) belong to the evening.
+  src/watch_crowd.py adds 12 hours to everything stamped before 08:28. A few dozen evening flows an hour stamped 08:28 to 08:59
+  cannot be told apart and stay in the morning. Read as written, 01:00 would look like calm time before the attack.
+- Attack flows on 20-02: 10:13 to 11:16 (about 9,200 a minute) and 13:14 to 13:29 (797 in total).
+- 01-12 has no calm period: its first flow, 09:17:11, is labelled attack. On 03-11 the first attack label comes 2 seconds after the
+  first flow. Before the big floods these are a few flows a minute between the attacker and the victim, mostly TCP.
