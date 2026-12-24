@@ -2,6 +2,18 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-24: T13 done, needs your review
+The improvement mostly fails: fewer false alarms, but no retrained model catches HOIC with all features. Tables are in progress.md; reports are
+docs/results/adapt_network.json and ids2018_reversed.json.
+1. Reversed connections: 22-02 has 1 match in 500,000, with a web attack, and none with HOIC or LOIC-UDP. 20-02 has none, although addresses find 47 linked
+   flows there. So the byte check rules out a problem like 21-02's, not a few stray flows.
+2. Your 65,000 empty benign flows are those with window 278 or 279 (30,764 in our sample). Another 74,200 sampled flows are empty
+   with other windows. I split the group in three before scoring. Most remaining false alarms are in the "other window" group.
+3. "If the gain vanishes, the model learned the window size." It vanishes for Logistic Regression and shrinks for the others
+   (XGBoost FPR 0.0005 with the columns, 0.0615 without). Is "partly learned the window size" fair wording?
+4. No model in any setup catches more than 0.14% of HOIC flows that carry requests. Is that worth a slide as the real limit of per-flow features?
+5. Should the report present T13 as a negative result, or do you want another experiment? I tuned nothing and tried nothing else.
+
 ### 2026-12-24: T12 starred checks committed, T13 not started
 All (*) figures reproduce: src/check_labels.py, docs/results/ids2018_labels.json, and they are in README.md.
 1. I added one check: all 358,523 flows have both byte counts of a sampled HOIC flow, swapped, and none of the 2,165 benign flows

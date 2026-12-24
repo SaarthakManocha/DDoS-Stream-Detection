@@ -299,3 +299,177 @@ docs/results/ids2018_labels.json. All figures match the review.
 I had seen that 21-02's benign traffic was odd before scoring and only noted it. Checking it then would have caught this.
 
 Next: T13 waits for the chat's note that 22-02 is ready. It has not been started.
+
+## 2026-12-24 (Claude Code, tenth session)
+T13 done, PRELIMINARY until the chat reviews it. **Adding 20-02 to training cuts false alarms, but the models then miss all of HOIC.**
+- `src/prepare_ids2018.py --days 22-02` (seed 42): 9 flows with another date dropped, 500,000 of 1,048,204 benign kept.
+- `src/compare_networks.py`: the 12 unit rules hold on 22-02 too.
+- `src/check_reversed.py` (no randomness), before any score: 1 of 500,000 benign flows of 22-02 matches an attack flow with byte counts
+  swapped (a web attack), 0 match HOIC or LOIC-UDP, 0 on 20-02. On 21-02, known to be bad, the same check finds 99.36%. Limit was 1%.
+- Code and label check were committed (54efea4) before scoring.
+- **First run failed:** `src/adapt_network.py` ran out of memory after 40 minutes with 12 of 15 models trained and part of the scores printed.
+  I added `--reuse-models` (committed before the second run; method, data and seed unchanged) and ran
+  `python src/adapt_network.py --reuse-models --driver-memory 3g`. Every score the first run had printed came out the same.
+- Checks: "before" gives exactly T12's figures on 03-11. The 47 linked flows were taken out of 20-02's benign training rows.
+- Test set N: benign flows of 22-02 (500,000) with HOIC (100,000) and LOIC-UDP (1,730) of 21-02.
+
+Seed 42, default 0.5 cut-off, all 77 features:
+
+| Model | Trained on | FPR on N | HOIC, empty | HOIC, with requests | LOIC-UDP | FPR on 03-11 | Missed on 03-11 |
+|---|---|---|---|---|---|---|---|
+| Logistic Regression | 01-12 (before) | 0.3558 | 1.0000 | 0.0000 | 1.0000 | 0.0064 | 353 |
+| Logistic Regression | 01-12 + 20-02 (after) | 0.1108 | 0.0000 | 0.0000 | 0.9936 | 0.0044 | 2,873 |
+| Logistic Regression | 20-02 only (control) | 0.0116 | 0.0000 | 0.0000 | 0.9954 | 0.0011 | 600,474 |
+| Random Forest | 01-12 (before) | 0.2177 | 1.0000 | 0.0000 | 0.0000 | 0.0120 | 2,797 |
+| Random Forest | 01-12 + 20-02 (after) | 0.0043 | 0.0000 | 0.0000 | 1.0000 | 0.0042 | 47,474 |
+| Random Forest | 20-02 only (control) | 0.0045 | 0.1757 | 0.0000 | 1.0000 | 0.0008 | 600,899 |
+| XGBoost | 01-12 (before) | 0.1576 | 0.0000 | 0.0000 | 0.0000 | 0.0206 | 66 |
+| XGBoost | 01-12 + 20-02 (after) | 0.0005 | 0.0000 | 0.0000 | 1.0000 | 0.0237 | 335 |
+| XGBoost | 20-02 only (control) | 0.0000 | 0.0000 | 0.0000 | 0.9942 | 0.0001 | 600,909 |
+
+Without the window and segment-size columns (74 features):
+
+| Model | Trained on | FPR on N | HOIC, empty | HOIC, with requests | LOIC-UDP | FPR on 03-11 | Missed on 03-11 |
+|---|---|---|---|---|---|---|---|
+| Logistic Regression | 01-12 (before) | 0.1623 | 1.0000 | 0.0000 | 1.0000 | 0.0089 | 645 |
+| Logistic Regression | 01-12 + 20-02 (after) | 0.1899 | 1.0000 | 0.0014 | 0.9936 | 0.0091 | 3,105 |
+| Logistic Regression | 20-02 only (control) | 0.0842 | 0.7876 | 0.0000 | 0.9965 | 0.0010 | 600,900 |
+| Random Forest | 01-12 (before) | 0.2133 | 1.0000 | 0.0000 | 0.0000 | 0.0187 | 3,361 |
+| Random Forest | 01-12 + 20-02 (after) | 0.0855 | 0.1383 | 0.0000 | 1.0000 | 0.0052 | 56,302 |
+| Random Forest | 20-02 only (control) | 0.0776 | 0.1757 | 0.0000 | 1.0000 | 0.0002 | 600,909 |
+| XGBoost | 01-12 (before) | 0.2562 | 1.0000 | 0.0000 | 0.9555 | 0.0305 | 675 |
+| XGBoost | 01-12 + 20-02 (after) | 0.0615 | 0.2930 | 0.0000 | 1.0000 | 0.0273 | 4,715 |
+| XGBoost | 20-02 only (control) | 0.0187 | 0.2844 | 0.0000 | 0.9942 | 0.0001 | 600,868 |
+
+All measures, 77 features:
+
+| Test set | Model | Trained on | FPR | Benign recall | Attack precision | Attack recall | F1 |
+|---|---|---|---|---|---|---|---|
+| N | Always attack | - | 1.0000 | 0.0000 | 0.1691 | 1.0000 | 0.2892 |
+| N | Logistic Regression | before | 0.3558 | 0.6442 | 0.3045 | 0.7655 | 0.4357 |
+| N | Logistic Regression | after | 0.1108 | 0.8892 | 0.0301 | 0.0169 | 0.0216 |
+| N | Logistic Regression | control | 0.0116 | 0.9884 | 0.2291 | 0.0169 | 0.0315 |
+| N | Random Forest | before | 0.2177 | 0.7823 | 0.4117 | 0.7485 | 0.5312 |
+| N | Random Forest | after | 0.0043 | 0.9957 | 0.4482 | 0.0170 | 0.0328 |
+| N | Random Forest | control | 0.0045 | 0.9955 | 0.8713 | 0.1485 | 0.2538 |
+| N | XGBoost | before | 0.1576 | 0.8424 | 0.0000 | 0.0000 | 0.0000 |
+| N | XGBoost | after | 0.0005 | 0.9995 | 0.8654 | 0.0170 | 0.0334 |
+| N | XGBoost | control | 0.0000 | 1.0000 | 0.9931 | 0.0169 | 0.0332 |
+| 03-11 | Always attack | - | 1.0000 | 0.0000 | 0.9134 | 1.0000 | 0.9547 |
+| 03-11 | Logistic Regression | before | 0.0064 | 0.9936 | 0.9994 | 0.9994 | 0.9994 |
+| 03-11 | Logistic Regression | after | 0.0044 | 0.9956 | 0.9996 | 0.9952 | 0.9974 |
+| 03-11 | Logistic Regression | control | 0.0011 | 0.9989 | 0.8753 | 0.0007 | 0.0014 |
+| 03-11 | Random Forest | before | 0.0120 | 0.9880 | 0.9989 | 0.9953 | 0.9971 |
+| 03-11 | Random Forest | after | 0.0042 | 0.9958 | 0.9996 | 0.9210 | 0.9587 |
+| 03-11 | Random Forest | control | 0.0008 | 0.9992 | 0.1724 | 0.0000 | 0.0000 |
+| 03-11 | XGBoost | before | 0.0206 | 0.9794 | 0.9980 | 0.9999 | 0.9990 |
+| 03-11 | XGBoost | after | 0.0237 | 0.9763 | 0.9978 | 0.9994 | 0.9986 |
+| 03-11 | XGBoost | control | 0.0001 | 0.9999 | 0.0000 | 0.0000 | 0.0000 |
+
+All measures, 74 features:
+
+| Test set | Model | Trained on | FPR | Benign recall | Attack precision | Attack recall | F1 |
+|---|---|---|---|---|---|---|---|
+| N | Always attack | - | 1.0000 | 0.0000 | 0.1691 | 1.0000 | 0.2892 |
+| N | Logistic Regression | before | 0.1623 | 0.8377 | 0.4896 | 0.7655 | 0.5973 |
+| N | Logistic Regression | after | 0.1899 | 0.8101 | 0.4507 | 0.7658 | 0.5675 |
+| N | Logistic Regression | control | 0.0842 | 0.9158 | 0.5943 | 0.6065 | 0.6003 |
+| N | Random Forest | before | 0.2133 | 0.7867 | 0.4166 | 0.7485 | 0.5352 |
+| N | Random Forest | after | 0.0855 | 0.9145 | 0.2229 | 0.1205 | 0.1564 |
+| N | Random Forest | control | 0.0776 | 0.9224 | 0.2804 | 0.1485 | 0.1942 |
+| N | XGBoost | before | 0.2562 | 0.7438 | 0.3779 | 0.7648 | 0.5058 |
+| N | XGBoost | after | 0.0615 | 0.9385 | 0.4389 | 0.2363 | 0.3073 |
+| N | XGBoost | control | 0.0187 | 0.9813 | 0.7142 | 0.2298 | 0.3477 |
+| 03-11 | Always attack | - | 1.0000 | 0.0000 | 0.9134 | 1.0000 | 0.9547 |
+| 03-11 | Logistic Regression | before | 0.0089 | 0.9911 | 0.9992 | 0.9989 | 0.9990 |
+| 03-11 | Logistic Regression | after | 0.0091 | 0.9909 | 0.9991 | 0.9948 | 0.9970 |
+| 03-11 | Logistic Regression | control | 0.0010 | 0.9990 | 0.1364 | 0.0000 | 0.0000 |
+| 03-11 | Random Forest | before | 0.0187 | 0.9813 | 0.9982 | 0.9944 | 0.9963 |
+| 03-11 | Random Forest | after | 0.0052 | 0.9948 | 0.9995 | 0.9063 | 0.9506 |
+| 03-11 | Random Forest | control | 0.0002 | 0.9998 | 0.0000 | 0.0000 | 0.0000 |
+| 03-11 | XGBoost | before | 0.0305 | 0.9695 | 0.9971 | 0.9989 | 0.9980 |
+| 03-11 | XGBoost | after | 0.0273 | 0.9727 | 0.9974 | 0.9922 | 0.9948 |
+| 03-11 | XGBoost | control | 0.0001 | 0.9999 | 0.9111 | 0.0001 | 0.0001 |
+
+False alarms on N by kind of benign flow, 77 features:
+
+| Model | Trained on | Empty, window 278/279 (30,764) | Empty, other window (74,200) | Not empty (395,036) |
+|---|---|---|---|---|
+| Logistic Regression | before | 17,616 | 30,598 | 129,670 |
+| Logistic Regression | after | 17,616 | 32,401 | 5,381 |
+| Logistic Regression | control | 639 | 3,831 | 1,324 |
+| Random Forest | before | 30,764 | 71,647 | 6,414 |
+| Random Forest | after | 1 | 2,123 | 6 |
+| Random Forest | control | 65 | 2,132 | 35 |
+| XGBoost | before | 30,764 | 31,055 | 16,971 |
+| XGBoost | after | 0 | 264 | 5 |
+| XGBoost | control | 0 | 8 | 4 |
+
+The same with 74 features:
+
+| Model | Trained on | Empty, window 278/279 (30,764) | Empty, other window (74,200) | Not empty (395,036) |
+|---|---|---|---|---|
+| Logistic Regression | before | 17,615 | 33,950 | 29,608 |
+| Logistic Regression | after | 17,616 | 71,522 | 5,790 |
+| Logistic Regression | control | 653 | 41,321 | 140 |
+| Random Forest | before | 30,764 | 71,700 | 4,191 |
+| Random Forest | after | 65 | 42,682 | 5 |
+| Random Forest | control | 69 | 38,693 | 17 |
+| XGBoost | before | 30,764 | 71,264 | 26,062 |
+| XGBoost | after | 119 | 30,593 | 19 |
+| XGBoost | control | 65 | 9,288 | 0 |
+
+Diagnosis only, cut-offs read off the test set itself, 77 features:
+
+| Test set | Model | Trained on | AUC | Recall at FPR 0.001 | at 0.01 |
+|---|---|---|---|---|---|
+| N | Logistic Regression | before | 0.5442 | 0.0000 | 0.0000 |
+| N | Logistic Regression | after | 0.6992 | 0.0168 | 0.0168 |
+| N | Logistic Regression | control | 0.7804 | 0.0169 | 0.0169 |
+| N | Random Forest | before | 0.6950 | 0.0000 | 0.0000 |
+| N | Random Forest | after | 0.8805 | 0.0166 | 0.0170 |
+| N | Random Forest | control | 0.7776 | 0.0162 | 0.2497 |
+| N | XGBoost | before | 0.6330 | 0.0000 | 0.0000 |
+| N | XGBoost | after | 0.7228 | 0.0172 | 0.2415 |
+| N | XGBoost | control | 0.9053 | 0.0170 | 0.3861 |
+| 03-11 | Logistic Regression | before | 0.9996 | 0.9434 | 0.9995 |
+| 03-11 | Logistic Regression | after | 0.9991 | 0.8328 | 0.9974 |
+| 03-11 | Logistic Regression | control | 0.5044 | 0.0000 | 0.0136 |
+| 03-11 | Random Forest | before | 0.9995 | 0.9293 | 0.9918 |
+| 03-11 | Random Forest | after | 0.9990 | 0.8444 | 0.9784 |
+| 03-11 | Random Forest | control | 0.7509 | 0.0000 | 0.0487 |
+| 03-11 | XGBoost | before | 1.0000 | 0.9852 | 0.9997 |
+| 03-11 | XGBoost | after | 0.9997 | 0.8943 | 0.9958 |
+| 03-11 | XGBoost | control | 0.2590 | 0.0000 | 0.0006 |
+
+The same with 74 features:
+
+| Test set | Model | Trained on | AUC | Recall at FPR 0.001 | at 0.01 |
+|---|---|---|---|---|---|
+| N | Logistic Regression | before | 0.7705 | 0.0170 | 0.0170 |
+| N | Logistic Regression | after | 0.7962 | 0.0168 | 0.0168 |
+| N | Logistic Regression | control | 0.8450 | 0.0169 | 0.4455 |
+| N | Random Forest | before | 0.6755 | 0.0000 | 0.0000 |
+| N | Random Forest | after | 0.8447 | 0.0151 | 0.0170 |
+| N | Random Forest | control | 0.7944 | 0.0168 | 0.1413 |
+| N | XGBoost | before | 0.6876 | 0.0000 | 0.0000 |
+| N | XGBoost | after | 0.8583 | 0.0170 | 0.0170 |
+| N | XGBoost | control | 0.9021 | 0.0343 | 0.1523 |
+| 03-11 | Logistic Regression | before | 0.9987 | 0.4464 | 0.9991 |
+| 03-11 | Logistic Regression | after | 0.9984 | 0.8424 | 0.9950 |
+| 03-11 | Logistic Regression | control | 0.5043 | 0.0000 | 0.0125 |
+| 03-11 | Random Forest | before | 0.9992 | 0.8419 | 0.9904 |
+| 03-11 | Random Forest | after | 0.9987 | 0.8946 | 0.9629 |
+| 03-11 | Random Forest | control | 0.8392 | 0.0000 | 0.0001 |
+| 03-11 | XGBoost | before | 0.9998 | 0.9860 | 0.9929 |
+| 03-11 | XGBoost | after | 0.9984 | 0.8305 | 0.9642 |
+| 03-11 | XGBoost | control | 0.6379 | 0.0017 | 0.0072 |
+
+How to read it:
+- 20-02 teaches the models what normal traffic there looks like, not what HOIC looks like. Its only attack is LOIC-HTTP.
+- "Before" caught only empty HOIC flows, and flagged many empty benign flows with them. That was not real detection either.
+- The gain partly rests on the window and segment-size columns, so it may not hold for another tool or network.
+- N mixes two days, so its AUC may partly separate the days. The false positive rate and the recall each stand alone.
+- One seed. Small differences between after and control should not be ranked.
+
+Next: the chat reviews T13. T14 has not been started.

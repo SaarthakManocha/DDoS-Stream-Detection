@@ -31,6 +31,11 @@ CSV -> src/prepare_ids2018.py (explicit name and label maps, stops on anything u
 fwd_header_length_1 is left out there because it is a duplicate the other data lacks. Models are saved in
 data/models/new_network, apart from the demo's.
 
+## Training on both networks (T13)
+src/check_reversed.py (labels, no model) -> src/adapt_network.py: before (saved T12 models), after (01-12 + 20-02, every
+dataset and class at equal total weight), control (20-02 only). Tests: N (benign 22-02, attacks 21-02) and 03-11. All of it twice,
+with and without the window and segment-size columns. Models go to data/models/adapt_network; the demo does not use them.
+
 ## Models
 Core: Logistic Regression, Random Forest, XGBoost.
 XGBoost 3.0.5 (CPU build, `xgboost.spark`) sits in the same Spark pipeline as the other two: same cleaning, features,

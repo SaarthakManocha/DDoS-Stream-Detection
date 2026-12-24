@@ -24,6 +24,9 @@
   576,191 LOIC-HTTP flows. Kept: 500,000 and 100,000.
 - `Wednesday-21-02-2018_TrafficForML_CICFlowMeter.csv` in data/raw_ids2018/21-02: 360,833 benign, 686,012 HOIC and 1,730
   LOIC-UDP flows. Kept: all benign, 100,000 and all LOIC-UDP. A partial day: it stops at Excel's row limit.
+- `Thursday-22-02-2018_TrafficForML_CICFlowMeter.csv` in data/raw_ids2018/22-02: 1,048,213 benign flows, of which 9 dated January 1970 were
+  dropped, and 362 web attacks, used only in the label check. Kept: 500,000 benign. A partial day (Excel's limit), no addresses.
+  105,000 of the 500,000 are empty (two packets, one way), 30,764 of them with window 278 or 279.
 - Shortened column names, mapped one by one in src/prepare_ids2018.py. No `Fwd Header Length.1`; in our prepared
   2019 data that column equals `Fwd Header Length` in every row. 21-02 has no addresses, source port or flow ID.
 - Some long numbers are stored with three digits only (5.63E+07). No unreadable number or timestamp was found.

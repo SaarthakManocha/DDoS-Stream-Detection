@@ -9,7 +9,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
 > at the default cut-off. The live demo streams recorded flows from the unseen day through Kafka and scores
-> them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**. See [progress](docs/progress.md) and
+> them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**,
+> and adding a day of that network to training does not repair attack detection (preliminary). See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -61,7 +62,8 @@ generates or sends attack traffic.
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
-| Adding one day of the new network to training, crash test, throughput test | Planned |
+| Adding one day of the new network to training | Done on real data: fewer false alarms, but HOIC is missed (preliminary) |
+| Crash test, throughput test | Planned |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -178,8 +180,7 @@ Test flows: 500,000 benign and 100,000 LOIC-HTTP on 20-02; 360,833 benign, 100,0
   catches none of the attacks on 21-02. The near-perfect scores above do not carry over.
 - **Why 21-02's benign flows cannot be used.** 358,668 of the 360,833 fall in the clock hour of the HOIC attack. Of those, 358,523
   send exactly 935 bytes to a port of 1024 or higher, the size of the web server's answer to a HOIC request. All 358,523 also
-  have both byte counts of a HOIC flow with the directions swapped; none of the 2,165 benign flows outside that hour does (this
-  last check is preliminary). Those 2,165 are too few for a false positive rate ([report](docs/results/ids2018_labels.json)).
+  have both byte counts of a HOIC flow with the directions swapped; none of the 2,165 benign flows outside that hour does. Those 2,165 are too few for a false positive rate ([report](docs/results/ids2018_labels.json)).
 - **The 0.7615 on HOIC is not real detection.** 76,147 of the 100,000 sampled HOIC flows are empty: two packets, one way, no
   data. Logistic Regression and Random Forest flag every one of those and none of the 23,853 that carry a request.
   XGBoost flags none of either.
@@ -208,6 +209,56 @@ Test flows: 500,000 benign and 100,000 LOIC-HTTP on 20-02; 360,833 benign, 100,0
 
 Full report: [new network](docs/results/new_network.json). It still holds the 21-02 false positive rates, AUC and cut-offs that
 are withdrawn above.
+
+## Training on one day of the other network (24 December 2026, preliminary)
+
+Does adding 20-02 to the training data fix the failure above? **Mostly not: false alarms fall, but the models stop catching
+HOIC.** Rules, code and label checks were committed before any score was seen. Seed 42, default 0.5 cut-off, nothing tuned.
+
+Test set N is made of two days: 500,000 benign flows of 22-02 and the 101,730 attack flows of 21-02, because the benign labels of 21-02
+cannot be used. The second test is 03-11, to see what the change costs on the first network.
+
+| Model | Trained on | FPR on N | HOIC, empty | HOIC, with requests | LOIC-UDP | FPR on 03-11 | Missed on 03-11 |
+|---|---|---|---|---|---|---|---|
+| Logistic Regression | 01-12 (before) | 0.3558 | 1.0000 | 0.0000 | 1.0000 | 0.0064 | 353 |
+| Logistic Regression | 01-12 + 20-02 (after) | 0.1108 | 0.0000 | 0.0000 | 0.9936 | 0.0044 | 2,873 |
+| Logistic Regression | 20-02 only (control) | 0.0116 | 0.0000 | 0.0000 | 0.9954 | 0.0011 | 600,474 |
+| Random Forest | 01-12 (before) | 0.2177 | 1.0000 | 0.0000 | 0.0000 | 0.0120 | 2,797 |
+| Random Forest | 01-12 + 20-02 (after) | 0.0043 | 0.0000 | 0.0000 | 1.0000 | 0.0042 | 47,474 |
+| Random Forest | 20-02 only (control) | 0.0045 | 0.1757 | 0.0000 | 1.0000 | 0.0008 | 600,899 |
+| XGBoost | 01-12 (before) | 0.1576 | 0.0000 | 0.0000 | 0.0000 | 0.0206 | 66 |
+| XGBoost | 01-12 + 20-02 (after) | 0.0005 | 0.0000 | 0.0000 | 1.0000 | 0.0237 | 335 |
+| XGBoost | 20-02 only (control) | 0.0000 | 0.0000 | 0.0000 | 0.9942 | 0.0001 | 600,909 |
+
+- **Fewer false alarms:** XGBoost goes from 0.1576 to 0.0005 on N and Random Forest from 0.2177 to 0.0043.
+- **HOIC is lost.** Before, two models caught the empty HOIC flows. After, all three miss every HOIC flow. No model, before or after,
+  catches HOIC flows that carry requests. Random Forest and XGBoost gain LOIC-UDP, but that is only 1,730 flows.
+- **It costs accuracy on 03-11.** Random Forest misses 47,474 attacks instead of 2,797, mostly SYN floods.
+- **On N our own data adds nothing visible.** Training on 20-02 alone does as well there, and for Logistic Regression better (0.0116 against
+  0.1108 false positive rate). On 03-11 that control is useless: it misses nearly every attack.
+
+**Repeated without the two window-size columns and the segment-size column**, which may identify a tool instead of an attack:
+
+| Model | Trained on | FPR on N | HOIC, empty | HOIC, with requests | LOIC-UDP | FPR on 03-11 | Missed on 03-11 |
+|---|---|---|---|---|---|---|---|
+| Logistic Regression | 01-12 (before) | 0.1623 | 1.0000 | 0.0000 | 1.0000 | 0.0089 | 645 |
+| Logistic Regression | 01-12 + 20-02 (after) | 0.1899 | 1.0000 | 0.0014 | 0.9936 | 0.0091 | 3,105 |
+| Logistic Regression | 20-02 only (control) | 0.0842 | 0.7876 | 0.0000 | 0.9965 | 0.0010 | 600,900 |
+| Random Forest | 01-12 (before) | 0.2133 | 1.0000 | 0.0000 | 0.0000 | 0.0187 | 3,361 |
+| Random Forest | 01-12 + 20-02 (after) | 0.0855 | 0.1383 | 0.0000 | 1.0000 | 0.0052 | 56,302 |
+| Random Forest | 20-02 only (control) | 0.0776 | 0.1757 | 0.0000 | 1.0000 | 0.0002 | 600,909 |
+| XGBoost | 01-12 (before) | 0.2562 | 1.0000 | 0.0000 | 0.9555 | 0.0305 | 675 |
+| XGBoost | 01-12 + 20-02 (after) | 0.0615 | 0.2930 | 0.0000 | 1.0000 | 0.0273 | 4,715 |
+| XGBoost | 20-02 only (control) | 0.0187 | 0.2844 | 0.0000 | 0.9942 | 0.0001 | 600,868 |
+
+- Much of the gain in false alarms depends on those columns: after training on both, XGBoost is at 0.0615 without them and 0.0005 with them.
+  For Logistic Regression the gain is gone (0.1623 before, 0.1899 after).
+- Most of the false alarms after training on both networks are on empty benign flows. Without the window size an empty HOIC flow and an empty benign flow are hard to
+  tell apart, so catching one means flagging the other.
+- **Limits:** N's benign and attack flows come from different days, so AUC and recall at a fixed false positive rate may partly
+  separate the days. 21-02 and 22-02 are partial days. One seed, one extra day, one new attack type in training (LOIC-HTTP).
+
+Full reports: [training on both networks](docs/results/adapt_network.json), [reversed-connection check](docs/results/ids2018_reversed.json).
 
 ## Live demo (reviewed 23 December 2026)
 
@@ -259,14 +310,16 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
 
    The last command is the unseen-day test. Add `--days 01-12` to the first to prepare one day only.
 
-   For the different network, put the two CSE-CIC-IDS2018 files (names in [dataset.md](docs/dataset.md)) in
-   `data/raw_ids2018/20-02` and `data/raw_ids2018/21-02`, then:
+   For the different network, put the three CSE-CIC-IDS2018 files (names in [dataset.md](docs/dataset.md)) in
+   `data/raw_ids2018/20-02`, `21-02` and `22-02`, then:
 
    ```
    docker compose run --rm spark python src/prepare_ids2018.py
    docker compose run --rm spark python src/compare_networks.py
    docker compose run --rm spark python src/new_network.py
    docker compose run --rm spark python src/check_labels.py
+   docker compose run --rm spark python src/check_reversed.py
+   docker compose run --rm spark python src/adapt_network.py
    ```
 
 4. Run the live demo:
@@ -306,6 +359,8 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/compare_networks.py` | Checks units and benign medians across both datasets, before scoring |
 | `src/new_network.py` | Tests the models on the other network |
 | `src/check_labels.py` | Checks whether the other network's benign flows are really benign |
+| `src/check_reversed.py` | Looks for attack connections recorded in reverse, before scoring |
+| `src/adapt_network.py` | Trains with one day of the other network: before, after and control. If memory runs out, repeat it with `--reuse-models --driver-memory 3g` |
 | `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
 | `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
