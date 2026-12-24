@@ -46,9 +46,8 @@ def diagnose(rows, name, rates):
             "at_fpr_of_at_most": {str(r): at_most(labels, scores, r) for r in rates}}
 
 
-def scored(folder, test, extra=()):
+def scored(folder, test, names=MODELS, extra=()):
     """Every model's prediction and attack score for the test rows, as one pandas frame."""
-    names = list(MODELS)
     keep = ["is_attack", *extra]
     for name in names:
         test = predict(folder, name, test)

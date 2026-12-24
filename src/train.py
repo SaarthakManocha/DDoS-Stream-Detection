@@ -106,6 +106,25 @@ def xgboost_classifier(seed):
                               random_state=seed)
 
 
+def classifiers(seed):
+    """The models with their fixed settings, shared by every experiment."""
+    common = {"featuresCol": "features", "labelCol": "is_attack", "weightCol": "weight"}
+    return {
+        # One threshold on the smallest packet, learned here: how far does the easiest rule get?
+        "packet_size_rule": DecisionTreeClassifier(maxDepth=1, seed=seed, **common),
+        "logistic_regression": LogisticRegression(maxIter=100, **common),
+        "random_forest": RandomForestClassifier(numTrees=50, maxDepth=10, seed=seed, **common),
+        "xgboost": xgboost_classifier(seed),
+    }
+
+
+def pipeline(cols, classifier):
+    """One pipeline holds cleaning and model, so streaming cannot prepare data differently."""
+    filled = [f"{c}_filled" for c in cols]
+    return Pipeline(stages=[Imputer(strategy="median", inputCols=cols, outputCols=filled),
+                            VectorAssembler(inputCols=filled, outputCol="features"), classifier])
+
+
 def tree_rule(tree, features):
     """A small decision tree as text, with column names instead of feature numbers."""
     text = re.sub(r"feature (\d+)", lambda m: features[int(m[1])], tree.toDebugString)
@@ -170,14 +189,6 @@ def main():
     test.write.mode("overwrite").parquet(test_path)
     test = spark.read.parquet(test_path).cache()
 
-    common = {"featuresCol": "features", "labelCol": "is_attack", "weightCol": "weight"}
-    models = {
-        # One threshold on the smallest packet, learned here: how far does the easiest rule get?
-        "packet_size_rule": DecisionTreeClassifier(maxDepth=1, seed=args.seed, **common),
-        "logistic_regression": LogisticRegression(maxIter=100, **common),
-        "random_forest": RandomForestClassifier(numTrees=50, maxDepth=10, seed=args.seed, **common),
-        "xgboost": xgboost_classifier(args.seed),
-    }
     attacks = test.where("is_attack = 1").count()
     report = {"command": "python " + " ".join(sys.argv), "date": datetime.date.today().isoformat(),
               "seed": args.seed, "xgboost_version": version("xgboost-cpu"),
@@ -189,16 +200,11 @@ def main():
     print(f"Test rows with an exact feature match in training: {report['test_rows_seen_in_training']}")
     show("always_attack", report["results"]["always_attack"])
 
-    for name, classifier in models.items():
+    for name, classifier in classifiers(args.seed).items():
         cols = ["min_packet_length"] if name == "packet_size_rule" else features
         if not set(cols) <= set(features):
             continue  # the made-up test rows have no such column
-        filled_cols = [f"{c}_filled" for c in cols]
-        # One pipeline holds cleaning and model, so streaming cannot prepare data differently.
-        pipeline = Pipeline(stages=[
-            Imputer(strategy="median", inputCols=cols, outputCols=filled_cols),
-            VectorAssembler(inputCols=filled_cols, outputCol="features"), classifier])
-        model = pipeline.fit(train)
+        model = pipeline(cols, classifier).fit(train)
         model.write().overwrite().save(os.path.join(args.models, run, name))
         report["results"][name] = evaluate(model.transform(test))
         if name == "packet_size_rule":
