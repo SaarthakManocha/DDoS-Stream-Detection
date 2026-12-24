@@ -25,6 +25,12 @@ it lists the victim too, because some attack flows are recorded from the victim'
 - Do not use accuracy as the headline metric.
 - Same preprocessing for training and streaming (one saved pipeline).
 
+## Other network (T12)
+CSV -> src/prepare_ids2018.py (explicit name and label maps, stops on anything unknown) -> data/processed_ids2018
+-> src/compare_networks.py (units and medians, no model) -> src/new_network.py (train on 01-12, test on 20-02 and 21-02).
+fwd_header_length_1 is left out there because it is a duplicate the other data lacks. Models are saved in
+data/models/new_network, apart from the demo's.
+
 ## Models
 Core: Logistic Regression, Random Forest, XGBoost.
 XGBoost 3.0.5 (CPU build, `xgboost.spark`) sits in the same Spark pipeline as the other two: same cleaning, features,

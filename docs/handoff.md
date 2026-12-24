@@ -2,6 +2,20 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-24: T12 done, needs your review
+The models fail on the new network. Figures: progress.md, docs/results/new_network.json and ids2018_columns.json.
+1. Starred check: every figure in your table reproduces (src/cutoffs.py, docs/results/cutoffs.json). Only the new-day XGBoost
+   cut-off differs, 0.9539 against your 0.9533, with the same 270 missed attacks.
+2. That table is fragile in its top row. Dropping the duplicate column, as T12 requires, moves missed attacks on 03-11 at
+   FPR 0.001 from 1,868 to 33,985 for Logistic Regression and from 100,601 to 42,506 for Random Forest; XGBoost stays at
+   8,903. So "Logistic Regression is best when false alarms must be very rare" does not hold up. Drop that claim?
+3. Your rules say "unchanged models". They had to be trained again without that column: same data, settings and seed. Is
+   that acceptable?
+4. Units and mapping: 12 arithmetic rules hold for every sampled flow on all four days. Benign medians differ most on
+   21-02, which is 99.5% TCP. Is there a published reason for that day's benign traffic to look so different?
+5. The three attack labels are also new to the models, so T12 mixes "new network" with "new attack type". T13's control
+   does not separate them either. Is one sentence about this on the slide enough?
+
 ### 2026-12-24: T7 done, needs your review
 Figures are in progress.md, docs/results/01-12.json and docs/results/01-12_to_03-11.json. Nothing was tuned.
 1. On the unseen day XGBoost misses the fewest attacks (66) and raises the most false alarms (1,174, FPR 0.0206).

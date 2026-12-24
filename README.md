@@ -9,7 +9,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
 > at the default cut-off. The live demo streams recorded flows from the unseen day through Kafka and scores
-> them as they arrive, in the terminal and on a local live page. See [progress](docs/progress.md) and
+> them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**
+> (preliminary). See [progress](docs/progress.md) and
 > [tasks](docs/tasks.md).
 
 ## The problem
@@ -60,7 +61,8 @@ generates or sends attack traffic.
 | XGBoost, on both tests | Done on real data |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
-| Test on a different network, crash test, throughput test | Planned |
+| Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there (preliminary) |
+| Adding one day of the new network to training, crash test, throughput test | Planned |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -122,10 +124,11 @@ The settings and the rules for this test were fixed before the scores were seen.
   | 0.0065 | 351 | 11,792 | 270 |
   | 0.0206 | 286 | 1,047 | 66 |
 
-  Logistic Regression is best when false alarms must be very rare, XGBoost is slightly better at Logistic
+  In this run Logistic Regression is best when false alarms must be very rare, XGBoost is slightly better at Logistic
   Regression's own rate, and Random Forest is worst throughout. **This is a diagnosis, not an achievable score:** the
   cut-offs were read off this same day. They do not carry over either: to keep XGBoost at 0.0065, the cut-off is 0.0014
-  on the same-day test and 0.9539 here ([report](docs/results/cutoffs.json)).
+  on the same-day test and 0.9539 here ([report](docs/results/cutoffs.json)). The top row is also fragile (preliminary): trained again without one
+  duplicate column, Logistic Regression misses 33,985 there, Random Forest 42,506 and XGBoost still 8,903.
 - **Portmap is the only attack type not seen in training.** All three models catch it, but so does the
   one packet-size rule, nine times in ten. It is weak evidence of detecting new kinds of attack.
 - **UDPLag is the weakest type:** 0.94 (Logistic Regression), 0.92 (Random Forest) and 0.995
@@ -140,12 +143,57 @@ The settings and the rules for this test were fixed before the scores were seen.
   would score perfectly, so any published score that includes them deserves suspicion. It also means the
   attack in these records comes from one address and is not distributed. Benign flows are complete here,
   attack flows are sampled ([counts](docs/results/attack_addresses.json)).
-- **Limits:** this is a new day in the same dataset, not a new network. DNS, NTP, SNMP, SSDP, TFTP and
+- **Limits:** this is a new day in the same dataset, not a new network (tested below). DNS, NTP, SNMP, SSDP, TFTP and
   WebDDoS do not occur on 03-11, so the WebDDoS weakness is not tested here.
 
 Full reports: [unseen day](docs/results/01-12_to_03-11.json),
 [without those columns](docs/results/01-12_to_03-11_no_fingerprints.json),
 [false alarms](docs/results/01-12_to_03-11_false_alarms.json).
+
+## A different network (24 December 2026, preliminary)
+
+The same three models, trained on 01-12 only, tested on two days of CSE-CIC-IDS2018, a different network recorded by
+the same institute. Nothing from it was used for training, filling gaps or tuning. The rules were fixed before any score was
+seen. Seed 42, default 0.5 cut-off.
+
+| Test day | Model | False positive rate | Recall per attack type |
+|---|---|---|---|
+| 20-02 | Always attack | 1.0000 | LOIC-HTTP 1.0000 |
+| | Packet-size rule | 0.0011 | LOIC-HTTP 0.0000 |
+| | Logistic Regression | 0.3911 | LOIC-HTTP 0.0087 |
+| | Random Forest | 0.1259 | LOIC-HTTP 0.4954 |
+| | XGBoost | 0.1329 | LOIC-HTTP 0.4954 |
+| 21-02 (partial day) | Always attack | 1.0000 | HOIC 1.0000, LOIC-UDP 1.0000 |
+| | Packet-size rule | 0.0009 | HOIC 0.0000, LOIC-UDP 0.0000 |
+| | Logistic Regression | 0.3094 | HOIC 0.7615, LOIC-UDP 1.0000 |
+| | Random Forest | 0.0036 | HOIC 0.7615, LOIC-UDP 0.0000 |
+| | XGBoost | 0.0003 | HOIC 0.0000, LOIC-UDP 0.0000 |
+
+Test flows: 500,000 benign and 100,000 LOIC-HTTP on 20-02; 360,833 benign, 100,000 HOIC and 1,730 LOIC-UDP on 21-02.
+
+- **No model is usable there.** Logistic Regression, used in the live demo, flags 39% and 31% of benign flows. XGBoost
+  catches none of the attacks on 21-02. The near-perfect scores above do not carry over.
+- **It is not a unit or naming error, as far as the checks can show.** Twelve rules, such as rate = packets / duration, hold for
+  every sampled flow of both datasets, and the columns line up ([report](docs/results/ids2018_columns.json)).
+- **Diagnosis, with cut-offs read off the test day itself:**
+
+  | Test day | Model | AUC | Recall at false positive rate 0.001 | at 0.01 |
+  |---|---|---|---|---|
+  | 20-02 | Logistic Regression | 0.1735 | 0.0000 | 0.0000 |
+  | | Random Forest | 0.7352 | 0.0000 | 0.0000 |
+  | | XGBoost | 0.7716 | 0.0000 | 0.3597 |
+  | 21-02 | Logistic Regression | 0.6862 | 0.0000 | 0.0000 |
+  | | Random Forest | 0.7791 | 0.0003 | 0.7655 |
+  | | XGBoost | 0.9982 | 0.0170 | 1.0000 |
+
+  On 21-02 XGBoost ranks attacks above most benign flows, but its 0.5 cut-off is far too high for that network. On 20-02 no
+  cut-off rescues any model; Logistic Regression ranks most attacks below benign traffic.
+- **Limits:** new network and new attack types change together, since none of these three attack labels occurs in 01-12, so this
+  test cannot say which one hurts more. 21-02 stops at Excel's row limit, and its benign traffic is 99.5% TCP. The models were
+  trained again without a duplicate column that the new data lacks; on 03-11 that leaves XGBoost unchanged and moves Random
+  Forest from 866 to 685 false alarms and from 1,351 to 2,797 missed attacks.
+
+Full report: [new network](docs/results/new_network.json).
 
 ## Live demo (reviewed 23 December 2026)
 
@@ -197,6 +245,15 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
 
    The last command is the unseen-day test. Add `--days 01-12` to the first to prepare one day only.
 
+   For the different network, put the two CSE-CIC-IDS2018 files (names in [dataset.md](docs/dataset.md)) in
+   `data/raw_ids2018/20-02` and `data/raw_ids2018/21-02`, then:
+
+   ```
+   docker compose run --rm spark python src/prepare_ids2018.py
+   docker compose run --rm spark python src/compare_networks.py
+   docker compose run --rm spark python src/new_network.py
+   ```
+
 4. Run the live demo:
 
    ```
@@ -230,6 +287,9 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/train.py` | Trains and evaluates the models with a time-based split |
 | `src/check_repeat.py` | Trains the same models several times to see whether the counts move |
 | `src/cutoffs.py` | Compares the models at equal false positive rates (diagnosis only) |
+| `src/prepare_ids2018.py` | Brings the other network's CSVs into the same columns |
+| `src/compare_networks.py` | Checks units and benign medians across both datasets, before scoring |
+| `src/new_network.py` | Tests the models on the other network |
 | `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
 | `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
@@ -254,4 +314,6 @@ The dataset, trained models and the paper's PDF are not in the repository.
   2026. [doi:10.1109/ACCESS.2026.3696041](https://doi.org/10.1109/ACCESS.2026.3696041)
 - I. Sharafaldin, A. H. Lashkari, S. Hakak and A. A. Ghorbani, "Developing Realistic
   Distributed Denial of Service (DDoS) Attack Dataset and Taxonomy," *IEEE ICCST*, 2019.
+- CSE-CIC-IDS2018, Communications Security Establishment and Canadian Institute for Cybersecurity:
+  [dataset page](https://www.unb.ca/cic/datasets/ids-2018.html).
 - Flow counts: [arXiv:2306.17190](https://arxiv.org/abs/2306.17190), Table III.

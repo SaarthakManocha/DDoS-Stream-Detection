@@ -20,7 +20,7 @@
 Order: T7, T12, T13, T14. Rules are in handoff.md (2026-12-24).
 - [x] T7  XGBoost, the paper's best model (`xgboost.spark`; add dependencies to requirements.txt).
       Done when: same-day and unseen-day scores sit beside the other two models.
-- [ ] T12 New network, model unchanged: train on 01-12, test on CSE-CIC-IDS2018 DDoS days.
+- [x] T12 New network, model unchanged: train on 01-12, test on CSE-CIC-IDS2018 DDoS days.
       Done when: per-attack recall and false positive rate are reported for all three models.
 - [ ] T13 The improvement: add one day of the new network to training, test on its other day.
       Done when: before and after are in one table, with the control.

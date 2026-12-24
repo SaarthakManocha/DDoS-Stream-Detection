@@ -16,3 +16,15 @@
   have missing values (Infinity or NaN in the CSV), about 3.5% of rows.
 - WebDDoS has only 439 flows (01-12) and UDPLag only 1,873 on 03-11: treat their scores with care.
 - Attacks on 01-12 ran one after another; benign flows span the whole day.
+
+# CSE-CIC-IDS2018 (the different network, T12 and T13)
+- Page: https://www.unb.ca/cic/datasets/ids-2018.html. Files from the public bucket cse-cic-ids2018, folder
+  "Processed Traffic Data for ML Algorithms", downloaded by the chat.
+- `Thuesday-20-02-2018_TrafficForML_CICFlowMeter.csv` (its real spelling) in data/raw_ids2018/20-02: 7,372,557 benign and
+  576,191 LOIC-HTTP flows. Kept: 500,000 and 100,000.
+- `Wednesday-21-02-2018_TrafficForML_CICFlowMeter.csv` in data/raw_ids2018/21-02: 360,833 benign, 686,012 HOIC and 1,730
+  LOIC-UDP flows. Kept: all benign, 100,000 and all LOIC-UDP. A partial day: it stops at Excel's row limit.
+- Shortened column names, mapped one by one in src/prepare_ids2018.py. No `Fwd Header Length.1`; in our prepared
+  2019 data that column equals `Fwd Header Length` in every row. 21-02 has no addresses, source port or flow ID.
+- Some long numbers are stored with three digits only (5.63E+07). No unreadable number or timestamp was found.
+- Benign traffic on 21-02 is 99.5% TCP; on the other three days it is 60 to 70%.

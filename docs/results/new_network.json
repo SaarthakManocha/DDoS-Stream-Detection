@@ -1,0 +1,779 @@
+{
+  "command": "python src/new_network.py",
+  "date": "2026-12-24",
+  "seed": 42,
+  "xgboost_version": "3.0.5",
+  "trained_on": "data/processed/day=01-12",
+  "train_attack": 1100090,
+  "train_benign": 56863,
+  "features": [
+    "protocol",
+    "flow_duration",
+    "total_fwd_packets",
+    "total_backward_packets",
+    "total_length_of_fwd_packets",
+    "total_length_of_bwd_packets",
+    "fwd_packet_length_max",
+    "fwd_packet_length_min",
+    "fwd_packet_length_mean",
+    "fwd_packet_length_std",
+    "bwd_packet_length_max",
+    "bwd_packet_length_min",
+    "bwd_packet_length_mean",
+    "bwd_packet_length_std",
+    "flow_bytes_s",
+    "flow_packets_s",
+    "flow_iat_mean",
+    "flow_iat_std",
+    "flow_iat_max",
+    "flow_iat_min",
+    "fwd_iat_total",
+    "fwd_iat_mean",
+    "fwd_iat_std",
+    "fwd_iat_max",
+    "fwd_iat_min",
+    "bwd_iat_total",
+    "bwd_iat_mean",
+    "bwd_iat_std",
+    "bwd_iat_max",
+    "bwd_iat_min",
+    "fwd_psh_flags",
+    "bwd_psh_flags",
+    "fwd_urg_flags",
+    "bwd_urg_flags",
+    "fwd_header_length",
+    "bwd_header_length",
+    "fwd_packets_s",
+    "bwd_packets_s",
+    "min_packet_length",
+    "max_packet_length",
+    "packet_length_mean",
+    "packet_length_std",
+    "packet_length_variance",
+    "fin_flag_count",
+    "syn_flag_count",
+    "rst_flag_count",
+    "psh_flag_count",
+    "ack_flag_count",
+    "urg_flag_count",
+    "cwe_flag_count",
+    "ece_flag_count",
+    "down_up_ratio",
+    "average_packet_size",
+    "avg_fwd_segment_size",
+    "avg_bwd_segment_size",
+    "fwd_avg_bytes_bulk",
+    "fwd_avg_packets_bulk",
+    "fwd_avg_bulk_rate",
+    "bwd_avg_bytes_bulk",
+    "bwd_avg_packets_bulk",
+    "bwd_avg_bulk_rate",
+    "subflow_fwd_packets",
+    "subflow_fwd_bytes",
+    "subflow_bwd_packets",
+    "subflow_bwd_bytes",
+    "init_win_bytes_forward",
+    "init_win_bytes_backward",
+    "act_data_pkt_fwd",
+    "min_seg_size_forward",
+    "active_mean",
+    "active_std",
+    "active_max",
+    "active_min",
+    "idle_mean",
+    "idle_std",
+    "idle_max",
+    "idle_min"
+  ],
+  "tests": {
+    "03-11": {
+      "at_0.5": {
+        "always_attack": {
+          "tp": 600909,
+          "fp": 56965,
+          "tn": 0,
+          "fn": 0,
+          "attack_precision": 0.9134,
+          "attack_recall": 1.0,
+          "attack_f1": 0.9547,
+          "benign_recall": 0.0,
+          "false_positive_rate": 1.0
+        },
+        "packet_size_rule": {
+          "tp": 481430,
+          "fp": 160,
+          "tn": 56805,
+          "fn": 119479,
+          "attack_precision": 0.9997,
+          "attack_recall": 0.8012,
+          "attack_f1": 0.8895,
+          "benign_recall": 0.9972,
+          "false_positive_rate": 0.0028,
+          "test_rows_by_attack": {
+            "ldap": 99837,
+            "mssql": 99942,
+            "netbios": 99699,
+            "portmap": 99599,
+            "syn": 100104,
+            "udp": 99855,
+            "udplag": 1873
+          },
+          "recall_by_attack": {
+            "ldap": 0.9996,
+            "mssql": 0.9998,
+            "netbios": 0.9036,
+            "portmap": 0.9031,
+            "syn": 0.0011,
+            "udp": 1.0,
+            "udplag": 0.9124
+          }
+        },
+        "logistic_regression": {
+          "tp": 600556,
+          "fp": 367,
+          "tn": 56598,
+          "fn": 353,
+          "attack_precision": 0.9994,
+          "attack_recall": 0.9994,
+          "attack_f1": 0.9994,
+          "benign_recall": 0.9936,
+          "false_positive_rate": 0.0064,
+          "test_rows_by_attack": {
+            "ldap": 99837,
+            "mssql": 99942,
+            "netbios": 99699,
+            "portmap": 99599,
+            "syn": 100104,
+            "udp": 99855,
+            "udplag": 1873
+          },
+          "recall_by_attack": {
+            "ldap": 0.9999,
+            "mssql": 0.9999,
+            "netbios": 0.9999,
+            "portmap": 0.9988,
+            "syn": 0.999,
+            "udp": 1.0,
+            "udplag": 0.9407
+          }
+        },
+        "random_forest": {
+          "tp": 598112,
+          "fp": 685,
+          "tn": 56280,
+          "fn": 2797,
+          "attack_precision": 0.9989,
+          "attack_recall": 0.9953,
+          "attack_f1": 0.9971,
+          "benign_recall": 0.988,
+          "false_positive_rate": 0.012,
+          "test_rows_by_attack": {
+            "ldap": 99837,
+            "mssql": 99942,
+            "netbios": 99699,
+            "portmap": 99599,
+            "syn": 100104,
+            "udp": 99855,
+            "udplag": 1873
+          },
+          "recall_by_attack": {
+            "ldap": 0.9999,
+            "mssql": 0.9999,
+            "netbios": 1.0,
+            "portmap": 0.9984,
+            "syn": 0.9753,
+            "udp": 1.0,
+            "udplag": 0.9237
+          }
+        },
+        "xgboost": {
+          "tp": 600843,
+          "fp": 1174,
+          "tn": 55791,
+          "fn": 66,
+          "attack_precision": 0.998,
+          "attack_recall": 0.9999,
+          "attack_f1": 0.999,
+          "benign_recall": 0.9794,
+          "false_positive_rate": 0.0206,
+          "test_rows_by_attack": {
+            "ldap": 99837,
+            "mssql": 99942,
+            "netbios": 99699,
+            "portmap": 99599,
+            "syn": 100104,
+            "udp": 99855,
+            "udplag": 1873
+          },
+          "recall_by_attack": {
+            "ldap": 0.9999,
+            "mssql": 0.9999,
+            "netbios": 0.9999,
+            "portmap": 0.9999,
+            "syn": 0.9998,
+            "udp": 1.0,
+            "udplag": 0.9952
+          }
+        }
+      },
+      "diagnosis_cut_offs_read_off_this_test_day": {
+        "logistic_regression": {
+          "auc": 0.999563,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.9673163023220672,
+              "false_alarms": 56,
+              "missed_attacks": 33985,
+              "attack_recall": 0.9434
+            },
+            "0.01": {
+              "cut_off": 0.1518592428323775,
+              "false_alarms": 568,
+              "missed_attacks": 319,
+              "attack_recall": 0.9995
+            }
+          }
+        },
+        "random_forest": {
+          "auc": 0.999524,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.7199179954690912,
+              "false_alarms": 56,
+              "missed_attacks": 42506,
+              "attack_recall": 0.9293
+            },
+            "0.01": {
+              "cut_off": 0.510956276168215,
+              "false_alarms": 493,
+              "missed_attacks": 4923,
+              "attack_recall": 0.9918
+            }
+          }
+        },
+        "xgboost": {
+          "auc": 0.999959,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.9998557567596436,
+              "false_alarms": 56,
+              "missed_attacks": 8903,
+              "attack_recall": 0.9852
+            },
+            "0.01": {
+              "cut_off": 0.8416699767112732,
+              "false_alarms": 569,
+              "missed_attacks": 160,
+              "attack_recall": 0.9997
+            }
+          }
+        }
+      },
+      "score_quartiles": {
+        "logistic_regression": {
+          "benign": [
+            0.0,
+            0.0001,
+            0.0023
+          ],
+          "ldap": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mssql": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "netbios": [
+            0.9971,
+            0.9994,
+            0.9994
+          ],
+          "portmap": [
+            0.9988,
+            0.9994,
+            0.9994
+          ],
+          "syn": [
+            0.9517,
+            0.9909,
+            0.9909
+          ],
+          "udp": [
+            0.9981,
+            0.9998,
+            1.0
+          ],
+          "udplag": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "random_forest": {
+          "benign": [
+            0.0001,
+            0.0105,
+            0.058
+          ],
+          "ldap": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mssql": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "netbios": [
+            0.9999,
+            0.9999,
+            0.9999
+          ],
+          "portmap": [
+            0.9999,
+            0.9999,
+            0.9999
+          ],
+          "syn": [
+            0.6549,
+            0.7958,
+            0.7958
+          ],
+          "udp": [
+            0.9999,
+            0.9999,
+            1.0
+          ],
+          "udplag": [
+            0.9999,
+            0.9999,
+            0.9999
+          ]
+        },
+        "xgboost": {
+          "benign": [
+            0.0,
+            0.0,
+            0.0002
+          ],
+          "ldap": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mssql": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "netbios": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "portmap": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "syn": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "udp": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "udplag": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "20-02": {
+      "at_0.5": {
+        "always_attack": {
+          "tp": 100000,
+          "fp": 500000,
+          "tn": 0,
+          "fn": 0,
+          "attack_precision": 0.1667,
+          "attack_recall": 1.0,
+          "attack_f1": 0.2857,
+          "benign_recall": 0.0,
+          "false_positive_rate": 1.0
+        },
+        "packet_size_rule": {
+          "tp": 0,
+          "fp": 569,
+          "tn": 499431,
+          "fn": 100000,
+          "attack_precision": 0.0,
+          "attack_recall": 0.0,
+          "attack_f1": 0.0,
+          "benign_recall": 0.9989,
+          "false_positive_rate": 0.0011,
+          "test_rows_by_attack": {
+            "loichttp": 100000
+          },
+          "recall_by_attack": {
+            "loichttp": 0.0
+          }
+        },
+        "logistic_regression": {
+          "tp": 868,
+          "fp": 195552,
+          "tn": 304448,
+          "fn": 99132,
+          "attack_precision": 0.0044,
+          "attack_recall": 0.0087,
+          "attack_f1": 0.0059,
+          "benign_recall": 0.6089,
+          "false_positive_rate": 0.3911,
+          "test_rows_by_attack": {
+            "loichttp": 100000
+          },
+          "recall_by_attack": {
+            "loichttp": 0.0087
+          }
+        },
+        "random_forest": {
+          "tp": 49538,
+          "fp": 62944,
+          "tn": 437056,
+          "fn": 50462,
+          "attack_precision": 0.4404,
+          "attack_recall": 0.4954,
+          "attack_f1": 0.4663,
+          "benign_recall": 0.8741,
+          "false_positive_rate": 0.1259,
+          "test_rows_by_attack": {
+            "loichttp": 100000
+          },
+          "recall_by_attack": {
+            "loichttp": 0.4954
+          }
+        },
+        "xgboost": {
+          "tp": 49538,
+          "fp": 66458,
+          "tn": 433542,
+          "fn": 50462,
+          "attack_precision": 0.4271,
+          "attack_recall": 0.4954,
+          "attack_f1": 0.4587,
+          "benign_recall": 0.8671,
+          "false_positive_rate": 0.1329,
+          "test_rows_by_attack": {
+            "loichttp": 100000
+          },
+          "recall_by_attack": {
+            "loichttp": 0.4954
+          }
+        }
+      },
+      "diagnosis_cut_offs_read_off_this_test_day": {
+        "logistic_regression": {
+          "auc": 0.173503,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": null,
+              "false_alarms": 0,
+              "missed_attacks": 100000,
+              "attack_recall": 0.0
+            },
+            "0.01": {
+              "cut_off": null,
+              "false_alarms": 0,
+              "missed_attacks": 100000,
+              "attack_recall": 0.0
+            }
+          }
+        },
+        "random_forest": {
+          "auc": 0.735213,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.9822252577508789,
+              "false_alarms": 235,
+              "missed_attacks": 100000,
+              "attack_recall": 0.0
+            },
+            "0.01": {
+              "cut_off": 0.7859572713561466,
+              "false_alarms": 3347,
+              "missed_attacks": 99999,
+              "attack_recall": 0.0
+            }
+          }
+        },
+        "xgboost": {
+          "auc": 0.77156,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": null,
+              "false_alarms": 0,
+              "missed_attacks": 100000,
+              "attack_recall": 0.0
+            },
+            "0.01": {
+              "cut_off": 0.999997615814209,
+              "false_alarms": 2823,
+              "missed_attacks": 64032,
+              "attack_recall": 0.3597
+            }
+          }
+        }
+      },
+      "score_quartiles": {
+        "logistic_regression": {
+          "benign": [
+            0.0,
+            0.0027,
+            1.0
+          ],
+          "loichttp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "random_forest": {
+          "benign": [
+            0.0418,
+            0.1656,
+            0.2787
+          ],
+          "loichttp": [
+            0.1837,
+            0.2033,
+            0.77
+          ]
+        },
+        "xgboost": {
+          "benign": [
+            0.0,
+            0.0001,
+            0.0151
+          ],
+          "loichttp": [
+            0.0001,
+            0.0007,
+            1.0
+          ]
+        }
+      }
+    },
+    "21-02": {
+      "at_0.5": {
+        "always_attack": {
+          "tp": 101730,
+          "fp": 360833,
+          "tn": 0,
+          "fn": 0,
+          "attack_precision": 0.2199,
+          "attack_recall": 1.0,
+          "attack_f1": 0.3606,
+          "benign_recall": 0.0,
+          "false_positive_rate": 1.0
+        },
+        "packet_size_rule": {
+          "tp": 0,
+          "fp": 319,
+          "tn": 360514,
+          "fn": 101730,
+          "attack_precision": 0.0,
+          "attack_recall": 0.0,
+          "attack_f1": 0.0,
+          "benign_recall": 0.9991,
+          "false_positive_rate": 0.0009,
+          "test_rows_by_attack": {
+            "hoic": 100000,
+            "loicudp": 1730
+          },
+          "recall_by_attack": {
+            "hoic": 0.0,
+            "loicudp": 0.0
+          }
+        },
+        "logistic_regression": {
+          "tp": 77877,
+          "fp": 111652,
+          "tn": 249181,
+          "fn": 23853,
+          "attack_precision": 0.4109,
+          "attack_recall": 0.7655,
+          "attack_f1": 0.5348,
+          "benign_recall": 0.6906,
+          "false_positive_rate": 0.3094,
+          "test_rows_by_attack": {
+            "hoic": 100000,
+            "loicudp": 1730
+          },
+          "recall_by_attack": {
+            "hoic": 0.7615,
+            "loicudp": 1.0
+          }
+        },
+        "random_forest": {
+          "tp": 76147,
+          "fp": 1303,
+          "tn": 359530,
+          "fn": 25583,
+          "attack_precision": 0.9832,
+          "attack_recall": 0.7485,
+          "attack_f1": 0.8499,
+          "benign_recall": 0.9964,
+          "false_positive_rate": 0.0036,
+          "test_rows_by_attack": {
+            "hoic": 100000,
+            "loicudp": 1730
+          },
+          "recall_by_attack": {
+            "hoic": 0.7615,
+            "loicudp": 0.0
+          }
+        },
+        "xgboost": {
+          "tp": 0,
+          "fp": 95,
+          "tn": 360738,
+          "fn": 101730,
+          "attack_precision": 0.0,
+          "attack_recall": 0.0,
+          "attack_f1": 0.0,
+          "benign_recall": 0.9997,
+          "false_positive_rate": 0.0003,
+          "test_rows_by_attack": {
+            "hoic": 100000,
+            "loicudp": 1730
+          },
+          "recall_by_attack": {
+            "hoic": 0.0,
+            "loicudp": 0.0
+          }
+        }
+      },
+      "diagnosis_cut_offs_read_off_this_test_day": {
+        "logistic_regression": {
+          "auc": 0.686185,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": null,
+              "false_alarms": 0,
+              "missed_attacks": 101730,
+              "attack_recall": 0.0
+            },
+            "0.01": {
+              "cut_off": null,
+              "false_alarms": 0,
+              "missed_attacks": 101730,
+              "attack_recall": 0.0
+            }
+          }
+        },
+        "random_forest": {
+          "auc": 0.779144,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.5859303782144217,
+              "false_alarms": 357,
+              "missed_attacks": 101698,
+              "attack_recall": 0.0003
+            },
+            "0.01": {
+              "cut_off": 0.18446677763326516,
+              "false_alarms": 2796,
+              "missed_attacks": 23852,
+              "attack_recall": 0.7655
+            }
+          }
+        },
+        "xgboost": {
+          "auc": 0.998196,
+          "at_fpr_of_at_most": {
+            "0.001": {
+              "cut_off": 0.022322949022054672,
+              "false_alarms": 205,
+              "missed_attacks": 99999,
+              "attack_recall": 0.017
+            },
+            "0.01": {
+              "cut_off": 5.541910923057003e-06,
+              "false_alarms": 3604,
+              "missed_attacks": 0,
+              "attack_recall": 1.0
+            }
+          }
+        }
+      },
+      "score_quartiles": {
+        "logistic_regression": {
+          "benign": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "hoic": [
+            0.7147,
+            0.7413,
+            0.7505
+          ],
+          "loicudp": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "random_forest": {
+          "benign": [
+            0.1019,
+            0.1809,
+            0.1809
+          ],
+          "hoic": [
+            0.5314,
+            0.5314,
+            0.5369
+          ],
+          "loicudp": [
+            0.3664,
+            0.3664,
+            0.3664
+          ]
+        },
+        "xgboost": {
+          "benign": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hoic": [
+            0.0026,
+            0.0026,
+            0.0038
+          ],
+          "loicudp": [
+            0.3834,
+            0.3834,
+            0.3834
+          ]
+        }
+      }
+    }
+  },
+  "packet_size_rule": [
+    "If (min_packet_length <= 211.5)",
+    "Predict: 0.0",
+    "Else (min_packet_length > 211.5)",
+    "Predict: 1.0"
+  ]
+}

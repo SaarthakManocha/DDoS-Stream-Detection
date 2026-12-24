@@ -227,3 +227,60 @@ The image grew to 1.93 GB. On it, 12 unit tests, check_env.py and check_kafka.py
 same 4 wrong; median latency 0.84 s, maximum 2.50 s in this one run.
 
 Next: the chat reviews T7. T12 has not been started and nothing was downloaded for it.
+
+## 2026-12-24 (Claude Code, eighth session)
+Starred check from the T7 review: `src/cutoffs.py` (no randomness), docs/results/cutoffs.json, committed first (c608748). All
+missed-attack counts, shared false alarms and the same-day cut-off match. XGBoost's cut-off at FPR 0.0065 on 03-11 is 0.9539,
+not 0.9533; the missed attacks are the same.
+
+T12 done, PRELIMINARY until the chat reviews it. **The models trained on 01-12 fail on the new network.**
+- `src/prepare_ids2018.py` (seed 42), 3 min 19 s. Raw counts equal the review's. Kept: docs/processed_counts_ids2018.csv.
+- `src/compare_networks.py` (no randomness), before any score: 12 arithmetic rules hold for every sampled flow on all four
+  days, so units and names agree as far as these can show. Benign medians are in docs/results/ids2018_columns.json.
+- fwd_header_length_1 equals fwd_header_length in all 1,814,827 prepared 2019 rows, so it was dropped.
+- Code, counts and medians were committed (aaedd99) before scoring. Nothing was changed after seeing the scores.
+- `src/new_network.py` (seed 42, 4 GB driver), 7 min 6 s. Trained on all of 01-12 again, without that column.
+
+Default 0.5 cut-off:
+
+| Test day | Model | FPR | Benign recall | Attack precision | Attack recall | F1 | Recall per attack |
+|---|---|---|---|---|---|---|---|
+| 20-02 | Always attack | 1 | 0 | 0.1667 | 1 | 0.2857 | loichttp 1 |
+| 20-02 | Packet-size rule | 0.0011 | 0.9989 | 0 | 0 | 0 | loichttp 0 |
+| 20-02 | Logistic Regression | 0.3911 | 0.6089 | 0.0044 | 0.0087 | 0.0059 | loichttp 0.0087 |
+| 20-02 | Random Forest | 0.1259 | 0.8741 | 0.4404 | 0.4954 | 0.4663 | loichttp 0.4954 |
+| 20-02 | XGBoost | 0.1329 | 0.8671 | 0.4271 | 0.4954 | 0.4587 | loichttp 0.4954 |
+| 21-02 | Always attack | 1 | 0 | 0.2199 | 1 | 0.3606 | hoic 1, loicudp 1 |
+| 21-02 | Packet-size rule | 0.0009 | 0.9991 | 0 | 0 | 0 | hoic 0, loicudp 0 |
+| 21-02 | Logistic Regression | 0.3094 | 0.6906 | 0.4109 | 0.7655 | 0.5348 | hoic 0.7615, loicudp 1.0 |
+| 21-02 | Random Forest | 0.0036 | 0.9964 | 0.9832 | 0.7485 | 0.8499 | hoic 0.7615, loicudp 0 |
+| 21-02 | XGBoost | 0.0003 | 0.9997 | 0 | 0 | 0 | hoic 0, loicudp 0 |
+
+Diagnosis, cut-offs read off the test day itself:
+
+| Test day | Model | AUC | Recall at FPR 0.001 | Recall at FPR 0.01 |
+|---|---|---|---|---|
+| 20-02 | Logistic Regression | 0.1735 | 0 | 0 |
+| 20-02 | Random Forest | 0.7352 | 0 | 0.0000 (1 flow) |
+| 20-02 | XGBoost | 0.7716 | 0 | 0.3597 |
+| 21-02 | Logistic Regression | 0.6862 | 0 | 0 |
+| 21-02 | Random Forest | 0.7791 | 0.0003 | 0.7655 |
+| 21-02 | XGBoost | 0.9982 | 0.0170 | 1.0000 |
+
+Control on 03-11 without the duplicate column (reviewed figures in brackets):
+
+| Model | False alarms | Missed attacks | Missed at FPR 0.001 |
+|---|---|---|---|
+| Logistic Regression | 367 (368) | 353 (351) | 33,985 (1,868) |
+| Random Forest | 685 (866) | 2,797 (1,351) | 42,506 (100,601) |
+| XGBoost | 1,174 (1,174) | 66 (66) | 8,903 (8,903) |
+
+How to read it:
+- Random Forest looks best on 21-02 (FPR 0.0036), but its HOIC scores sit at 0.53, just over the cut-off, and its scores change
+  when one redundant column goes. Do not present that as success.
+- XGBoost on 21-02 ranks well and is cut in the wrong place: most HOIC flows score about 0.003. On 20-02 no cut-off helps.
+- All three attack types are new to the models as well as the network, so the cause of the failure is not isolated.
+- 21-02 is a partial day, LOIC-UDP has 1,730 flows, and precision depends on the sampling.
+- The ranking at very low false positive rates is not stable, which weakens one line of the T7 review.
+
+Next: the chat reviews T12. T13 has not been started.
