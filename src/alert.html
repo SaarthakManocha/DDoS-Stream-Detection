@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live flood alert per target</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light; --page:#f9f9f9; --card:#fff; --ink:#191919; --muted:#666; --grid:#e7e7e7;
+  --axis:#c2c2c2; --edge:rgba(11,11,11,.10); --series:#257de0; --bad:#c62828; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#0b0b0b; --card:#191919; --ink:#efefef;
+  --muted:#9c9c9c; --grid:#303030; --axis:#474747; --edge:rgba(255,255,255,.10); --series:#338ced; --bad:#ff7b72; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1160px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; justify-content: space-between; }
+h1 { font-size: 24px; margin: 0; } h2 { font-size: 16px; margin: 0; }
+p { margin: 0; } .muted { color: var(--muted); font-size: 14px; }
+#status { font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 16px; min-width: 0; }
+.tiles { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.value { font-size: 34px; font-weight: 600; line-height: 1.25; }
+.two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+svg { display: block; width: 100%; height: 180px; margin-top: 8px; }
+svg text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.read { min-height: 21px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); font-size: 15px; }
+th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, td:first-child { text-align: left; }
+.scroll { max-height: 260px; overflow: auto; }
+.alert { border: 2px solid var(--edge); } .alert.on { border-color: var(--bad); } .alert.on .value { color: var(--bad); }
+.hit { color: var(--bad); font-weight: 600; } .missed { border-left: 4px solid var(--axis); }
+svg.tall { height: 240px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Live flood alert per target</h1>
+  <p id="status" role="status">Connecting</p>
+  <p class="muted" style="flex-basis:100%">Recorded flows from CSE-CIC-IDS2018, 20 February 2018, replayed on one laptop. No attack traffic is
+    sent. No model: flows are counted per target address. <span id="replay"></span></p>
+</header>
+<section class="card alert" id="alertbox" aria-live="polite">
+  <div class="muted">Alert</div><div class="value" id="alert">None so far</div><p id="alertwhat"></p><p class="muted" id="alertwhen"></p>
+</section>
+<section class="card">
+  <h2>Flows to <span id="focus">the busiest target</span> in each 10-second window</h2>
+  <p class="muted" id="rule"></p>
+  <svg id="chart" class="tall" role="img" aria-label="Flows per window over time, with the limit"></svg><p class="muted read" id="read"></p>
+</section>
+<section class="card">
+  <h2>Busiest targets <span class="muted" id="latest"></span></h2>
+  <table><thead><tr><th>Target address</th><th>Flows</th><th>Usual per window</th><th>Own limit</th><th>Result</th></tr></thead><tbody id="targets"></tbody></table>
+  <p class="muted">An alert needs a count above both limits: the address's own (its calm mean plus 3 standard deviations) and the
+    one for the whole network. A busy server passes the second but not the first.</p>
+</section>
+<section class="card missed">
+  <h2>What this rule missed the same day</h2>
+  <p id="missed"></p>
+</section>
+<details class="card"><summary>Numbers behind the chart</summary>
+  <div class="scroll"><table><thead><tr><th>Window starts</th><th>Flows</th></tr></thead><tbody id="points"></tbody></table></div>
+</details>
+</main>
+<script>
+const $ = id => document.getElementById(id), whole = n => Math.round(n).toLocaleString("en-IN");
+const put = (id, text) => { $(id).textContent = text; };
+let seen = false, last = null, hover;
+
+function rows(id, data) {
+  $(id).replaceChildren(...data.map(cells => {
+    const tr = document.createElement("tr");
+    tr.append(...cells.map(c => { const td = document.createElement("td"); td.textContent = c;
+      if (String(c).startsWith("▲")) td.className = "hit"; return td; }));
+    return tr;
+  }));
+}
+
+function chart(points, limit) {
+  const svg = $("chart"), w = svg.clientWidth, h = 240, l = 52, r = 12, t = 14, b = 24, draw = [];
+  const add = (name, attrs, text) => {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    draw.push(e);
+  };
+  const top = Math.max(limit * 1.3, ...points.map(p => p[1])), power = 10 ** Math.floor(Math.log10(top / 2));
+  const step = [1, 2, 5, 10].map(k => k * power).find(s => s * 4 >= top), max = step * Math.ceil(top / step);
+  const x = i => l + (points.length < 2 ? 0 : i / (points.length - 1)) * (w - l - r), y = v => h - b - v / max * (h - t - b);
+  for (let v = 0; v <= max; v += step) {
+    add("line", {x1: l, x2: w - r, y1: y(v), y2: y(v), stroke: `var(--${v ? "grid" : "axis"})`});
+    add("text", {x: l - 6, y: y(v) + 4, "text-anchor": "end"}, whole(v));
+  }
+  add("line", {x1: l, x2: w - r, y1: y(limit), y2: y(limit), stroke: "var(--ink)", "stroke-dasharray": "6 4"});
+  if (points.length) {
+    add("text", {x: l, y: h - 6}, points[0][0]);
+    if (points.length > 1) add("text", {x: w - r, y: h - 6, "text-anchor": "end"}, points[points.length - 1][0]);
+    add("polyline", {points: points.map((p, i) => x(i) + "," + y(p[1])).join(" "), fill: "none", stroke: "var(--series)",
+      "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"});
+    let i = points.length - 1;
+    if (hover !== undefined) {
+      i = Math.max(0, Math.min(i, Math.round((hover - l) / Math.max(1, w - l - r) * i)));
+      add("line", {x1: x(i), x2: x(i), y1: t, y2: h - b, stroke: "var(--axis)"});
+    }
+    add("circle", {cx: x(i), cy: y(points[i][1]), r: 5, fill: "var(--series)", stroke: "var(--card)", "stroke-width": 2});
+    put("read", `Window from ${points[i][0]}: ${whole(points[i][1])} flows`);
+  }
+  add("text", {x: l + 6, y: y(limit) - 6, style: "fill:var(--ink);stroke:var(--card);stroke-width:5px;paint-order:stroke"}, `Network limit ${whole(limit)}`);
+  svg.replaceChildren(...draw);
+}
+
+function show(s) {
+  const a = s.alert, m = s.missed;
+  put("replay", s.replay ? `Replaying ${s.replay.start} to ${s.replay.end} at ${s.replay.speed === 1 ? "real speed" : s.replay.speed + " times real speed"}.` : "");
+  $("alertbox").classList.toggle("on", !!a);
+  put("alert", a ? `▲ Flood on ${a.address}` : "None so far");
+  put("alertwhat", a ? `${whole(a.flows)} flows between ${a.from} and ${a.to}. The network limit is ${whole(s.limit)}. ${s.alert_windows} windows flagged so far.` : "");
+  put("alertwhen", !a ? "" : `Raised at ${a.replay_clock} in the recording, ${new Date(a.wall * 1000).toLocaleTimeString("en-GB")} on this laptop.` +
+    (a.first_attack && s.replay.speed === 1 ? ` That is ${a.seconds_after_first_attack.toFixed(1)} s after the first attack flow (${a.first_attack}, known from the labels).` : "") +
+    ` ${s.watermark} s of the wait are for late flows.`);
+  put("focus", s.focus || "the busiest target");
+  put("rule", `After a window ends, Spark waits ${s.watermark} s of recording time for late flows before it gives out the count.`);
+  put("latest", s.latest ? `${s.latest.from} to ${s.latest.to}, ${whole(s.latest.targets)} targets` : "");
+  rows("targets", s.targets.length ? s.targets.map(t => [t.address, whole(t.flows), t.calm === null ? "never seen" : t.calm.toFixed(1),
+    t.own_limit === null ? "none" : whole(t.own_limit), t.alert ? "▲ Alert" : t.flows > s.limit ? "Busy, but usual for it" : "Below the limit"]) : [["None yet", "", "", "", ""]]);
+  put("missed", `A small UDP flood on the same victim, from ${m.from}, was missed completely: ${m.caught} of its ${m.windows} windows were flagged. ` +
+    `It never sent more than ${m.most_flows} flows in a window, far below the limit of ${whole(s.limit)}. This rule sees many flows, not a few very heavy ones.`);
+  rows("points", s.series.map(p => [p[0], whole(p[1])]));
+  chart(s.series, s.limit);
+}
+
+$("chart").addEventListener("pointermove", e => { hover = e.offsetX; if (last) show(last); });
+$("chart").addEventListener("pointerleave", () => { hover = undefined; if (last) show(last); });
+addEventListener("resize", () => { if (last) show(last); });
+
+async function poll() {
+  try {
+    const s = await (await fetch("/state", {signal: AbortSignal.timeout(3000)})).json();
+    last = s; seen = true; show(s);
+    put("status", !s.ready ? "Spark is starting" : !s.latest ? "Ready, waiting for the first full window" :
+      s.replay.clock === s.replay.end ? "Replay finished" : `● Live, recording time ${s.replay.clock}`);
+  } catch {
+    put("status", seen ? "Counter stopped. These are its last numbers." : "No counter running");
+  }
+  setTimeout(poll, 1000);
+}
+poll();
+</script>
+</body>
+</html>

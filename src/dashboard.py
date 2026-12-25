@@ -1,6 +1,6 @@
 """Stage 4: running totals of the live demo and the page that shows them.
 
-Not run by itself: src/stream_score.py starts it. Standard library only, and the page loads nothing
+Not run by itself: src/stream_score.py starts it. src/live_alert.py uses serve() for its own page. Standard library only, and the page loads nothing
 from the internet. The block list is simulated: it only lists addresses, nothing is blocked.
 """
 import json
@@ -69,9 +69,9 @@ class Totals:
         return out
 
 
-def serve(totals, port):
+def serve(totals, port, page=PAGE):
     """Serve the page from a background thread. Without it the terminal output still works."""
-    with open(PAGE, "rb") as f:
+    with open(page, "rb") as f:
         page = f.read()
 
     class Handler(BaseHTTPRequestHandler):
