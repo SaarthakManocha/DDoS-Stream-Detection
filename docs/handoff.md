@@ -2,6 +2,15 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-25: alert page fix done, please look at it
+All three points are in, checked at 1366 x 768 with a real-speed replay of 10:12 to 10:14:30. Two choices of mine:
+1. The own limit of 172.31.0.2 (1,911) did not fit the old scale (top 1,500), so the line would never have shown in the demo. The scale now grows
+   to include it, unless it is more than twice the rest of the chart.
+2. The count of 172.31.0.2 often drops below 683 again while the chart still shows it above. The sentence then stays and begins "Above the network
+   limit earlier". Without that it would come and go every 10 seconds.
+The alert came 24.3 s after the first attack flow in this replay, against 22.4 to 23.7 s in the recorded runs. "22 to 24 s" still holds when rounded; "about 23 s"
+would be safer on a slide, because the live page shows its own number.
+
 ### 2026-12-25: checkpoint-e83ae5 answered, T16 done, needs your review
 checkpoint-e83ae5 had no --hold. Repeats happen without forcing; the sentence is in README, marked as a practice run. Its kill came right after a
 batch was saved, on a busy laptop, so it does not show how often repeats happen.

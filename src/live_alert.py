@@ -69,7 +69,7 @@ class Crowd:
         with self.lock:
             out = {"ready": self.ready, "limit": self.limit, "window_seconds": SECONDS, "watermark": self.watermark,
                    "missed": self.missed, "replay": None, "latest": None, "alert": None,
-                   "targets": [], "series": [], "focus": None, "flows": sum(r["flows"] for r in self.rows.values())}
+                   "targets": [], "series": [], "focus": None, "own_limit": None, "busy": None, "flows": sum(r["flows"] for r in self.rows.values())}
             if self.replay:
                 r = self.replay
                 out["replay"] = {"start": clock(r["start"]), "end": clock(r["end"]), "speed": r["speed"],
@@ -86,6 +86,10 @@ class Crowd:
             first = min(start for start, _ in self.rows)
             out["series"] = [[clock(s), self.rows[s, focus]["flows"] if (s, focus) in self.rows else 0]
                              for s in range(first, self.latest + 1, SECONDS)]
+            out["own_limit"] = next(r["own_limit"] for (_, address), r in self.rows.items() if address == focus)
+            if not self.alerts:  # the chart may cross the network limit without an alert: the page says why
+                above = [flows > self.limit for _, flows in out["series"]]
+                out["busy"] = "now" if above[-1] else "earlier" if any(above) else None
             if self.alerts:
                 a, attack = self.alerts[0], self.first_attack()
                 windows = Counter(x["address"] for x in self.alerts)

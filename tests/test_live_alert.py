@@ -47,6 +47,18 @@ class LiveAlert(unittest.TestCase):
         alert = self.crowd.snapshot(1050.0)["alert"]
         self.assertEqual((alert["address"], alert["windows"], alert["others"]), ("victim", 2, [("dns", 1)]))
 
+    def test_page_explains_a_busy_target_without_an_alert(self):
+        crowd = live_alert.Crowd(683.0, MISSED, 5)
+        crowd.replay = self.crowd.replay
+        seen = []
+        for i, flows in enumerate((600, 900, 500)):
+            crowd.add([row(T + 10 * i, "dns", flows, mean=1900.0), row(T + 10 * i, "victim", 2)], now=1016.0 + 10 * i)
+            s = crowd.snapshot(1016.0 + 10 * i)
+            seen.append((s["focus"], s["own_limit"], s["busy"]))
+        self.assertEqual(seen, [("dns", 1903.0, None), ("dns", 1903.0, "now"), ("dns", 1903.0, "earlier")])
+        s = self.crowd.snapshot(1040.0)  # with an alert the chart shows the alerted address
+        self.assertEqual((s["focus"], s["own_limit"], s["busy"]), ("victim", 4.0, None))
+
     def test_comparison_finds_every_kind_of_difference(self):
         offline = pd.DataFrame([row(T, "dns", 900), row(T, "victim", 2), row(T + 20, "victim", 1500, 1498, True),
                                 row(T + 20, "new", 1), row(T + 300, "later", 5)])

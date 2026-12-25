@@ -50,6 +50,7 @@ svg.tall { height: 240px; }
 </section>
 <section class="card">
   <h2>Flows to <span id="focus">the busiest target</span> in each 10-second window</h2>
+  <p id="why"></p>
   <p class="muted" id="rule"></p>
   <svg id="chart" class="tall" role="img" aria-label="Flows per window over time, with the limit"></svg><p class="muted read" id="read"></p>
 </section>
@@ -78,22 +79,31 @@ function rows(id, data) {
   }));
 }
 
-function chart(points, limit) {
-  const svg = $("chart"), w = svg.clientWidth, h = 240, l = 52, r = 12, t = 14, b = 24, draw = [];
+function chart(points, limit, own) {
+  const svg = $("chart"), w = svg.clientWidth, h = 240, l = 52, r = 92, t = 14, b = 24, draw = [];
   const add = (name, attrs, text) => {
     const e = document.createElementNS("http://www.w3.org/2000/svg", name);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
     if (text !== undefined) e.textContent = text;
     draw.push(e);
   };
-  const top = Math.max(limit * 1.3, ...points.map(p => p[1])), power = 10 ** Math.floor(Math.log10(top / 2));
+  const peak = Math.max(limit * 1.3, ...points.map(p => p[1]));
+  // The address's own limit matters only above the network's. It is left out if it would squeeze the rest into the lower half.
+  const showOwn = own !== null && own > limit && own <= 2 * peak, top = showOwn ? Math.max(peak, own) : peak, power = 10 ** Math.floor(Math.log10(top / 2));
   const step = [1, 2, 5, 10].map(k => k * power).find(s => s * 4 >= top), max = step * Math.ceil(top / step);
   const x = i => l + (points.length < 2 ? 0 : i / (points.length - 1)) * (w - l - r), y = v => h - b - v / max * (h - t - b);
   for (let v = 0; v <= max; v += step) {
     add("line", {x1: l, x2: w - r, y1: y(v), y2: y(v), stroke: `var(--${v ? "grid" : "axis"})`});
     add("text", {x: l - 6, y: y(v) + 4, "text-anchor": "end"}, whole(v));
   }
-  add("line", {x1: l, x2: w - r, y1: y(limit), y2: y(limit), stroke: "var(--ink)", "stroke-dasharray": "6 4"});
+  // Labels stand right of the plot, where they cannot cover the line.
+  const mark = (name, v, dash, labelY) => {
+    add("line", {x1: l, x2: w - r, y1: y(v), y2: y(v), stroke: "var(--ink)", "stroke-dasharray": dash});
+    add("text", {x: w - r + 10, y: labelY, style: "fill:var(--ink)"}, name);
+    add("text", {x: w - r + 10, y: labelY + 14, style: "fill:var(--ink)"}, whole(v));
+  };
+  mark("Network limit", limit, "6 4", y(limit) - 2);
+  if (showOwn) mark("Its own limit", own, "2 4", Math.min(y(own), y(limit) - 32) - 2);
   if (points.length) {
     add("text", {x: l, y: h - 6}, points[0][0]);
     if (points.length > 1) add("text", {x: w - r, y: h - 6, "text-anchor": "end"}, points[points.length - 1][0]);
@@ -107,7 +117,6 @@ function chart(points, limit) {
     add("circle", {cx: x(i), cy: y(points[i][1]), r: 5, fill: "var(--series)", stroke: "var(--card)", "stroke-width": 2});
     put("read", `Window from ${points[i][0]}: ${whole(points[i][1])} flows`);
   }
-  add("text", {x: l + 6, y: y(limit) - 6, style: "fill:var(--ink);stroke:var(--card);stroke-width:5px;paint-order:stroke"}, `Network limit ${whole(limit)}`);
   svg.replaceChildren(...draw);
 }
 
@@ -129,7 +138,9 @@ function show(s) {
   put("missed", `A small UDP flood on the same victim, from ${m.from}, was missed completely: ${m.caught} of its ${m.windows} windows were flagged. ` +
     `It never sent more than ${m.most_flows} flows in a window, far below the limit of ${whole(s.limit)}. This rule sees many flows, not a few very heavy ones.`);
   rows("points", s.series.map(p => [p[0], whole(p[1])]));
-  chart(s.series, s.limit);
+  put("why", !s.busy ? "" : (s.busy === "now" ? "Above the network limit" : "Above the network limit earlier") +
+    `, but usual for this server (its own limit is ${whole(s.own_limit)}), so no alert.`);
+  chart(s.series, s.limit, s.own_limit);
 }
 
 $("chart").addEventListener("pointermove", e => { hover = e.offsetX; if (last) show(last); });

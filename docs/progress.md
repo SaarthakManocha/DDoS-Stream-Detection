@@ -562,3 +562,14 @@ Reports: docs/results/live_alert_demo.json, live_alert_test.json, live_alert_tes
 - All 38 unit tests pass (11 files, 4 new).
 
 Next: the chat reviews T16. T6 has not been started.
+
+## 2026-12-25 (Claude Code, fourteenth session)
+T16 is accepted. Page fix from the review, no change to the rule, the counts or the reports:
+- When the target shown is above the network limit without an alert, a sentence under the chart title says why, with its own limit.
+- That own limit is a second, dotted line. The scale grows to include it, unless it is more than twice the rest of the chart.
+- Both limit labels stand right of the plot and cannot cover the line.
+- Which sentence to show is decided in live_alert.py, with a new unit test. All 39 unit tests pass (11 files).
+- Checked in the browser at 1366 x 768: `python src/replay_crowd.py --start 10:12 --end 10:14:30`, real speed, no report written. Same alert
+  window and count as before (10:14:00, 1,445 flows), up 24.3 s after the first attack flow. After this check one wording was shortened.
+
+Next: the chat reviews the page and drafts T6. Nothing else has been started.
