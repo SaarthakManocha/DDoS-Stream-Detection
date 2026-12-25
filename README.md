@@ -12,6 +12,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**,
 > and adding a day of that network to training does not repair attack detection. Counting flows per target address, with no
 > model, catches that network's large HTTP flood within 16 seconds but misses a small UDP flood entirely (one day only).
+> Killed three times in a replay, the scorer loses no flow if it keeps its place in a fixed folder, and 46% if it does not (preliminary).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -65,7 +66,8 @@ generates or sends attack traffic.
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
 | Adding one day of the new network to training | Done on real data: fewer false alarms, but HOIC is missed |
 | Counting flows per target address over time | Done on real data: one day of three could be scored |
-| Crash test, throughput test | Planned |
+| Crash test: the scorer is killed three times during a replay | Preliminary, done on real data |
+| Live per-target alert, throughput test | Planned |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -332,6 +334,31 @@ blocking works.** In the run above it held four addresses: the attacker (4,539 f
 attack flows are recorded from the victim's side, and two harmless machines (1 false alarm each). Blocking everything on
 it would have cut off the victim.
 
+## Crash test (preliminary, 25 December 2026)
+
+What happens to the flows if the scorer dies? The 5,000 recorded flows of the live demo (seed 42) are replayed at 30 per second and the
+scorer's container is killed with `docker kill` after about 1,000, 2,500 and 4,000 of them, then started again. Every flow carries
+its own ID, and the scorer writes each scored flow to a file, so every flow can be traced.
+
+| Run, 5,000 flows sent, 3 kills | Scored | Lost | Scored twice | Lost, repeats removed | Scored twice, repeats removed |
+|---|---|---|---|---|---|
+| Fixed checkpoint, killed at any moment | 5,000 | 0 | 0 | 0 | 0 |
+| Fixed checkpoint, killed at the worst moment | 5,000 | 0 | 230 | 0 | 0 |
+| No fixed checkpoint, the scorer as the demo starts it | 2,712 | 2,288 | 0 | 2,288 | 0 |
+
+- **With a fixed checkpoint nothing is lost.** Kafka keeps the flows, and Spark's checkpoint remembers how far it had read. The price is
+  delay: flows sent during a restart waited up to 36 seconds. A restart took 31 to 36 seconds, including the first catch-up batch.
+- **Repeats are real, and handled.** Spark marks a batch as done only after it has been saved. A kill between the two makes it score that
+  batch again. In the second run the scorer was made to wait 2 seconds in that gap, so that each kill hit it. All 230 repeats got the
+  same prediction, and counting each flow ID once removes them.
+- **Without a fixed checkpoint 46% of the flows are gone, and nothing says so.** A restarted scorer begins with whatever arrives next. It made
+  the same 4 mistakes as the complete runs, so the error count does not show the loss. How much is lost depends on the speed: here about
+  25 seconds of traffic per kill.
+- **Limits:** only the scorer was killed, not Kafka or the laptop. One broker, one partition, one run each. After a restart the live page
+  counts from zero.
+
+Full report: [crash test](docs/results/crash_test.json).
+
 ## Run it
 
 You need Docker Desktop, about 40 GB of free disk space, and the dataset.
@@ -416,7 +443,9 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |
 | `src/check_addresses.py` | Checks how far one IP address separates the classes |
-| `src/stream_score.py` | Scores flows live and reports latency |
+| `src/stream_score.py` | Scores flows live and reports latency. With `--checkpoint` and `--ledger` it survives a crash |
+| `src/ledger.py` | The file in which the scorer notes every scored flow |
+| `src/crash_test.py` | Kills the scorer during a replay and accounts for every flow. Runs on Windows with plain Python, after `docker compose up -d --wait kafka` |
 | `src/dashboard.py`, `src/dashboard.html` | Live page and simulated block list, started by the scorer |
 | `src/check_env.py`, `src/check_kafka.py` | Environment and Kafka checks |
 | `tests/` | Unit tests and a made-up data generator |

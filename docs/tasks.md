@@ -27,7 +27,7 @@ Order: T7, T12, T13, T15, T14. Rules are in handoff.md (2026-12-24).
 - [x] T15 Watch the crowd: count flows per target address in short windows and flag unusual jumps.
       Done when: attack windows caught, false alarms per hour and time to first alert are reported per day.
       Only 20-02 could be scored: 01-12 and 03-11 have no 10-minute calm period.
-- [ ] T14 Crash test: kill the scorer mid-stream, restart it, account for every flow.
+- [x] T14 Crash test: kill the scorer mid-stream, restart it, account for every flow.
       Done when: a script shows flows sent, scored, lost and scored twice.
 - [ ] T16 Live alert: run the per-target counter on the stream while replaying the start of the 20-02 HTTP flood.
       Done when: the page shows the alert, and its time and counts match the offline run.

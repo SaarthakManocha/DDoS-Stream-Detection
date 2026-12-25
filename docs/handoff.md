@@ -2,6 +2,17 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-25: comparison committed, T14 done, needs your review
+src/compare_rules.py repeats your four rows exactly. T14: three kills lose 0 of 5,000 flows with a fixed checkpoint and 2,288 without.
+Tables in progress.md, report in docs/results/crash_test.json.
+1. In the plain checkpoint run no kill caused a repeat. To show that repeats happen, I added a third run in which the scorer waits 2 seconds between saving
+   a batch and Spark marking it done, and each kill falls there: 230 repeats, all removed by flow ID. It is labelled as forced. Is that fair?
+2. Is "at least once, made exactly once by flow ID" the right wording? I avoid claiming that Spark itself scores exactly once.
+3. The loss without a checkpoint depends on the replay speed (30 a second) and the restart time. I would quote "about 25 seconds of traffic per kill"
+   beside the 46%. Agreed?
+4. The demo command still runs without a checkpoint, because an old checkpoint does not fit a new Kafka topic. Should the faculty demo include a
+   live kill and restart? It would need the two extra options and a page that restores its totals, which now restart from zero.
+
 ### 2026-12-24: T15 done, needs your review
 It catches the HTTP flood on 20-02 (376 of 378 windows, first alert after 16 s) and misses the UDP flood (0 of 56). 37 false alarms, all
 on two internal service addresses. Table in progress.md, report in docs/results/watch_crowd.json.

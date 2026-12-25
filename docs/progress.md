@@ -505,3 +505,26 @@ Next: the chat reviews T15. T14 has not been started.
 Comparison of the T15 rule's parts: `python src/compare_rules.py` (no seed). It repeats the chat's table exactly on 20-02: network
 z-score 96 and 0 windows with 4 false alarms; per-address z-score 378 and 51 with 368,889; percentile 376 and 0 with 1,418; both 376
 and 0 with 37. A diagnosis made after scoring. Report: docs/results/compare_rules.json.
+
+T14 done, PRELIMINARY until the chat reviews it. **With a fixed checkpoint three kills lose no flow. Without one they lose 2,288 of 5,000.**
+Command: `python src/crash_test.py` on Windows, seed 42, 30 flows a second. Code committed in aa45fee before the run.
+Report: docs/results/crash_test.json.
+
+| Run, 5,000 flows sent, 3 kills | Scored | Lost | Scored twice | Lost, repeats removed | Scored twice, repeats removed |
+|---|---|---|---|---|---|
+| Fixed checkpoint, killed at any moment | 5,000 | 0 | 0 | 0 | 0 |
+| Fixed checkpoint, killed at the worst moment | 5,000 | 0 | 230 | 0 | 0 |
+| No fixed checkpoint, the scorer as the demo starts it | 2,712 | 2,288 | 0 | 2,288 | 0 |
+
+- Kills: `docker kill`, exit code 137 each time, after 1,010 / 2,511 / 4,010 flows sent (first run), 1,010 / 2,511 / 4,015 (no
+  checkpoint) and 1,040 / 2,537 / 4,074 (worst moment). Kafka confirmed 5,000 messages in every topic.
+- Flows lost without a checkpoint: places 973 to 1,756, 2,473 to 3,219 and 3,973 to 4,729 of the replay, one gap per kill.
+- Seconds until ready again: 33 to 36, 27 to 28 and 31 to 33. With a checkpoint this includes the catch-up batch.
+- Sending to score, median and maximum: 6.5 and 35.8 s, 0.9 and 4.3 s, 5.9 and 35.5 s. The fast second row is misleading: flows that
+  would have waited are the lost ones.
+- 4 wrong in every run (2 missed attacks, 2 false alarms), as in the demo of 23 December. No cut-off ledger line, no repeat with another prediction.
+- Practice runs with 1,500 flows came first. Two at once slowed each other down and stretched a restart to 65 seconds, so
+  the real runs went one after another, at 30 instead of 50 flows a second so that each restart fits between two kills.
+- All 34 unit tests pass (10 files).
+
+Next: the chat reviews T14. T16 has not been started.

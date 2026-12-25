@@ -41,6 +41,13 @@ Raw CSVs -> src/watch_crowd.py: a Spark window aggregation counts flows per dest
 with the address's own calm level and with a limit for the whole network. No model and no feature columns. The counting function
 also runs on a stream (tested on made-up rows); it is not part of the live demo.
 
+## Surviving a crash (T14)
+replay.py gives every flow an ID, because the dataset's own flow_id repeats. With --checkpoint the scorer keeps its place in the topic
+in a fixed folder; with --ledger it writes every scored flow to a file before Spark marks the batch done. That order means a crash can
+repeat a batch but not lose one. Repeats are removed by flow ID. Together: at least once, made exactly once when counting.
+The demo command does not use them: a kept checkpoint does not fit a new Kafka topic, and the demo starts from a clean broker.
+src/crash_test.py runs on Windows (standard library only) because a container cannot kill its neighbour.
+
 ## Models
 Core: Logistic Regression, Random Forest, XGBoost.
 XGBoost 3.0.5 (CPU build, `xgboost.spark`) sits in the same Spark pipeline as the other two: same cleaning, features,

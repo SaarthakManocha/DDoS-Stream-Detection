@@ -1,0 +1,166 @@
+{
+  "command": "python src/crash_test.py",
+  "date": "2026-12-25",
+  "seed": 42,
+  "flows": 5000,
+  "flows_per_second": 30,
+  "runs": {
+    "checkpoint": {
+      "fixed_checkpoint": true,
+      "hold_seconds": 0,
+      "kills": [
+        {
+          "flows_sent": 1010,
+          "flows_in_ledger": 979,
+          "exit_code": 137,
+          "seconds_until_ready_again": 33.1,
+          "flows_sent_until_then": 993
+        },
+        {
+          "flows_sent": 2511,
+          "flows_in_ledger": 2479,
+          "exit_code": 137,
+          "seconds_until_ready_again": 33.1,
+          "flows_sent_until_then": 993
+        },
+        {
+          "flows_sent": 4010,
+          "flows_in_ledger": 3979,
+          "exit_code": 137,
+          "seconds_until_ready_again": 35.8,
+          "flows_sent_until_then": 990
+        }
+      ],
+      "messages_in_kafka_topic": 5000,
+      "broken_ledger_lines": 0,
+      "sent": 5000,
+      "lines_in_ledger": 5000,
+      "lost": 0,
+      "lost_places_in_replay": [],
+      "flows_scored_twice_or_more": 0,
+      "extra_scores": 0,
+      "repeats_with_another_prediction": 0,
+      "after_removing_repeats": {
+        "scored": 5000,
+        "lost": 0,
+        "scored_twice": 0
+      },
+      "scored_but_never_sent": 0,
+      "missed_attacks": 2,
+      "false_alarms": 2,
+      "seconds_from_sending_to_score": {
+        "median": 6.473,
+        "maximum": 35.841
+      }
+    },
+    "no_checkpoint": {
+      "fixed_checkpoint": false,
+      "hold_seconds": 0,
+      "kills": [
+        {
+          "flows_sent": 1010,
+          "flows_in_ledger": 973,
+          "exit_code": 137,
+          "seconds_until_ready_again": 28.1,
+          "flows_sent_until_then": 843
+        },
+        {
+          "flows_sent": 2511,
+          "flows_in_ledger": 1689,
+          "exit_code": 137,
+          "seconds_until_ready_again": 27.2,
+          "flows_sent_until_then": 816
+        },
+        {
+          "flows_sent": 4015,
+          "flows_in_ledger": 2442,
+          "exit_code": 137,
+          "seconds_until_ready_again": 27.5,
+          "flows_sent_until_then": 826
+        }
+      ],
+      "messages_in_kafka_topic": 5000,
+      "broken_ledger_lines": 0,
+      "sent": 5000,
+      "lines_in_ledger": 2712,
+      "lost": 2288,
+      "lost_places_in_replay": [
+        [
+          973,
+          1756
+        ],
+        [
+          2473,
+          3219
+        ],
+        [
+          3973,
+          4729
+        ]
+      ],
+      "flows_scored_twice_or_more": 0,
+      "extra_scores": 0,
+      "repeats_with_another_prediction": 0,
+      "after_removing_repeats": {
+        "scored": 2712,
+        "lost": 2288,
+        "scored_twice": 0
+      },
+      "scored_but_never_sent": 0,
+      "missed_attacks": 2,
+      "false_alarms": 2,
+      "seconds_from_sending_to_score": {
+        "median": 0.921,
+        "maximum": 4.275
+      }
+    },
+    "worst_moment": {
+      "fixed_checkpoint": true,
+      "hold_seconds": 2,
+      "kills": [
+        {
+          "flows_sent": 1040,
+          "flows_in_ledger": 1015,
+          "exit_code": 137,
+          "seconds_until_ready_again": 30.6,
+          "flows_sent_until_then": 917
+        },
+        {
+          "flows_sent": 2537,
+          "flows_in_ledger": 2592,
+          "exit_code": 137,
+          "seconds_until_ready_again": 31.6,
+          "flows_sent_until_then": 949
+        },
+        {
+          "flows_sent": 4074,
+          "flows_in_ledger": 4207,
+          "exit_code": 137,
+          "seconds_until_ready_again": 33.4,
+          "flows_sent_until_then": 926
+        }
+      ],
+      "messages_in_kafka_topic": 5000,
+      "broken_ledger_lines": 0,
+      "sent": 5000,
+      "lines_in_ledger": 5230,
+      "lost": 0,
+      "lost_places_in_replay": [],
+      "flows_scored_twice_or_more": 230,
+      "extra_scores": 230,
+      "repeats_with_another_prediction": 0,
+      "after_removing_repeats": {
+        "scored": 5000,
+        "lost": 0,
+        "scored_twice": 0
+      },
+      "scored_but_never_sent": 0,
+      "missed_attacks": 2,
+      "false_alarms": 2,
+      "seconds_from_sending_to_score": {
+        "median": 5.86,
+        "maximum": 35.463
+      }
+    }
+  }
+}
