@@ -44,6 +44,10 @@ svg.tall { height: 240px; }
 <section class="card alert" id="alertbox" aria-live="polite">
   <div class="muted">Alert</div><div class="value" id="alert">None so far</div><p id="alertwhat"></p><p class="muted" id="alertwhen"></p>
 </section>
+<section class="card missed">
+  <h2>What this rule missed the same day</h2>
+  <p id="missed"></p>
+</section>
 <section class="card">
   <h2>Flows to <span id="focus">the busiest target</span> in each 10-second window</h2>
   <p class="muted" id="rule"></p>
@@ -54,10 +58,6 @@ svg.tall { height: 240px; }
   <table><thead><tr><th>Target address</th><th>Flows</th><th>Usual per window</th><th>Own limit</th><th>Result</th></tr></thead><tbody id="targets"></tbody></table>
   <p class="muted">An alert needs a count above both limits: the address's own (its calm mean plus 3 standard deviations) and the
     one for the whole network. A busy server passes the second but not the first.</p>
-</section>
-<section class="card missed">
-  <h2>What this rule missed the same day</h2>
-  <p id="missed"></p>
 </section>
 <details class="card"><summary>Numbers behind the chart</summary>
   <div class="scroll"><table><thead><tr><th>Window starts</th><th>Flows</th></tr></thead><tbody id="points"></tbody></table></div>
@@ -115,7 +115,7 @@ function show(s) {
   put("replay", s.replay ? `Replaying ${s.replay.start} to ${s.replay.end} at ${s.replay.speed === 1 ? "real speed" : s.replay.speed + " times real speed"}.` : "");
   $("alertbox").classList.toggle("on", !!a);
   put("alert", a ? `▲ Flood on ${a.address}` : "None so far");
-  put("alertwhat", a ? `${whole(a.flows)} flows between ${a.from} and ${a.to}. The network limit is ${whole(s.limit)}. ${s.alert_windows} windows flagged so far.` : "");
+  put("alertwhat", a ? `${whole(a.flows)} flows between ${a.from} and ${a.to}. The network limit is ${whole(s.limit)}. ${s.alert_windows} ${s.alert_windows === 1 ? "window" : "windows"} flagged so far.` : "");
   put("alertwhen", !a ? "" : `Raised at ${a.replay_clock} in the recording, ${new Date(a.wall * 1000).toLocaleTimeString("en-GB")} on this laptop.` +
     (a.first_attack && s.replay.speed === 1 ? ` That is ${a.seconds_after_first_attack.toFixed(1)} s after the first attack flow (${a.first_attack}, known from the labels).` : "") +
     ` ${s.watermark} s of the wait are for late flows.`);

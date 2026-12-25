@@ -124,8 +124,9 @@ def summary(crowd, progress):
     out = {"replay": {"from": clock(r["start"]), "to": clock(r["end"]), "speed": r["speed"], "flows_sent": r["flows"],
                       "largest_send_delay_s": r.get("largest_send_delay")},
            "flows_counted": sum(x["flows"] for x in crowd.rows.values()),
-           "window_end_to_result_data_s": {"median": round(pd.Series(delays).median(), 2),
-                                      "largest": round(max(delays), 2)}}
+           "window_end_to_result_data_s": {
+               "median": round(pd.Series(delays).median(), 2), "largest": round(max(delays), 2),
+               "by_window": {clock(s): round(crowd.delays[s], 1) for s in sorted(crowd.delays)}}}
     busy = [p for p in progress if p["numInputRows"]]
     times = pd.Series([p["durationMs"]["triggerExecution"] / 1000 for p in busy])
     out["spark"] = {"batches_with_flows": len(busy), "batch_seconds_median": round(times.median(), 2),
