@@ -1,0 +1,161 @@
+{
+  "command": "python src/explain_port.py",
+  "date": "2026-12-25",
+  "runs": {
+    "same_day": {
+      "by_port_range": {
+        "0 to 1023": {
+          "train_attack": 10615,
+          "train_benign": 33237,
+          "benign_share_of_training_range": 0.7579,
+          "test_benign": 14223,
+          "xgboost_false_alarms_with_port": 0,
+          "xgboost_false_alarms_without_port": 3,
+          "random_forest_false_alarms_with_port": 2,
+          "random_forest_false_alarms_without_port": 2
+        },
+        "1024 to 49151": {
+          "train_attack": 565745,
+          "train_benign": 78,
+          "benign_share_of_training_range": 0.0001,
+          "test_benign": 41,
+          "xgboost_false_alarms_with_port": 4,
+          "xgboost_false_alarms_without_port": 0,
+          "random_forest_false_alarms_with_port": 0,
+          "random_forest_false_alarms_without_port": 0
+        },
+        "49152 to 65535": {
+          "train_attack": 193700,
+          "train_benign": 6489,
+          "benign_share_of_training_range": 0.0324,
+          "test_benign": 2795,
+          "xgboost_false_alarms_with_port": 610,
+          "xgboost_false_alarms_without_port": 1,
+          "random_forest_false_alarms_with_port": 133,
+          "random_forest_false_alarms_without_port": 0
+        }
+      },
+      "false_alarms": {
+        "control_all_benign_test_flows": {
+          "port_never_benign_in_training": 2171,
+          "flows": 17059
+        },
+        "xgboost_false_alarms_with_port": {
+          "port_never_benign_in_training": 614,
+          "most_common_ports": {
+            "61068": 3,
+            "61174": 3,
+            "61221": 3,
+            "61243": 3,
+            "61317": 3
+          }
+        },
+        "xgboost_false_alarms_without_port": {
+          "port_never_benign_in_training": 0,
+          "most_common_ports": {
+            "443": 2,
+            "67": 1,
+            "58953": 1
+          }
+        },
+        "random_forest_false_alarms_with_port": {
+          "port_never_benign_in_training": 133,
+          "most_common_ports": {
+            "61533": 3,
+            "61559": 3,
+            "61466": 2,
+            "61473": 2,
+            "61478": 2
+          }
+        },
+        "random_forest_false_alarms_without_port": {
+          "port_never_benign_in_training": 0,
+          "most_common_ports": {
+            "67": 1,
+            "443": 1
+          }
+        }
+      }
+    },
+    "unseen_day": {
+      "by_port_range": {
+        "0 to 1023": {
+          "train_attack": 15001,
+          "train_benign": 47460,
+          "benign_share_of_training_range": 0.7598,
+          "test_benign": 45642,
+          "xgboost_false_alarms_with_port": 120,
+          "xgboost_false_alarms_without_port": 321,
+          "random_forest_false_alarms_with_port": 128,
+          "random_forest_false_alarms_without_port": 1878
+        },
+        "1024 to 49151": {
+          "train_attack": 808584,
+          "train_benign": 119,
+          "benign_share_of_training_range": 0.0001,
+          "test_benign": 2900,
+          "xgboost_false_alarms_with_port": 743,
+          "xgboost_false_alarms_without_port": 77,
+          "random_forest_false_alarms_with_port": 162,
+          "random_forest_false_alarms_without_port": 133
+        },
+        "49152 to 65535": {
+          "train_attack": 276505,
+          "train_benign": 9284,
+          "benign_share_of_training_range": 0.0325,
+          "test_benign": 8423,
+          "xgboost_false_alarms_with_port": 1764,
+          "xgboost_false_alarms_without_port": 156,
+          "random_forest_false_alarms_with_port": 1713,
+          "random_forest_false_alarms_without_port": 1718
+        }
+      },
+      "false_alarms": {
+        "control_all_benign_test_flows": {
+          "port_never_benign_in_training": 7045,
+          "flows": 56965
+        },
+        "xgboost_false_alarms_with_port": {
+          "port_never_benign_in_training": 1940,
+          "most_common_ports": {
+            "22": 44,
+            "21": 29,
+            "443": 21,
+            "0": 12,
+            "80": 7
+          }
+        },
+        "xgboost_false_alarms_without_port": {
+          "port_never_benign_in_training": 155,
+          "most_common_ports": {
+            "443": 126,
+            "22": 65,
+            "53": 59,
+            "21": 48,
+            "80": 14
+          }
+        },
+        "random_forest_false_alarms_with_port": {
+          "port_never_benign_in_training": 977,
+          "most_common_ports": {
+            "22": 43,
+            "443": 43,
+            "21": 29,
+            "5353": 7,
+            "80": 6
+          }
+        },
+        "random_forest_false_alarms_without_port": {
+          "port_never_benign_in_training": 951,
+          "most_common_ports": {
+            "443": 1625,
+            "80": 83,
+            "22": 62,
+            "53": 57,
+            "21": 44
+          }
+        }
+      }
+    }
+  }
+}

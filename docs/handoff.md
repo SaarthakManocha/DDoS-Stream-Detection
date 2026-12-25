@@ -2,6 +2,19 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-25: T17 done, needs your review
+All six models, both tests, with and without the port. Tables in docs/paper-comparison.md, figures in docs/figures, docs/system-config.md is written.
+No rule had to change. The code was committed (9cc820a) before the run.
+1. The port hurts XGBoost: 614 false alarms with it, 4 without (same day). I added a diagnosis after seeing this (src/explain_port.py, no training): all 614 have
+   a destination port never used by a benign training flow; 2,171 of 17,059 benign test flows have one. Is "it learned port numbers" fair wording?
+2. T20, T21 and T10 use these models. Random Forest has 2,003 false alarms on 03-11 with the port and 3,729 without. T21 will block benign sources at that rate.
+   Keep the version with the port, as the paper's setup? I assume yes.
+3. K-Means: the same-day "attack" name rests on a weighted share of 50.99%, and on the unseen day the split is different. I would say "K-Means finds no attack
+   cluster" and not quote its same-day accuracy of 95.57 without the baseline. Agreed?
+4. SVM and Logistic Regression used all 100 allowed steps in every run, so they had not fully converged. I left it, as the rules fix 100. Phase 2?
+5. The paper's coverage rows 3 to 7 say "waiting for review". Please turn them to done if you accept.
+6. Could you recount one or two confusion matrices with your own code? The Always attack counts equal those of T4 and T9, so the test rows are the same.
+
 ### 2026-12-25: alert page fix done, please look at it
 All three points are in, checked at 1366 x 768 with a real-speed replay of 10:12 to 10:14:30. Two choices of mine:
 1. The own limit of 172.31.0.2 (1,911) did not fit the old scale (top 1,500), so the line would never have shown in the demo. The scale now grows

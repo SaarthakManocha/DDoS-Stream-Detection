@@ -34,8 +34,9 @@ Order: T7, T12, T13, T15, T14. Rules are in handoff.md (2026-12-24).
 
 ## Phase 1: build the paper completely
 Order as listed. Rules are in handoff.md (2026-12-25, night). Finished when every row of paper-coverage.md is done.
-- [ ] T17 The paper's 20 features and six models, its metrics and figures, and docs/system-config.md.
+- [x] T17 The paper's 20 features and six models, its metrics and figures, and docs/system-config.md.
       Done when: all six models are in one table for the same day and the unseen day, beside the paper's Table 4.
+      Done 2026-12-25, waiting for the chat's review.
 - [ ] T20 With and without Kafka and Spark: all six models on the live stream, and training time against scikit-learn.
       Done when: batch and stream predictions are compared flow by flow, and training times are in one table.
 - [ ] T21 Normal, known or unknown; low, medium or high risk; simulated response.

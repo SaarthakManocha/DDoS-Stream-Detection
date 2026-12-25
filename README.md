@@ -14,6 +14,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > model, catches that network's large HTTP flood within 16 seconds but misses a small UDP flood entirely (one day only).
 > Killed three times in a replay, the scorer loses no flow if it keeps its place in a fixed folder, and 46% if it does not.
 > The per-target count now also runs live and raises its alert 22 to 24 seconds after the flood's first flow.
+> The paper's own setup, 20 features and six models, is now built as well (preliminary): four models score 99.5% or more
+> on the unseen day, but Naive Bayes flags 70% of benign flows there and K-Means misses 82% of the attacks.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -62,6 +64,7 @@ generates or sends attack traffic.
 | Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 |
 | Unseen-day test: train on 01-12, test on 03-11 | Done on real data |
 | XGBoost, on both tests | Done on real data |
+| The paper's 20 features and six models | Done on real data, preliminary |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
@@ -156,6 +159,70 @@ The settings and the rules for this test were fixed before the scores were seen.
 Full reports: [unseen day](docs/results/01-12_to_03-11.json),
 [without those columns](docs/results/01-12_to_03-11_no_fingerprints.json),
 [false alarms](docs/results/01-12_to_03-11_false_alarms.json).
+
+## The paper's own experiment: 20 features, six models (PRELIMINARY, 25 December 2026)
+
+The paper's setup on our data: exactly the 20 features of its Table 3, Destination Port included, and its six models. Missing values become
+the training median, then every column is scaled to mean 0 and deviation 1, learned from training rows only. Seed 42, nothing tuned. The rules and the code were
+fixed before the run. Values in percent.
+
+**Same day:** trained on the first 70% of 01-12, tested on the rest (330,030 attack and 17,059 benign flows).
+
+| Model | Accuracy | Balanced accuracy | Precision | Recall | Specificity | F1 | False alarms | Missed attacks | False alarms without the port |
+|---|---|---|---|---|---|---|---|---|---|
+| Always attack | 95.09 | 50.00 | 95.09 | 100.00 | 0.00 | 97.48 | 17,059 | 0 | 17,059 |
+| XGBoost | 99.74 | 98.16 | 99.81 | 99.92 | 96.40 | 99.86 | 614 | 280 | 4 |
+| Random Forest | 99.81 | 99.53 | 99.96 | 99.85 | 99.21 | 99.90 | 135 | 508 | 2 |
+| SVM (linear) | 99.58 | 99.32 | 99.95 | 99.61 | 99.03 | 99.78 | 166 | 1,282 | 474 |
+| K-Means | 95.57 | 55.45 | 95.60 | 99.94 | 10.96 | 97.72 | 15,189 | 197 | 15,189 |
+| Naive Bayes | 97.29 | 84.34 | 98.45 | 98.70 | 69.97 | 98.58 | 5,122 | 4,293 | 11,473 |
+| Logistic Regression | 99.35 | 99.21 | 99.95 | 99.37 | 99.05 | 99.66 | 162 | 2,082 | 451 |
+
+**Unseen day:** trained on 01-12, tested on 03-11 (600,909 attack and 56,965 benign flows).
+
+| Model | Accuracy | Balanced accuracy | Precision | Recall | Specificity | F1 | False alarms | Missed attacks | False alarms without the port |
+|---|---|---|---|---|---|---|---|---|---|
+| Always attack | 91.34 | 50.00 | 91.34 | 100.00 | 0.00 | 95.47 | 56,965 | 0 | 56,965 |
+| XGBoost | 99.55 | 97.66 | 99.56 | 99.94 | 95.39 | 99.75 | 2,627 | 351 | 554 |
+| Random Forest | 99.52 | 98.15 | 99.67 | 99.81 | 96.48 | 99.74 | 2,003 | 1,159 | 3,729 |
+| SVM (linear) | 99.64 | 99.41 | 99.92 | 99.69 | 99.13 | 99.80 | 496 | 1,889 | 1,455 |
+| K-Means | 25.33 | 59.10 | 99.97 | 18.26 | 99.94 | 30.88 | 33 | 491,189 | 32 |
+| Naive Bayes | 92.22 | 64.06 | 93.67 | 98.12 | 30.00 | 95.84 | 39,875 | 11,308 | 41,083 |
+| Logistic Regression | 99.80 | 99.49 | 99.92 | 99.87 | 99.12 | 99.89 | 500 | 796 | 1,270 |
+
+**Reported by the paper, other data sample, not directly comparable** (its Table 4 as printed; the percentages do not follow from its own counts):
+
+| Model | Accuracy | Precision | Recall | Specificity | F1 |
+|---|---|---|---|---|---|
+| XGBoost | 95.2 | 89.0 | 95.2 | 96.0 | 88.7 |
+| Random Forest | 93.2 | 89.4 | 91.2 | 95.3 | 87.1 |
+| SVM | 91.2 | 91.0 | 91.0 | 95.0 | 85.0 |
+| K-Means | 84.6 | 88.0 | 81.6 | 89.4 | 80.1 |
+| Naive Bayes | 76.9 | 76.0 | 73.1 | 85.2 | 67.9 |
+| Logistic Regression | 74.1 | 75.0 | 84.6 | 87.1 | 70.4 |
+
+- **Accuracy hides the failures.** Calling everything an attack already scores 95.09 and 91.34. Naive Bayes reaches 92.22 on the unseen day while
+  flagging 70% of the benign flows.
+- **The paper's ranking does not repeat.** It puts XGBoost first and Logistic Regression last. Here, on the unseen day, Logistic Regression has the best accuracy and balanced
+  accuracy, closely followed by the linear SVM. XGBoost still misses the fewest attacks (351).
+- **K-Means does not find the attacks.** On the same day it puts nearly everything into one cluster, which counts as attack by a weighted share of 50.99%.
+  Trained on all of 01-12, the split and the names change, and it misses 82% of the attacks of the unseen day.
+- **The port does not simply give the attack away; for XGBoost it causes false alarms.** With it, XGBoost raises 614 instead of 4 false alarms on the same day. All 614 use a
+  destination port that no benign training flow used, although only 2,171 of the 17,059 benign test flows do. In training,
+  97% of the flows to ports from 49152 up are attacks, so the model most likely learned port numbers. On the unseen day it has 2,627 instead of 554 false alarms, but misses 351
+  instead of 730 attacks. SVM and Logistic Regression raise fewer false alarms with the port on both days, Random Forest only on the unseen day ([diagnosis](docs/results/paper_models_port.json), made after the scores were seen).
+- **Fewer features cost something.** With all usable columns and no port (tables above), the unseen day had 368 false alarms and 351 missed attacks for Logistic
+  Regression, and 1,174 and 66 for XGBoost. The paper's 20 give 500 and 796, and 2,627 and 351.
+- **WebDDoS stays weak** (132 test flows): recall 89% for XGBoost, 46% for Random Forest, under 1% for SVM and Logistic Regression.
+- **Limits:** attacks were downsampled, so accuracy, precision and F1 depend on the sample. SVM and Logistic Regression stopped at the fixed limit of 100 steps before they
+  had fully settled. One seed. The SVM is linear; the paper does not say which kind it used.
+
+![Metrics of the six models](docs/figures/fig5_metrics.png)
+
+![Confusion matrices, unseen day](docs/figures/fig4_confusion_unseen_day.png)
+
+Full tables, also without the port and per attack type: [comparison](docs/paper-comparison.md). Same-day matrices:
+[figure](docs/figures/fig4_confusion_same_day.png). Report: [six models](docs/results/paper_models.json). Machine and versions: [system configuration](docs/system-config.md).
 
 ## A different network (20-02 reviewed 24 December 2026, 21-02 withdrawn)
 
@@ -427,6 +494,15 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    docker compose run --rm spark python src/compare_rules.py
    ```
 
+   The paper's own experiment, its figures and the system configuration (the last line runs on Windows):
+
+   ```
+   docker compose run --rm spark python src/paper_models.py
+   docker compose run --rm spark python src/explain_port.py
+   docker compose run --rm spark python src/paper_figures.py
+   python src/system_config.py
+   ```
+
 4. Run the live demo:
 
    ```
@@ -475,6 +551,10 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/prepare_data.py` | Cleans the CSVs, samples each attack type, saves Parquet |
 | `src/check_prepared.py` | Checks the prepared data for gaps and unreadable times |
 | `src/train.py` | Trains and evaluates the models with a time-based split |
+| `src/paper_models.py` | The paper's experiment: its 20 features and six models, with and without the port |
+| `src/explain_port.py` | Shows what the destination port does to the false alarms (diagnosis only) |
+| `src/paper_figures.py` | Draws our Fig. 4 and Fig. 5 and writes the comparison with the paper |
+| `src/system_config.py` | Writes the machine and software versions to docs/system-config.md |
 | `src/check_repeat.py` | Trains the same models several times to see whether the counts move |
 | `src/cutoffs.py` | Compares the models at equal false positive rates (diagnosis only) |
 | `src/prepare_ids2018.py` | Brings the other network's CSVs into the same columns |

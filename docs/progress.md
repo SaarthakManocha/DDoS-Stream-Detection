@@ -573,3 +573,29 @@ T16 is accepted. Page fix from the review, no change to the rule, the counts or 
   window and count as before (10:14:00, 1,445 flows), up 24.3 s after the first attack flow. After this check one wording was shortened.
 
 Next: the chat reviews the page and drafts T6. Nothing else has been started.
+
+## 2026-12-25 (Claude Code, fifteenth session)
+T17 done, PRELIMINARY until the chat reviews it. **Four of the paper's six models work on our data; Naive Bayes and K-Means do not.**
+Code committed in 9cc820a before the run. Seed 42, nothing tuned. Commands: `python src/paper_models.py`, `python src/paper_figures.py`,
+`python src/explain_port.py` (in the container), `python src/system_config.py` (on Windows).
+Reports: docs/results/paper_models.json and paper_models_port.json. All tables: docs/paper-comparison.md.
+
+| Unseen day, 20 features with the port | Accuracy | Balanced accuracy | False alarms (of 56,965) | Missed attacks (of 600,909) |
+|---|---|---|---|---|
+| Always attack | 91.34 | 50.00 | 56,965 | 0 |
+| XGBoost | 99.55 | 97.66 | 2,627 | 351 |
+| Random Forest | 99.52 | 98.15 | 2,003 | 1,159 |
+| SVM (linear) | 99.64 | 99.41 | 496 | 1,889 |
+| K-Means | 25.33 | 59.10 | 33 | 491,189 |
+| Naive Bayes | 92.22 | 64.06 | 39,875 | 11,308 |
+| Logistic Regression | 99.80 | 99.49 | 500 | 796 |
+
+- "Always attack" has the same counts as in T4 and T9, so the test rows are the same.
+- The scores come from the saved models, loaded again and run on the raw test rows. T20 can stream exactly these.
+- With the port XGBoost raises more false alarms on both days, but misses fewer attacks. Random Forest raises more on the same day and fewer on the unseen day. explain_port.py was added after the scores were seen, as a diagnosis; it trains nothing.
+- SVM and Logistic Regression used all 100 allowed steps in every run.
+- matplotlib 3.9.4 was added to the image, for the figures. The image was rebuilt before the run.
+- 7 new unit tests; all 46 pass (12 files). They and a trial on made-up rows ran before the real run.
+- First version of system_config.py failed on Windows, because Docker's launcher there breaks multi-line arguments. The code now goes in through standard input.
+
+Next: the chat reviews T17. T20 has not been started.

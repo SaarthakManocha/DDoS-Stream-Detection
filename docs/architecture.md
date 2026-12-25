@@ -59,4 +59,9 @@ It is separate from the scorer: other dataset, other topic, no model. Both pages
 Core: Logistic Regression, Random Forest, XGBoost.
 XGBoost 3.0.5 (CPU build, `xgboost.spark`) sits in the same Spark pipeline as the other two: same cleaning, features,
 class weights and seed, library defaults otherwise. The demo still uses Logistic Regression.
-Naive Bayes, SVM, K-Means only if faculty asks for all six from the paper.
+
+## The paper's experiment (T17)
+src/paper_models.py -> data/models/paper/<run>/<model>, apart from the demo's models -> src/paper_figures.py (figures, docs/paper-comparison.md).
+One pipeline per model: median, scaling, model. The first two are fitted once per run, so all six models get the same input.
+K-Means only gives a cluster number. A last stage turns it into attack or benign, so its saved pipeline can score a stream like the others.
+Destination Port is in because the paper has it. Our own models still leave it out.
