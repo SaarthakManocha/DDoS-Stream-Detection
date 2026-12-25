@@ -18,6 +18,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections import Counter
 
 import pandas as pd
 from pyspark.sql import SparkSession, functions as F
@@ -67,7 +68,7 @@ class Crowd:
     def snapshot(self, now):
         with self.lock:
             out = {"ready": self.ready, "limit": self.limit, "window_seconds": SECONDS, "watermark": self.watermark,
-                   "missed": self.missed, "replay": None, "latest": None, "alert": None, "alert_windows": len(self.alerts),
+                   "missed": self.missed, "replay": None, "latest": None, "alert": None,
                    "targets": [], "series": [], "focus": None, "flows": sum(r["flows"] for r in self.rows.values())}
             if self.replay:
                 r = self.replay
@@ -87,7 +88,9 @@ class Crowd:
                              for s in range(first, self.latest + 1, SECONDS)]
             if self.alerts:
                 a, attack = self.alerts[0], self.first_attack()
-                out["alert"] = {"address": a["address"], "flows": a["flows"], "from": clock(a["window"]),
+                windows = Counter(x["address"] for x in self.alerts)
+                out["alert"] = {"windows": windows.pop(a["address"]), "others": windows.most_common(),
+                                "address": a["address"], "flows": a["flows"], "from": clock(a["window"]),
                                 "to": clock(a["window"] + SECONDS), "replay_clock": clock(a["replay_clock"]),
                                 "wall": a["wall"], "first_attack": attack and clock(attack),
                                 "seconds_after_first_attack": attack and round(a["replay_clock"] - attack, 1)}

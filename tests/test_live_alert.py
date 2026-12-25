@@ -42,6 +42,10 @@ class LiveAlert(unittest.TestCase):
         self.assertEqual(s["alert"]["seconds_after_first_attack"], 23.5)
         self.assertEqual(s["series"], [["10:12:00", 2], ["10:12:10", 0], ["10:12:20", 1500]])
         self.assertEqual([t["address"] for t in s["targets"]], ["victim", "new"])
+        # An alert on another address is not counted as the victim's.
+        self.crowd.add([row(T + 30, "victim", 1500, 1500, True), row(T + 30, "dns", 900, 0, True)], now=1047.0)
+        alert = self.crowd.snapshot(1050.0)["alert"]
+        self.assertEqual((alert["address"], alert["windows"], alert["others"]), ("victim", 2, [("dns", 1)]))
 
     def test_comparison_finds_every_kind_of_difference(self):
         offline = pd.DataFrame([row(T, "dns", 900), row(T, "victim", 2), row(T + 20, "victim", 1500, 1498, True),

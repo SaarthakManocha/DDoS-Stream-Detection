@@ -551,10 +551,13 @@ Reports: docs/results/live_alert_demo.json, live_alert_test.json, live_alert_tes
   end marker closes it.
 - The 10:13:50 window holds the first 130 flows and is not flagged, live or offline: 36 of 37 attack windows caught in the test, 12 of 13 in the demo.
 - Both replays start on a window boundary, so no window had to be left out. The code leaves out an incomplete first one.
-- Slowdown in the first test: from the 10:17:20 window to the end results came 6.9 to 19.8 s late, a batch took up to 9.8 s, and the replay
+- Slowdown in the first test: from the 10:17:20 window to the end results came 6.9 to 19.8 s after their window ended (normal is 6.4 to 7), a batch took up to 9.8 s, and the replay
   fell 7.6 s behind. The sender is a separate container, so the whole laptop slowed. The Windows log shows background activity in those minutes. That is a hint,
   not proof. I repeated the test once to check: largest wait 6.8 s, largest batch 1.2 s. Both are reported.
+  The demo run also had waits of 8 to 11.1 s. Waits are measured on the replay's schedule, so they include any time the sender was behind.
 - Before the repeat only the page and the report changed: the missed UDP flood moved up under the alert, and each window's wait is now listed.
+- After the recorded runs the page changed once more: it had shown all 37 alerts under the victim's address, although one is the false alarm on
+  169.254.169.254. It now names other flagged addresses apart. Checked with a replay of 10:16 to 10:18 at 3 times real speed; the reports are unaffected.
 - Smoke tests used 09:00 to 09:03, which has no attack, at 3 and 6 times real speed. They are not results.
 - All 38 unit tests pass (11 files, 4 new).
 

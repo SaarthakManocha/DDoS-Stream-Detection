@@ -7,7 +7,8 @@ checkpoint-e83ae5 had no --hold. Repeats happen without forcing; the sentence is
 batch was saved, on a busy laptop, so it does not show how often repeats happen.
 T16: live and offline agree in all 34,743 counts and all 37 alerts. The alert is up 22 to 24 s after the first attack flow at real speed, 5 s of it watermark.
 Tables in progress.md.
-1. The first 10-minute test slowed down after 7 minutes (largest wait 19.8 s). I repeated it once: 6.8 s. README shows both. Is that fair, or do
+1. The first 10-minute test slowed down after 7 minutes (largest wait 19.8 s, up to 7.6 s of which may be the sender running behind), and the demo run
+   reached 11.1 s. I repeated the test once: 6.8 s. README shows all three. Is that fair, or do
    you want more runs before the slides quote a delay?
 2. Both sides share the counting function and the input file, so equality only shows that streaming loses and changes nothing. README says so. Could you
    recount a few windows from the raw CSV with your own code?

@@ -377,9 +377,9 @@ the HTTP flood is replayed at the speed it was recorded. The limit and the calm 
 - **When the alert comes.** The first attack flow is at 10:13:54, the first flagged window is 10:14:00 to 10:14:10, and the alert is up at
   10:14:16 or 10:14:17. Offline the rule needs 16 s, the end of that window. Live adds 6 to 8 s: 5 s in which Spark waits for late flows (the
   watermark), the rest for later data to arrive and the next batch to run.
-- **Does Spark keep up?** Yes, at about 330 flows a second, but not always on time. In the first test results were late from 10:17:20 to the
-  end, by up to 19.8 s, and the replay itself fell 7.6 s behind. The repeat had no such delay, so the likely cause is other work on
-  the laptop. No flow was lost in either. This is not a throughput test: faster input was not tried.
+- **Does Spark keep up?** It counted every flow, at about 330 a second, but not always on time: in two of the three runs, the
+  demo among them, some result took over 10 s. The worst came 19.8 s after its window ended. That includes the normal 5 s wait and time in which the replay
+  itself was behind, up to 7.6 s in that run. The repeat had no such delay, so the likely cause is other work on the laptop, but one clean run does not prove it. This is not a throughput test: faster input was not tried.
 - **It missed the UDP flood of the same afternoon completely,** 0 of 56 windows, and the page says so.
 - One of the 37 alerts is false: 169.254.169.254, an internal service address, as in the offline run.
 - **Equal counts show that streaming changes nothing, not that the rule is right.** Both sides use the same counting function and the same file.

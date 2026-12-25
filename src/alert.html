@@ -65,6 +65,7 @@ svg.tall { height: 240px; }
 </main>
 <script>
 const $ = id => document.getElementById(id), whole = n => Math.round(n).toLocaleString("en-IN");
+const windows = n => `${n} ${n === 1 ? "window" : "windows"}`;
 const put = (id, text) => { $(id).textContent = text; };
 let seen = false, last = null, hover;
 
@@ -115,7 +116,8 @@ function show(s) {
   put("replay", s.replay ? `Replaying ${s.replay.start} to ${s.replay.end} at ${s.replay.speed === 1 ? "real speed" : s.replay.speed + " times real speed"}.` : "");
   $("alertbox").classList.toggle("on", !!a);
   put("alert", a ? `▲ Flood on ${a.address}` : "None so far");
-  put("alertwhat", a ? `${whole(a.flows)} flows between ${a.from} and ${a.to}. The network limit is ${whole(s.limit)}. ${s.alert_windows} ${s.alert_windows === 1 ? "window" : "windows"} flagged so far.` : "");
+  put("alertwhat", a ? `${whole(a.flows)} flows between ${a.from} and ${a.to}. The network limit is ${whole(s.limit)}. ${windows(a.windows)} flagged so far.` +
+    (a.others.length ? ` Also flagged: ${a.others.map(o => `${o[0]} (${windows(o[1])})`).join(", ")}.` : "") : "");
   put("alertwhen", !a ? "" : `Raised at ${a.replay_clock} in the recording, ${new Date(a.wall * 1000).toLocaleTimeString("en-GB")} on this laptop.` +
     (a.first_attack && s.replay.speed === 1 ? ` That is ${a.seconds_after_first_attack.toFixed(1)} s after the first attack flow (${a.first_attack}, known from the labels).` : "") +
     ` ${s.watermark} s of the wait are for late flows.`);
