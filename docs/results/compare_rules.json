@@ -1,0 +1,67 @@
+{
+  "command": "python src/compare_rules.py",
+  "date": "2026-12-25",
+  "seed": null,
+  "day": "20-02",
+  "note": "diagnosis made after T15 was scored",
+  "calm_windows": 635,
+  "percentile_limit": 683.0,
+  "rules": {
+    "network_z": {
+      "http_flood": {
+        "windows": 378,
+        "caught": 96
+      },
+      "udp_flood": {
+        "windows": 56,
+        "caught": 0
+      },
+      "false_alarms": 4,
+      "false_alarms_on_addresses_never_seen_in_calm_period": 0,
+      "windows_without_attack": 3235,
+      "false_alarm_unit": "network windows"
+    },
+    "address_z": {
+      "http_flood": {
+        "windows": 378,
+        "caught": 378
+      },
+      "udp_flood": {
+        "windows": 56,
+        "caught": 51
+      },
+      "false_alarms": 368889,
+      "false_alarms_on_addresses_never_seen_in_calm_period": 102874,
+      "windows_without_attack": 1457559,
+      "false_alarm_unit": "address-windows"
+    },
+    "percentile": {
+      "http_flood": {
+        "windows": 378,
+        "caught": 376
+      },
+      "udp_flood": {
+        "windows": 56,
+        "caught": 0
+      },
+      "false_alarms": 1418,
+      "false_alarms_on_addresses_never_seen_in_calm_period": 0,
+      "windows_without_attack": 1457559,
+      "false_alarm_unit": "address-windows"
+    },
+    "both": {
+      "http_flood": {
+        "windows": 378,
+        "caught": 376
+      },
+      "udp_flood": {
+        "windows": 56,
+        "caught": 0
+      },
+      "false_alarms": 37,
+      "false_alarms_on_addresses_never_seen_in_calm_period": 0,
+      "windows_without_attack": 1457559,
+      "false_alarm_unit": "address-windows"
+    }
+  }
+}

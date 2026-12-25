@@ -281,7 +281,8 @@ addresses, 169.254.169.254 (29, Amazon's instance metadata service) and 172.31.0
 
 - **01-12 and 03-11 are not scored.** Their calm periods last 0 and 2.2 seconds, and the rule fixed beforehand asks for 10 minutes.
   So this is one day, one network and one victim.
-- **It misses small floods.** The second condition came out at 683 flows per 10 seconds for every address. The UDP flood peaks
+- **It misses small floods.** The second condition came out at 683 flows per 10 seconds for every address: a flood below about
+  68 flows a second at one address is invisible to this rule. The UDP flood peaks
   at 25 flows in a window, because each of its flows is a long stream of packets. Counting flows cannot see that.
 - **The easy flood was easy.** The victim normally gets 0.3 flows per window and got a median of 1,530 during the HTTP flood.
 - **HOIC, the attack the models miss, is untested here:** its file has no addresses. 22-02 has none either.
@@ -289,7 +290,22 @@ addresses, 169.254.169.254 (29, Amazon's instance metadata service) and 172.31.0
 - The 16 seconds are a best case. Flows are counted at their start time, but the flow recorder reports a flow only once it ends.
 - 20-02 is stamped with a 12-hour clock without AM/PM, corrected as described in [dataset.md](docs/dataset.md).
 
-Full report: [counting per target](docs/results/watch_crowd.json).
+**What each part of the rule does alone.** A diagnosis on the same day, made after the scores were seen:
+
+| Rule | HTTP windows caught | UDP windows caught | False alarms |
+|---|---|---|---|
+| z-score above 3 on the whole network's flow rate, closest to the paper's idea | 96 of 378 | 0 of 56 | 4 network windows |
+| z-score above 3 per address | 378 of 378 | 51 of 56 | 368,889 address-windows |
+| Percentile alone | 376 of 378 | 0 of 56 | 1,418 address-windows |
+| Both conditions, the rule fixed beforehand | 376 of 378 | 0 of 56 | 37 address-windows |
+
+- Over the whole network, normal traffic hides three quarters of the flood. Per address it stands out, but so does every small change on a
+  quiet address. 102,874 of the 368,889 false alarms are on addresses never seen in the calm period; 266,015 remain without them.
+- False alarms in the first row are windows of the whole network, not address-windows, so they do not compare with the other rows.
+- The paper gives no cut-off, window length or per-address use. The 3 and the 10 seconds are choices made here, so this tests the
+  paper's idea, not the paper's detector.
+
+Full reports: [counting per target](docs/results/watch_crowd.json), [each rule alone](docs/results/compare_rules.json).
 
 ## Live demo (reviewed 23 December 2026)
 
@@ -352,6 +368,7 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    docker compose run --rm spark python src/check_reversed.py
    docker compose run --rm spark python src/adapt_network.py
    docker compose run --rm spark python src/watch_crowd.py
+   docker compose run --rm spark python src/compare_rules.py
    ```
 
 4. Run the live demo:
@@ -394,6 +411,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/check_reversed.py` | Looks for attack connections recorded in reverse, before scoring |
 | `src/adapt_network.py` | Trains with one day of the other network: before, after and control. If memory runs out, repeat it with `--reuse-models --driver-memory 3g` |
 | `src/watch_crowd.py` | Counts flows per target address in 10-second windows and flags unusual jumps, no model |
+| `src/compare_rules.py` | What each part of that rule does alone, a diagnosis made after scoring |
 | `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
 | `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |

@@ -8,6 +8,7 @@ import unittest
 from pyspark.sql import SparkSession, functions as F
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+import compare_rules  # noqa: E402
 import watch_crowd as c  # noqa: E402
 
 T0 = 1519115280  # 20-02-2018 08:28:00
@@ -105,6 +106,19 @@ class WatchCrowd(unittest.TestCase):
         self.assertEqual(out["false_alarms"]["count"], 0)
         self.assertEqual(out["attack_flows_by_hour_protocol_and_target"],
                          [{"hour": "08:00", "protocol": "6", "address": "victim", "flows": 9}])
+
+    def test_each_rule_alone(self):
+        calm = [(s, a, 0, n) for s in range(0, 700, 10) for a, n in (("victim", 2), ("dns", 50))]
+        later = [(700, "victim", 1, 60), (710, "victim", 1, 9), (710, "dns", 0, 51), (720, "new", 0, 1),
+                 (1500, "victim", 1, 3), (1500, "dns", 0, 50)]
+        flows = self.flows(calm + later)
+        r = c.facts(flows)
+        rules = compare_rules.compare(c.count_windows(flows), r["first"], r["first_attack"])["rules"]
+        got = {k: (v["http_flood"]["caught"], v["udp_flood"]["caught"], v["false_alarms"]) for k, v in rules.items()}
+        # Calm network windows hold 52 flows; later ones 60, 60, 1 and 53. The new address has 1 flow.
+        self.assertEqual(got, {"network_z": (2, 1, 0), "address_z": (2, 1, 2), "percentile": (1, 0, 1),
+                               "both": (1, 0, 1)})
+        self.assertEqual(rules["address_z"]["false_alarms_on_addresses_never_seen_in_calm_period"], 1)
 
     def test_same_counts_on_a_stream(self):
         flows = self.flows([(0, "a", 0, 3), (9, "a", 1, 2), (10, "a", 0, 1), (4, "b", 0, 6)])

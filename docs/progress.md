@@ -500,3 +500,8 @@ Command: `python src/watch_crowd.py` (no seed: nothing is random). Code committe
 - All 31 unit tests pass (9 files, 7 tests new). One of them runs the same counting function as a Spark stream and gets the same counts.
 
 Next: the chat reviews T15. T14 has not been started.
+
+## 2026-12-25 (Claude Code, twelfth session)
+Comparison of the T15 rule's parts: `python src/compare_rules.py` (no seed). It repeats the chat's table exactly on 20-02: network
+z-score 96 and 0 windows with 4 false alarms; per-address z-score 378 and 51 with 368,889; percentile 376 and 0 with 1,418; both 376
+and 0 with 37. A diagnosis made after scoring. Report: docs/results/compare_rules.json.
