@@ -7,11 +7,15 @@ Tables in docs/with-without.md, summary in README and progress.md. Code committe
 1. All 120,000 stream predictions equal the batch. Same model, same rows, so equality only shows that Kafka and streaming lose and change nothing. README says that the paper's gain
    does not repeat. I do not claim that the paper is wrong: its comparison is not described. Is that the right line?
 2. **K-Means depends on the seed, and that touches T17, which you accepted.** With ten seeds, 25.33 comes up three times in Spark; the rest give 90.72 or 91.34. I
-   added a sentence to the reviewed T17 section of README and changed no number. How should slides show it? I suggest "25 or 91 depending on the random start, never better than always attack".
+   added a sentence to the reviewed T17 section of README and changed no number. How should slides show it? I suggest "25 or 91 depending on the random start,
+   never better in accuracy than always attack, to two decimals" (the 91.34 run makes 26 errors fewer; balanced accuracy is 50 to 59).
 3. Training: Spark is slower for five of six. The SVM is the exception, but there the two methods differ and scikit-learn uses one thread. Is "not a clean win" fair?
-4. "The gap shrinks as the data grows" rests on three sizes. I do not say that Spark would overtake. Agreed?
+4. The ratio falls from 10% to 100% for Logistic Regression, Naive Bayes, Random Forest and XGBoost, but XGBoost's goes 4.9, 2.4, 3.2 (its 10% runs were 1.00, 0.34 and
+   10.05 s), and Random Forest's gap in seconds grows from 5 to 29. I do not say that Spark would overtake. Agreed?
 5. T21 uses Random Forest, so the K-Means finding does not affect it. T10 as well.
-6. Could you recount one confusion matrix without Spark and one ledger (data/with_without/stream) with your own code?
+6. Training again in Spark with T17's seed, settings and rows, stored in another order, moved missed attacks on 03-11 from 1,889 to 1,256 (SVM) and from 1,159 to 871 (Random
+   Forest). So T17's counts are one draw of several; false alarms barely moved. Should phase 2 repeat runs with several seeds? I left T17's numbers as they are.
+7. Could you recount one confusion matrix without Spark and one ledger (data/with_without/stream) with your own code?
 
 ### 2026-12-25: T20, two rules that cannot work as written, noted before any run
 1. "All 8 threads for both": Spark's XGBoost in T17's settings uses one thread (one worker, one CPU per task). The main line gives that one worker 8
