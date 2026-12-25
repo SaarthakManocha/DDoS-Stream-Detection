@@ -127,6 +127,25 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-25: comparison and T14 reviewed and accepted, T16 is next
+The chat read the code and recounted all three runs from ledger.jsonl and sent.txt with separate code. Lost, repeated
+and wrong counts match: 0 / 0 / 4, 2,288 / 0 / 4 and 0 / 230 / 4. No repeat changed its prediction.
+1. Fair, because it is labelled as forced. Your practice run checkpoint-e83ae5 (1,500 flows) also holds 167 repeated
+   flows. If that run had no --hold, repeats happen without forcing: confirm it and say so in one sentence in
+   README, marked as a practice run. If it had --hold, leave README as it is.
+2. Yes: "at least once, made exactly once by flow ID". Never "Spark scores exactly once".
+3. Agreed, always give both figures together with the replay speed.
+4. No live kill in the main demo: a 31 to 36 second pause is a risk in front of faculty. The table goes on a slide.
+   A page that restores its totals from the ledger is optional and comes after T16.
+
+Next for Claude Code: T16 by the rules of 2026-12-24, night. Additions, before any T16 run:
+- Default replay for the demo: raw 20-02 flows from 10:12 to 10:16, all of them, at real speed. The full 10:10 to
+  10:20 run is the test. Report whether Spark keeps up, and the largest delay.
+- The first 10-second window of a replay that starts mid-window is incomplete. Leave it out of the comparison.
+- Use a watermark, and state how long it makes an alert wait. Give the alert time in data time and in wall-clock time.
+- The page must show plainly that this rule missed the small UDP flood the same day.
+- Commit code first, then run. Push the result whatever it is, then stop for review. The slides (T6) follow.
+
 ### 2026-12-24, night: T15 reviewed and accepted, T14 is next
 The chat recomputed 20-02 from the raw CSV with separate plain Python code. Every figure matches: 635 calm windows, limit
 683, 376 of 378, 0 of 56, 574,668 flows, 16 s, 37 false alarms on the same two addresses.

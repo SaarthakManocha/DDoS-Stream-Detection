@@ -12,7 +12,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**,
 > and adding a day of that network to training does not repair attack detection. Counting flows per target address, with no
 > model, catches that network's large HTTP flood within 16 seconds but misses a small UDP flood entirely (one day only).
-> Killed three times in a replay, the scorer loses no flow if it keeps its place in a fixed folder, and 46% if it does not (preliminary).
+> Killed three times in a replay, the scorer loses no flow if it keeps its place in a fixed folder, and 46% if it does not.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -66,7 +66,7 @@ generates or sends attack traffic.
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
 | Adding one day of the new network to training | Done on real data: fewer false alarms, but HOIC is missed |
 | Counting flows per target address over time | Done on real data: one day of three could be scored |
-| Crash test: the scorer is killed three times during a replay | Preliminary, done on real data |
+| Crash test: the scorer is killed three times during a replay | Done on real data |
 | Live per-target alert, throughput test | Planned |
 
 ## Same-day results (reviewed 24 December 2026)
@@ -334,7 +334,7 @@ blocking works.** In the run above it held four addresses: the attacker (4,539 f
 attack flows are recorded from the victim's side, and two harmless machines (1 false alarm each). Blocking everything on
 it would have cut off the victim.
 
-## Crash test (preliminary, 25 December 2026)
+## Crash test (reviewed 25 December 2026)
 
 What happens to the flows if the scorer dies? The 5,000 recorded flows of the live demo (seed 42) are replayed at 30 per second and the
 scorer's container is killed with `docker kill` after about 1,000, 2,500 and 4,000 of them, then started again. Every flow carries
