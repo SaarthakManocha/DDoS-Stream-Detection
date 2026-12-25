@@ -615,8 +615,10 @@ Commands: `python src/prepare_comparison.py`, `python src/training_times.py` (Ka
   K-Means 5.59 / 0.59, Naive Bayes 0.77 / 0.50, Logistic Regression 8.96 / 6.34. No fit came near the 30-minute limit.
 - **K-Means depends on its random start, and this also touches T17.** Unseen day, ten seeds: Spark reaches 25.33 three times, 90.72 six times and 91.34 once;
   scikit-learn 25.33 and 90.72 five times each. T17's 25.33 is one of these. 90.72 is the better clustering by K-Means' own measure, and still below "always attack" (91.34).
-- Spark's models trained here differ a little from T17's (XGBoost 2,559 false alarms and 381 missed against 2,627 and 351), although seed, settings and rows are
-  the same. Most likely cause: the rows are stored in another order. The stream test uses the saved T17 models.
+- **Training again in Spark moves the counts, although seed, settings and rows are the same as in T17.** False alarms / missed attacks on 03-11, T17 then T20:
+  SVM 496 / 1,889 then 498 / 1,256; Random Forest 2,003 / 1,159 then 2,045 / 871; XGBoost 2,627 / 351 then 2,559 / 381; Logistic Regression 500 / 796 then
+  499 to 501 / 780 to 789. Likely cause, not tested: the rows are stored in another order. The SVM also stops at 100 steps without having settled, which probably makes it
+  sensitive to that. The stream test uses the saved T17 models.
 - Spark's three Logistic Regression runs on all rows differ slightly (499 to 501 false alarms), as seen in T7. All other repeats gave identical counts.
 - XGBoost without Spark took 10.05 s once on 10% of the rows, against 0.34 and 1.00 s. It was the first fit after a Spark session ended. Not explained, and reported.
 - Two rules could not work as written; both were noted in handoff.md before the run.

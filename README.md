@@ -15,7 +15,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > Killed three times in a replay, the scorer loses no flow if it keeps its place in a fixed folder, and 46% if it does not.
 > The per-target count now also runs live and raises its alert 22 to 24 seconds after the flood's first flow.
 > The paper's own setup, 20 features and six models, is now built as well: four models score 99.5% or more
-> on the unseen day, but Naive Bayes flags 70% of benign flows there and K-Means misses 82% of the attacks.
+> on the unseen day, but Naive Bayes flags 70% of benign flows there and K-Means either misses 82% of the
+> attacks or flags 88% of benign flows, depending on its random start.
 > The same models give the same answers with and without Kafka, and on this one laptop training without Spark is faster for five of the six (preliminary).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
@@ -207,7 +208,7 @@ fixed before the run. Values in percent.
   flagging 70% of the benign flows.
 - **The paper's ranking does not repeat.** It puts XGBoost first and Logistic Regression last. Here, on the unseen day, Logistic Regression has the best accuracy and balanced
   accuracy, closely followed by the linear SVM. XGBoost still misses the fewest attacks (351).
-- **K-Means finds at most one kind of attack.** On the same day its clusters barely separate the classes: nearly everything is in one, which counts as
+- **K-Means with seed 42 finds at most one kind of attack.** On the same day its clusters barely separate the classes: nearly everything is in one, which counts as
   attack by a weighted share of 50.99%. Trained on all of 01-12 it isolates a nearly pure attack group (302,593 attacks, 28 benign), but on 03-11 that is
   almost only LDAP, and it misses 82% of the attacks. **Added after the review:** this is the result of one random start. With other seeds the same
   model scores 90.72 or 91.34 instead of 25.33, at or below "always attack" ([below](#with-and-without-kafka-and-spark-preliminary)).
@@ -257,7 +258,9 @@ model. All arrived, none twice, and all 120,000 predictions equal those made in 
 
 Accuracy in percent. The paper's figures are as reported, on other data, and not directly comparable.
 
-- **Five models differ by at most 0.13 points, in both directions.** That comes from two libraries training slightly different models, not from the streaming.
+- **Five models differ by at most 0.13 points, in both directions.** The streaming is not the cause, since it changes no
+  prediction. Differences of this size also appear without changing library: training again in Spark with the same seed, settings and rows moved the SVM from 99.64 to 99.73 on
+  the whole day. The order of the rows is the likely cause there, not tested.
 - **K-Means differs by chance.** Ten seeds on each side, a check made after seeing this, give the same two answers on both sides: 25.33 or 90.72 on
   the whole day (Spark once reached a third, 91.34). The seed decides, not Spark. None of them is useful: "always attack" scores 91.34 there. A single K-Means figure, ours or
   the paper's, says little without the seed.
@@ -275,7 +278,8 @@ Accuracy in percent. The paper's figures are as reported, on other data, and not
 
 - **1.16 million rows fit in the memory of one laptop.** Spark then pays for dividing the work without gaining any machines. This says nothing about a cluster or about
   data that does not fit in memory; neither was tested.
-- **For most models the gap shrinks as the data grows:** Logistic Regression goes from 5.0 times slower to 1.4 times, Naive Bayes from 7.8 to 1.5. K-Means does not follow (8.4 to 9.5).
+- **The ratio falls between 10% and 100% of the rows, but not for every model and not steadily:** Logistic Regression goes from 5.0 times slower to 1.4, Naive Bayes from 7.8 to 1.5,
+  Random Forest from 4.7 to 2.8. XGBoost goes 4.9, 2.4, 3.2, and K-Means does not fall (8.4 to 9.5). In seconds Random Forest's gap grows, from 5 to 29. This does not show that Spark would overtake.
 - **The SVM is not a clean win for Spark.** scikit-learn's version uses another method, and one thread only. Neither side had finished after 100 steps.
 - **Reading the rows** takes 2.60 s with Spark and 0.20 s without, at 100%. Spark's first fit of each model is slower and is not counted.
 - **Limits:** times vary: one XGBoost run without Spark took 10.05 s instead of about 1 s. One training seed, one laptop, one stream run per model. XGBoost uses one thread in Spark as
