@@ -163,6 +163,27 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-25: T17 reviewed and accepted, T20 is next
+The chat read the code and recomputed the runs with the port (*). Own medians, scaling, time split and counting in numpy, learned weights from the saved
+models, for Logistic Regression, SVM, Naive Bayes and K-Means on both days: 7 of 8 confusion matrices are identical. The eighth, SVM on the unseen
+day, has 1,891 missed attacks instead of 1,889; probable cause: exact medians here, Spark's approximate ones there. XGBoost and Random Forest on the
+unseen day, scored again by the saved models and counted separately: identical. The runs without the port were not recomputed. Figures looked at: fine.
+1. "Most likely learned port numbers" is fair. Keep "most likely".
+2. Yes, keep the port: it is the paper's setup. T20, T21 and T10 use data/models/paper/unseen_day.
+3. Agreed. Never quote K-Means' same-day accuracy without "always attack" (95.09) beside it.
+4. Phase 2.
+5. Done: rows 3 to 7 of paper-coverage.md are ticked.
+6. Done, see above.
+
+**T20 additions, fixed before any run:**
+- Timing: same laptop and container, all 8 threads for both, only one of the two running. Give reading time and training time apart. Spark's training time starts
+  with cached, scaled rows, as scikit-learn starts with rows in memory. Leave out one warm-up fit for Spark. Report every run, not only the median.
+- 10%, 50% and 100% are samples per class with seed 42; both sides train on the same rows.
+- scikit-learn: LinearSVC, GaussianNB, KMeans(n_clusters=2), LogisticRegression, RandomForestClassifier (50 trees, depth 10), XGBClassifier with the same
+  settings. Same class weights; none for K-Means, named by the same rule. If one runs longer than 30 minutes, stop it and report that.
+- The paper's own pairs, as reported: XGBoost 92 to 95, Random Forest 89 to 94, SVM 92 to 93, K-Means 78 to 85. Put ours beside them, with the note "not directly comparable".
+- Same model and same flows should give the same answer through Kafka as in a batch. If any prediction differs, find the cause before reporting.
+
 ### 2026-12-25, night: the plan in three phases (replaces every earlier order of tasks)
 The owner decided: (1) build the paper completely, (2) then improve the algorithms, (3) then write his own research paper for his faculty:
 setup, system configuration, results tables, inferences, improvements over the original.

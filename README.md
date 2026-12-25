@@ -14,7 +14,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > model, catches that network's large HTTP flood within 16 seconds but misses a small UDP flood entirely (one day only).
 > Killed three times in a replay, the scorer loses no flow if it keeps its place in a fixed folder, and 46% if it does not.
 > The per-target count now also runs live and raises its alert 22 to 24 seconds after the flood's first flow.
-> The paper's own setup, 20 features and six models, is now built as well (preliminary): four models score 99.5% or more
+> The paper's own setup, 20 features and six models, is now built as well: four models score 99.5% or more
 > on the unseen day, but Naive Bayes flags 70% of benign flows there and K-Means misses 82% of the attacks.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
@@ -64,7 +64,7 @@ generates or sends attack traffic.
 | Logistic Regression and Random Forest | Trained and tested on real data, day 01-12 |
 | Unseen-day test: train on 01-12, test on 03-11 | Done on real data |
 | XGBoost, on both tests | Done on real data |
-| The paper's 20 features and six models | Done on real data, preliminary |
+| The paper's 20 features and six models | Done on real data |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
@@ -160,7 +160,7 @@ Full reports: [unseen day](docs/results/01-12_to_03-11.json),
 [without those columns](docs/results/01-12_to_03-11_no_fingerprints.json),
 [false alarms](docs/results/01-12_to_03-11_false_alarms.json).
 
-## The paper's own experiment: 20 features, six models (PRELIMINARY, 25 December 2026)
+## The paper's own experiment: 20 features, six models (reviewed 25 December 2026)
 
 The paper's setup on our data: exactly the 20 features of its Table 3, Destination Port included, and its six models. Missing values become
 the training median, then every column is scaled to mean 0 and deviation 1, learned from training rows only. Seed 42, nothing tuned. The rules and the code were

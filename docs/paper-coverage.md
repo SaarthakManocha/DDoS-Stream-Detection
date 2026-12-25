@@ -7,11 +7,11 @@ Source: docs/reference/base-paper.pdf, read in full on 25 December 2026, figures
 |---|---|---|---|---|
 | 1 | CICDDoS2019 dataset | V-A | Done, both days, 70.4 million flows | T3 |
 | 2 | Missing values, noise | V-B | Done | T3, T4 |
-| 3 | Normalised features | V-B | Built, waiting for review: mean 0, deviation 1 | T17 |
-| 4 | The 20 selected features | Table 3 | Built, waiting for review: exactly these 20 | T17 |
-| 5 | XGBoost, Random Forest, Logistic Regression | Table 4 | Done with other features; with the paper's 20: built, waiting for review | T4, T7, T17 |
-| 6 | SVM, K-Means, Naive Bayes | Table 4 | Built, waiting for review | T17 |
-| 7 | Accuracy, precision, recall, specificity, F1, confusion matrices, bar charts | Table 4, Fig. 4, 5 | Built, waiting for review: docs/paper-comparison.md, docs/figures | T17 |
+| 3 | Normalised features | V-B | Done: mean 0, deviation 1 | T17 |
+| 4 | The 20 selected features | Table 3 | Done: exactly these 20 | T17 |
+| 5 | XGBoost, Random Forest, Logistic Regression | Table 4 | Done, with the paper's 20 features and with more | T4, T7, T17 |
+| 6 | SVM, K-Means, Naive Bayes | Table 4 | Done | T17 |
+| 7 | Accuracy, precision, recall, specificity, F1, confusion matrices, bar charts | Table 4, Fig. 4, 5 | Done: docs/paper-comparison.md, docs/figures | T17 |
 | 8 | Models tested on the live stream as well | V-E | Random Forest only | T20 |
 | 9 | Each model with and without Kafka and Spark | VI-A | Missing | T20 |
 | 10 | Shorter training time through Spark | V-D, VI-A | Missing | T20 |
