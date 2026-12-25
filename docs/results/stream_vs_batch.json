@@ -1,0 +1,180 @@
+{
+  "command": "python src/stream_vs_batch.py",
+  "date": "2026-12-25",
+  "sample_seed": 42,
+  "flows": 20000,
+  "attacks": 18231,
+  "benign": 1769,
+  "flows_per_second": 200,
+  "ledgers": "data/with_without/stream/t20-01b1fd",
+  "always_attack": {
+    "accuracy": 0.91155,
+    "balanced_accuracy": 0.5,
+    "false_alarms": 1769,
+    "missed_attacks": 0
+  },
+  "models": {
+    "xgboost": {
+      "sent": 20000,
+      "lost": 0,
+      "extra_scores": 0,
+      "scored_but_never_sent": 0,
+      "flows": 20000,
+      "batch": {
+        "accuracy": 0.9956,
+        "balanced_accuracy": 0.978445,
+        "false_alarms": 75,
+        "missed_attacks": 13
+      },
+      "stream": {
+        "accuracy": 0.9956,
+        "balanced_accuracy": 0.978445,
+        "false_alarms": 75,
+        "missed_attacks": 13
+      },
+      "different_truth": 0,
+      "different_predictions": 0,
+      "flows_with_another_prediction": [],
+      "delay_seconds": {
+        "median": 0.779,
+        "95th_percentile": 1.25,
+        "largest": 3.451
+      }
+    },
+    "random_forest": {
+      "sent": 20000,
+      "lost": 0,
+      "extra_scores": 0,
+      "scored_but_never_sent": 0,
+      "flows": 20000,
+      "batch": {
+        "accuracy": 0.9949,
+        "balanced_accuracy": 0.979848,
+        "false_alarms": 68,
+        "missed_attacks": 34
+      },
+      "stream": {
+        "accuracy": 0.9949,
+        "balanced_accuracy": 0.979848,
+        "false_alarms": 68,
+        "missed_attacks": 34
+      },
+      "different_truth": 0,
+      "different_predictions": 0,
+      "flows_with_another_prediction": [],
+      "delay_seconds": {
+        "median": 0.741,
+        "95th_percentile": 1.196,
+        "largest": 1.877
+      }
+    },
+    "svm": {
+      "sent": 20000,
+      "lost": 0,
+      "extra_scores": 0,
+      "scored_but_never_sent": 0,
+      "flows": 20000,
+      "batch": {
+        "accuracy": 0.9964,
+        "balanced_accuracy": 0.994452,
+        "false_alarms": 14,
+        "missed_attacks": 58
+      },
+      "stream": {
+        "accuracy": 0.9964,
+        "balanced_accuracy": 0.994452,
+        "false_alarms": 14,
+        "missed_attacks": 58
+      },
+      "different_truth": 0,
+      "different_predictions": 0,
+      "flows_with_another_prediction": [],
+      "delay_seconds": {
+        "median": 0.681,
+        "95th_percentile": 1.133,
+        "largest": 1.632
+      }
+    },
+    "k_means": {
+      "sent": 20000,
+      "lost": 0,
+      "extra_scores": 0,
+      "scored_but_never_sent": 0,
+      "flows": 20000,
+      "batch": {
+        "accuracy": 0.25365,
+        "balanced_accuracy": 0.590615,
+        "false_alarms": 0,
+        "missed_attacks": 14927
+      },
+      "stream": {
+        "accuracy": 0.25365,
+        "balanced_accuracy": 0.590615,
+        "false_alarms": 0,
+        "missed_attacks": 14927
+      },
+      "different_truth": 0,
+      "different_predictions": 0,
+      "flows_with_another_prediction": [],
+      "delay_seconds": {
+        "median": 0.685,
+        "95th_percentile": 1.139,
+        "largest": 1.877
+      }
+    },
+    "naive_bayes": {
+      "sent": 20000,
+      "lost": 0,
+      "extra_scores": 0,
+      "scored_but_never_sent": 0,
+      "flows": 20000,
+      "batch": {
+        "accuracy": 0.9216,
+        "balanced_accuracy": 0.643076,
+        "false_alarms": 1230,
+        "missed_attacks": 338
+      },
+      "stream": {
+        "accuracy": 0.9216,
+        "balanced_accuracy": 0.643076,
+        "false_alarms": 1230,
+        "missed_attacks": 338
+      },
+      "different_truth": 0,
+      "different_predictions": 0,
+      "flows_with_another_prediction": [],
+      "delay_seconds": {
+        "median": 0.678,
+        "95th_percentile": 1.131,
+        "largest": 1.688
+      }
+    },
+    "logistic_regression": {
+      "sent": 20000,
+      "lost": 0,
+      "extra_scores": 0,
+      "scored_but_never_sent": 0,
+      "flows": 20000,
+      "batch": {
+        "accuracy": 0.9982,
+        "balanced_accuracy": 0.99544,
+        "false_alarms": 14,
+        "missed_attacks": 22
+      },
+      "stream": {
+        "accuracy": 0.9982,
+        "balanced_accuracy": 0.99544,
+        "false_alarms": 14,
+        "missed_attacks": 22
+      },
+      "different_truth": 0,
+      "different_predictions": 0,
+      "flows_with_another_prediction": [],
+      "delay_seconds": {
+        "median": 0.68,
+        "95th_percentile": 1.13,
+        "largest": 1.643
+      }
+    }
+  }
+}

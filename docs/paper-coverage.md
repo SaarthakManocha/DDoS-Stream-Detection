@@ -12,9 +12,9 @@ Source: docs/reference/base-paper.pdf, read in full on 25 December 2026, figures
 | 5 | XGBoost, Random Forest, Logistic Regression | Table 4 | Done, with the paper's 20 features and with more | T4, T7, T17 |
 | 6 | SVM, K-Means, Naive Bayes | Table 4 | Done | T17 |
 | 7 | Accuracy, precision, recall, specificity, F1, confusion matrices, bar charts | Table 4, Fig. 4, 5 | Done: docs/paper-comparison.md, docs/figures | T17 |
-| 8 | Models tested on the live stream as well | V-E | Random Forest only | T20 |
-| 9 | Each model with and without Kafka and Spark | VI-A | Missing | T20 |
-| 10 | Shorter training time through Spark | V-D, VI-A | Missing | T20 |
+| 8 | Models tested on the live stream as well | V-E | Built, waiting for review: all six, every prediction equals the batch | T20 |
+| 9 | Each model with and without Kafka and Spark | VI-A | Built, waiting for review: the paper's gain does not repeat | T20 |
+| 10 | Shorter training time through Spark | V-D, VI-A | Built, waiting for review: slower on one laptop, except for the SVM | T20 |
 | 11 | Kafka to Spark live pipeline | V-C, Fig. 3 | Done | T5 |
 | 12 | Traffic sorted into normal, known attack, unknown attack | V-F | Missing | T21 |
 | 13 | Risk low, medium, high, with a response for each | V-F, V-G | Missing | T21 |

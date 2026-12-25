@@ -2,6 +2,17 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-25: T20 done, needs your review
+Tables in docs/with-without.md, summary in README and progress.md. Code committed (7e7f508) before the runs.
+1. All 120,000 stream predictions equal the batch. Same model, same rows, so equality only shows that Kafka and streaming lose and change nothing. README says that the paper's gain
+   does not repeat. I do not claim that the paper is wrong: its comparison is not described. Is that the right line?
+2. **K-Means depends on the seed, and that touches T17, which you accepted.** With ten seeds, 25.33 comes up three times in Spark; the rest give 90.72 or 91.34. I
+   added a sentence to the reviewed T17 section of README and changed no number. How should slides show it? I suggest "25 or 91 depending on the random start, never better than always attack".
+3. Training: Spark is slower for five of six. The SVM is the exception, but there the two methods differ and scikit-learn uses one thread. Is "not a clean win" fair?
+4. "The gap shrinks as the data grows" rests on three sizes. I do not say that Spark would overtake. Agreed?
+5. T21 uses Random Forest, so the K-Means finding does not affect it. T10 as well.
+6. Could you recount one confusion matrix without Spark and one ledger (data/with_without/stream) with your own code?
+
 ### 2026-12-25: T20, two rules that cannot work as written, noted before any run
 1. "All 8 threads for both": Spark's XGBoost in T17's settings uses one thread (one worker, one CPU per task). The main line gives that one worker 8
    threads (spark.task.cpus = 8, in a Spark session of its own). T17's setting is timed too, as an extra line.

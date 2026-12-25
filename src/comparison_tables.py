@@ -51,7 +51,7 @@ def times_faster(with_spark, without):
     return f"{statistics.median(r['training_seconds'] for r in with_spark) / statistics.median(r['training_seconds'] for r in without):.1f}"
 
 
-def build(times, stream):
+def build(times, stream, starts=None):
     shares = sorted({r["share"] for r in times["runs"] if r["share"] != "warm-up"})
     top = shares[-1]
     models = [m for m in NAMES if m in stream["models"]]
@@ -123,6 +123,18 @@ def build(times, stream):
                         percent(rs[0]["accuracy"]), percent(rs[0]["balanced_accuracy"])] if rs else ["stopped", "", ""]
             body.append(row)
         out += [f"### {title}\n", table(["Model", *[h for s in shares for h in (f"{s}%: errors", "accuracy", "balanced")]], body)]
+    if starts:
+        groups = {}
+        for r in starts["runs"]:
+            key = (r["cost"], r["false_alarms"])
+            groups.setdefault(key, {"spark": [], "plain": [], "missed": [], "row": r})[r["side"]].append(r["seed"])
+            groups[key]["missed"].append(r["missed_attacks"])
+        out += ["## K-Means depends on its random start (diagnosis made after the scores were seen)\n",
+                "All training rows, ten seeds on each side, all of 03-11. Cost is what K-Means tries to make small.\n",
+                table(["Cost", "False alarms / missed attacks", "Accuracy", "Balanced", "Seeds with Spark", "Seeds without Spark"],
+                      [[f"{cost:,}", f"{g['row']['false_alarms']:,} / {one_or_range(g['missed'])}", percent(g["row"]["accuracy"]),
+                        percent(g["row"]["balanced_accuracy"]), *[", ".join(map(str, g[s])) or "none" for s in ("spark", "plain")]]
+                       for (cost, _), g in sorted(groups.items())])]
     out += ["## Steps and warnings\n",
             table(["Model", "Share", "Spark: steps", "Without: steps", "Warnings without Spark"],
                   [[NAMES[m], f"{s}%", *[one_or_range([r["iterations"] for r in rs]) if (rs := runs_of(times, side, m, s)) else "stopped"
@@ -137,10 +149,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--times", default="docs/results/training_times.json")
     ap.add_argument("--stream", default="docs/results/stream_vs_batch.json")
+    ap.add_argument("--starts", default="docs/results/k_means_starts.json")
     ap.add_argument("--out", default="docs/with-without.md")
     args = ap.parse_args()
-    with open(args.times, encoding="utf-8") as a, open(args.stream, encoding="utf-8") as b:
-        text = build(json.load(a), json.load(b))
+    reports = []
+    for path in (args.times, args.stream, args.starts):
+        with open(path, encoding="utf-8") as f:
+            reports.append(json.load(f))
+    text = build(*reports)
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     print(f"Saved {args.out}")

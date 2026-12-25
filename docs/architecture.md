@@ -65,3 +65,9 @@ src/paper_models.py -> data/models/paper/<run>/<model>, apart from the demo's mo
 One pipeline per model: median, scaling, model. The first two are fitted once per run, so all six models get the same input.
 K-Means only gives a cluster number. A last stage turns it into attack or benign, so its saved pipeline can score a stream like the others.
 Destination Port is in because the paper has it. Our own models still leave it out.
+
+## With and without Kafka and Spark (T20)
+src/prepare_comparison.py writes one set of rows to data/with_without -> src/training_times.py (Spark against scikit-learn) and
+src/stream_vs_batch.py (Kafka against batch) -> src/comparison_tables.py (docs/with-without.md).
+Both sides read the same scaled files, so only the training differs. A flow keeps its ID from the file through Kafka to the ledger, so predictions are
+compared flow by flow and not by totals, where two opposite errors would cancel out.

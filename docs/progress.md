@@ -601,3 +601,25 @@ Reports: docs/results/paper_models.json and paper_models_port.json. All tables: 
 - First version of system_config.py failed on Windows, because Docker's launcher there breaks multi-line arguments. The code now goes in through standard input.
 
 Next: the chat reviews T17. T20 has not been started.
+
+## 2026-12-25 (Claude Code, sixteenth session)
+T20 done, PRELIMINARY until the chat reviews it. **The paper's gain from Kafka and Spark does not repeat: accuracy stays the same, and on this laptop Spark trains
+slower for five of the six models.**
+Code committed in 7e7f508 before the runs, the K-Means diagnosis in 840582d after the training scores were seen and before it ran. Seed 42, nothing tuned.
+Commands: `python src/prepare_comparison.py`, `python src/training_times.py` (Kafka stopped), `python src/explain_k_means.py` in the container;
+`python src/stream_vs_batch.py`, `python src/comparison_tables.py` on Windows. All tables: docs/with-without.md.
+
+- Stream: 6 times 20,000 flows at 200 a second. Sent 20,000, lost 0, repeated 0 each time. 0 of 120,000 predictions differ from the batch.
+- Delay: medians 0.68 to 0.78 s; largest 1.63 to 1.88 s, XGBoost 3.45 s in its first batches.
+- Training on all 1,156,953 rows, Spark / without, median seconds: XGBoost 11.74 / 3.68, Random Forest 45.66 / 16.37, SVM 16.62 / 38.91,
+  K-Means 5.59 / 0.59, Naive Bayes 0.77 / 0.50, Logistic Regression 8.96 / 6.34. No fit came near the 30-minute limit.
+- **K-Means depends on its random start, and this also touches T17.** Unseen day, ten seeds: Spark reaches 25.33 three times, 90.72 six times and 91.34 once;
+  scikit-learn 25.33 and 90.72 five times each. T17's 25.33 is one of these. 90.72 is the better clustering by K-Means' own measure, and still below "always attack" (91.34).
+- Spark's models trained here differ a little from T17's (XGBoost 2,559 false alarms and 381 missed against 2,627 and 351), although seed, settings and rows are
+  the same. Most likely cause: the rows are stored in another order. The stream test uses the saved T17 models.
+- Spark's three Logistic Regression runs on all rows differ slightly (499 to 501 false alarms), as seen in T7. All other repeats gave identical counts.
+- XGBoost without Spark took 10.05 s once on 10% of the rows, against 0.34 and 1.00 s. It was the first fit after a Spark session ended. Not explained, and reported.
+- Two rules could not work as written; both were noted in handoff.md before the run.
+- 6 new unit tests; all 52 pass (13 files). After the run only the table script changed (the K-Means table) and its test was run again.
+
+Next: the chat reviews T20. T21 has not been started.

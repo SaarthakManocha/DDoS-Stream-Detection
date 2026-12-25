@@ -1,0 +1,267 @@
+{
+ "command": "python src/explain_k_means.py",
+ "date": "2026-12-25",
+ "made_after_the_scores_were_seen": true,
+ "runs": [
+  {
+   "side": "spark",
+   "seed": 42,
+   "cost": 18022249,
+   "rows_in_clusters": [
+    302621,
+    854332
+   ],
+   "false_alarms": 33,
+   "missed_attacks": 491189,
+   "accuracy": 0.2533,
+   "balanced_accuracy": 0.591
+  },
+  {
+   "side": "plain",
+   "seed": 42,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29146,
+    1127807
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10674,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "spark",
+   "seed": 43,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29146,
+    1127807
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10674,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "plain",
+   "seed": 43,
+   "cost": 18022249,
+   "rows_in_clusters": [
+    302621,
+    854332
+   ],
+   "false_alarms": 33,
+   "missed_attacks": 491189,
+   "accuracy": 0.2533,
+   "balanced_accuracy": 0.591
+  },
+  {
+   "side": "spark",
+   "seed": 44,
+   "cost": 18022249,
+   "rows_in_clusters": [
+    302621,
+    854332
+   ],
+   "false_alarms": 33,
+   "missed_attacks": 491189,
+   "accuracy": 0.2533,
+   "balanced_accuracy": 0.591
+  },
+  {
+   "side": "plain",
+   "seed": 44,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29146,
+    1127807
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10674,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "spark",
+   "seed": 45,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29146,
+    1127807
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10674,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "plain",
+   "seed": 45,
+   "cost": 18022249,
+   "rows_in_clusters": [
+    302622,
+    854331
+   ],
+   "false_alarms": 33,
+   "missed_attacks": 491188,
+   "accuracy": 0.2533,
+   "balanced_accuracy": 0.591
+  },
+  {
+   "side": "spark",
+   "seed": 46,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29146,
+    1127807
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10674,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "plain",
+   "seed": 46,
+   "cost": 18022249,
+   "rows_in_clusters": [
+    302620,
+    854333
+   ],
+   "false_alarms": 33,
+   "missed_attacks": 491190,
+   "accuracy": 0.2533,
+   "balanced_accuracy": 0.591
+  },
+  {
+   "side": "spark",
+   "seed": 47,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29146,
+    1127807
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10674,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "plain",
+   "seed": 47,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29145,
+    1127808
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10674,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "spark",
+   "seed": 48,
+   "cost": 18022249,
+   "rows_in_clusters": [
+    302621,
+    854332
+   ],
+   "false_alarms": 33,
+   "missed_attacks": 491189,
+   "accuracy": 0.2533,
+   "balanced_accuracy": 0.591
+  },
+  {
+   "side": "plain",
+   "seed": 48,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29146,
+    1127807
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10674,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "spark",
+   "seed": 49,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29146,
+    1127807
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10674,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "plain",
+   "seed": 49,
+   "cost": 18022249,
+   "rows_in_clusters": [
+    302621,
+    854332
+   ],
+   "false_alarms": 33,
+   "missed_attacks": 491188,
+   "accuracy": 0.2533,
+   "balanced_accuracy": 0.591
+  },
+  {
+   "side": "spark",
+   "seed": 50,
+   "cost": 21870681,
+   "rows_in_clusters": [
+    31,
+    1156922
+   ],
+   "false_alarms": 56933,
+   "missed_attacks": 6,
+   "accuracy": 0.9134,
+   "balanced_accuracy": 0.5003
+  },
+  {
+   "side": "plain",
+   "seed": 50,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29146,
+    1127807
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10675,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "spark",
+   "seed": 51,
+   "cost": 15649217,
+   "rows_in_clusters": [
+    29146,
+    1127807
+   ],
+   "false_alarms": 50375,
+   "missed_attacks": 10674,
+   "accuracy": 0.9072,
+   "balanced_accuracy": 0.549
+  },
+  {
+   "side": "plain",
+   "seed": 51,
+   "cost": 18022249,
+   "rows_in_clusters": [
+    302621,
+    854332
+   ],
+   "false_alarms": 33,
+   "missed_attacks": 491189,
+   "accuracy": 0.2533,
+   "balanced_accuracy": 0.591
+  }
+ ]
+}

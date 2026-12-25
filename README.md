@@ -16,6 +16,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > The per-target count now also runs live and raises its alert 22 to 24 seconds after the flood's first flow.
 > The paper's own setup, 20 features and six models, is now built as well: four models score 99.5% or more
 > on the unseen day, but Naive Bayes flags 70% of benign flows there and K-Means misses 82% of the attacks.
+> The same models give the same answers with and without Kafka, and on this one laptop training without Spark is faster for five of the six (preliminary).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -65,6 +66,7 @@ generates or sends attack traffic.
 | Unseen-day test: train on 01-12, test on 03-11 | Done on real data |
 | XGBoost, on both tests | Done on real data |
 | The paper's 20 features and six models | Done on real data |
+| With and without Kafka and Spark: six models on the stream, training times | Done on real data, preliminary |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
@@ -207,7 +209,8 @@ fixed before the run. Values in percent.
   accuracy, closely followed by the linear SVM. XGBoost still misses the fewest attacks (351).
 - **K-Means finds at most one kind of attack.** On the same day its clusters barely separate the classes: nearly everything is in one, which counts as
   attack by a weighted share of 50.99%. Trained on all of 01-12 it isolates a nearly pure attack group (302,593 attacks, 28 benign), but on 03-11 that is
-  almost only LDAP, and it misses 82% of the attacks.
+  almost only LDAP, and it misses 82% of the attacks. **Added after the review:** this is the result of one random start. With other seeds the same
+  model scores 90.72 or 91.34 instead of 25.33, at or below "always attack" ([below](#with-and-without-kafka-and-spark-preliminary)).
 - **The port does not simply give the attack away; for XGBoost it causes false alarms:** 614 instead of 4 on the same day. 610 of them are on ports
   from 49152 up, and all 610 on a port that no benign training flow used. That holds for 77% of the benign test flows in that range (2,148 of 2,795), so chance
   does not explain it: the model most likely learned port numbers. On the unseen day it raises 2,627 instead of 554 false alarms, but misses 351
@@ -233,6 +236,53 @@ fixed before the run. Values in percent.
 
 Full tables, also without the port and per attack type: [comparison](docs/paper-comparison.md). Same-day matrices:
 [figure](docs/figures/fig4_confusion_same_day.png). Report: [six models](docs/results/paper_models.json). Machine and versions: [system configuration](docs/system-config.md).
+
+## With and without Kafka and Spark (preliminary)
+
+Run on 25 December 2026, not yet reviewed. The paper says that accuracy rises by 1 to 7 points with Kafka and Spark, and that Spark shortens training, but not how
+either was compared. Here both sides use the same rows, scaled features and class weights, and the closest settings. Rules and code were committed first; nothing was tuned.
+
+**Accuracy: Kafka and streaming change nothing.** 20,000 flows of the unseen day (seed 42; 18,231 attacks, 1,769 benign) went through Kafka at 200 a second, once for each saved
+model. All arrived, none twice, and all 120,000 predictions equal those made in one batch. "Without" is scikit-learn, or XGBoost alone.
+
+| Model | Without Kafka and Spark | With both | Delay, median / largest | The paper: without, with |
+|---|---|---|---|---|
+| Always attack | 91.16 | 91.16 | | |
+| XGBoost | 99.43 | 99.56 | 0.78 / 3.45 s | 92, 95 |
+| Random Forest | 99.56 | 99.49 | 0.74 / 1.88 s | 89, 94 |
+| SVM (linear) | 99.54 | 99.64 | 0.68 / 1.63 s | 92, 93 |
+| K-Means | 90.61 | 25.36 | 0.69 / 1.88 s | 78, 85 |
+| Naive Bayes | 92.16 | 92.16 | 0.68 / 1.69 s | not given |
+| Logistic Regression | 99.82 | 99.82 | 0.68 / 1.64 s | not given |
+
+Accuracy in percent. The paper's figures are as reported, on other data, and not directly comparable.
+
+- **Five models differ by at most 0.13 points, in both directions.** That comes from two libraries training slightly different models, not from the streaming.
+- **K-Means differs by chance.** Ten seeds on each side, a check made after seeing this, give the same two answers on both sides: 25.33 or 90.72 on
+  the whole day (Spark once reached a third, 91.34). The seed decides, not Spark. None of them is useful: "always attack" scores 91.34 there. A single K-Means figure, ours or
+  the paper's, says little without the seed.
+
+**Training time: Spark is slower here, except for the SVM.** Median of 3 runs in seconds, all 8 threads allowed, only one side running at a time:
+
+| Model | 10%: Spark | 10%: without | 50%: Spark | 50%: without | 100%: Spark | 100%: without |
+|---|---|---|---|---|---|---|
+| XGBoost | 4.88 | 1.00 | 8.32 | 3.50 | 11.74 | 3.68 |
+| Random Forest | 6.81 | 1.44 | 24.99 | 8.63 | 45.66 | 16.37 |
+| SVM (linear) | 11.61 | 2.11 | 11.93 | 15.54 | 16.62 | 38.91 |
+| K-Means | 1.46 | 0.17 | 2.71 | 0.32 | 5.59 | 0.59 |
+| Naive Bayes | 0.40 | 0.05 | 0.58 | 0.21 | 0.77 | 0.50 |
+| Logistic Regression | 4.84 | 0.96 | 6.65 | 2.92 | 8.96 | 6.34 |
+
+- **1.16 million rows fit in the memory of one laptop.** Spark then pays for dividing the work without gaining any machines. This says nothing about a cluster or about
+  data that does not fit in memory; neither was tested.
+- **For most models the gap shrinks as the data grows:** Logistic Regression goes from 5.0 times slower to 1.4 times, Naive Bayes from 7.8 to 1.5. K-Means does not follow (8.4 to 9.5).
+- **The SVM is not a clean win for Spark.** scikit-learn's version uses another method, and one thread only. Neither side had finished after 100 steps.
+- **Reading the rows** takes 2.60 s with Spark and 0.20 s without, at 100%. Spark's first fit of each model is slower and is not counted.
+- **Limits:** times vary: one XGBoost run without Spark took 10.05 s instead of about 1 s. One training seed, one laptop, one stream run per model. XGBoost uses one thread in Spark as
+  set up for the six-model experiment (17.39 s); the table gives it all 8.
+
+All runs, errors and settings: [tables](docs/with-without.md). Reports: [stream](docs/results/stream_vs_batch.json),
+[training times](docs/results/training_times.json), [K-Means starts](docs/results/k_means_starts.json).
 
 ## A different network (20-02 reviewed 24 December 2026, 21-02 withdrawn)
 
@@ -513,6 +563,17 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    python src/system_config.py
    ```
 
+   With and without Kafka and Spark (the last three lines run on Windows; keep Kafka stopped and nothing else open while the training is timed):
+
+   ```
+   docker compose run --rm spark python src/prepare_comparison.py
+   docker compose run --rm spark python src/training_times.py
+   docker compose run --rm spark python src/explain_k_means.py
+   docker compose up -d --wait kafka
+   python src/stream_vs_batch.py
+   python src/comparison_tables.py
+   ```
+
 4. Run the live demo:
 
    ```
@@ -564,6 +625,11 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/paper_models.py` | The paper's experiment: its 20 features and six models, with and without the port |
 | `src/explain_port.py` | Shows what the destination port does to the false alarms (diagnosis only) |
 | `src/paper_figures.py` | Draws our Fig. 4 and Fig. 5 and writes the comparison with the paper |
+| `src/prepare_comparison.py` | The shared rows for the comparison with and without Kafka and Spark, and the batch predictions |
+| `src/training_times.py` | Trains the six models with Spark and with scikit-learn, and times both |
+| `src/stream_vs_batch.py` | Sends the same flows through Kafka to each model and compares every prediction with the batch. Runs on Windows |
+| `src/explain_k_means.py` | Shows that the K-Means result depends on its random start (diagnosis only) |
+| `src/comparison_tables.py` | Writes all tables of that comparison to docs/with-without.md |
 | `src/system_config.py` | Writes the machine and software versions to docs/system-config.md |
 | `src/check_repeat.py` | Trains the same models several times to see whether the counts move |
 | `src/cutoffs.py` | Compares the models at equal false positive rates (diagnosis only) |

@@ -91,7 +91,8 @@ class WithWithoutTest(unittest.TestCase):
             stream = {"flows": 80, "attacks": 60, "benign": 20, "flows_per_second": 200, "always_attack": scores,
                       "models": {m: {"batch": scores, "stream": scores, "different_predictions": 0,
                                      "delay_seconds": {"median": 1, "95th_percentile": 1, "largest": 2}} for m in MODELS}}
-            text = comparison_tables.build({"runs": runs, "stopped": [], "limit_minutes": 30, "differences": tt.DIFFERENCES}, stream)
+            text = comparison_tables.build({"runs": runs, "stopped": [], "limit_minutes": 30, "differences": tt.DIFFERENCES}, stream,
+                                           {"runs": [{"side": "spark", "seed": 42, "cost": 5, **scores}]})
             for block in text.split("\n\n"):  # every row of a table has as many cells as its head
                 self.assertEqual(len({line.count("|") for line in block.strip().splitlines() if line.startswith("|")} or {0}), 1, block)
 
