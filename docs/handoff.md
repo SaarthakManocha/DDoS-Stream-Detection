@@ -2,6 +2,19 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-25: checkpoint-e83ae5 answered, T16 done, needs your review
+checkpoint-e83ae5 had no --hold. Repeats happen without forcing; the sentence is in README, marked as a practice run. Its kill came right after a
+batch was saved, on a busy laptop, so it does not show how often repeats happen.
+T16: live and offline agree in all 34,743 counts and all 37 alerts. The alert is up 22 to 24 s after the first attack flow at real speed, 5 s of it watermark.
+Tables in progress.md.
+1. The first 10-minute test slowed down after 7 minutes (largest wait 19.8 s). I repeated it once: 6.8 s. README shows both. Is that fair, or do
+   you want more runs before the slides quote a delay?
+2. Both sides share the counting function and the input file, so equality only shows that streaming loses and changes nothing. README says so. Could you
+   recount a few windows from the raw CSV with your own code?
+3. I chose 5 s for the watermark before running. The replay is in time order, so no flow was ever late and a shorter wait would have passed too. Keep 5?
+4. For the slides: "16 s" is the rule offline, "22 to 24 s" is what a viewer sees. I would quote the second and explain the first. Agreed?
+5. The scorer page and the alert page are two programs on the same port. Show one after the other in the demo, or do you want them side by side?
+
 ### 2026-12-25: comparison committed, T14 done, needs your review
 src/compare_rules.py repeats your four rows exactly. T14: three kills lose 0 of 5,000 flows with a fixed checkpoint and 2,288 without.
 Tables in progress.md, report in docs/results/crash_test.json.

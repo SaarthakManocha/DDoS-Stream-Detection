@@ -39,7 +39,7 @@ with and without the window and segment-size columns. Models go to data/models/a
 ## Counting per target (T15)
 Raw CSVs -> src/watch_crowd.py: a Spark window aggregation counts flows per destination address every 10 seconds, then compares each count
 with the address's own calm level and with a limit for the whole network. No model and no feature columns. The counting function
-also runs on a stream (tested on made-up rows); it is not part of the live demo.
+also runs on a stream: see the live alert below.
 
 ## Surviving a crash (T14)
 replay.py gives every flow an ID, because the dataset's own flow_id repeats. With --checkpoint the scorer keeps its place in the topic
@@ -47,6 +47,13 @@ in a fixed folder; with --ledger it writes every scored flow to a file before Sp
 repeat a batch but not lose one. Repeats are removed by flow ID. Together: at least once, made exactly once when counting.
 The demo command does not use them: a kept checkpoint does not fit a new Kafka topic, and the demo starts from a clean broker.
 src/crash_test.py runs on Windows (standard library only) because a container cannot kill its neighbour.
+
+## Live per-target alert (T16)
+src/prepare_alert.py (offline: limit, calm levels, flows to replay) -> src/replay_crowd.py -> Kafka topic "crowd" -> src/live_alert.py -> alert.html.
+The stream calls count_windows() and flag() of watch_crowd.py, so there is one definition of the rule.
+Append mode with a 5-second watermark: Spark gives out each window once, when it is final, so an alert is never taken back. The price is the wait.
+A stream closes a window only when later data arrives, so the replay ends with one marker message whose own window is never counted.
+It is separate from the scorer: other dataset, other topic, no model. Both pages use port 8050, so run one at a time.
 
 ## Models
 Core: Logistic Regression, Random Forest, XGBoost.

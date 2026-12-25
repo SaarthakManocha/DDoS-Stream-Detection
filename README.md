@@ -4,7 +4,7 @@ A Kafka and Spark pipeline that classifies network flows as benign or DDoS attac
 first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
-> **Status, 24 December 2026:** both days of the real dataset, 70.4 million flows, are
+> **Status, 25 December 2026:** both days of the real dataset, 70.4 million flows, are
 > cleaned and sampled. Three models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
@@ -13,6 +13,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > and adding a day of that network to training does not repair attack detection. Counting flows per target address, with no
 > model, catches that network's large HTTP flood within 16 seconds but misses a small UDP flood entirely (one day only).
 > Killed three times in a replay, the scorer loses no flow if it keeps its place in a fixed folder, and 46% if it does not.
+> The per-target count now also runs live and raises its alert 22 to 24 seconds after the flood's first flow (preliminary).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -67,7 +68,8 @@ generates or sends attack traffic.
 | Adding one day of the new network to training | Done on real data: fewer false alarms, but HOIC is missed |
 | Counting flows per target address over time | Done on real data: one day of three could be scored |
 | Crash test: the scorer is killed three times during a replay | Done on real data |
-| Live per-target alert, throughput test | Planned |
+| Live per-target alert | Preliminary, done on real data: same counts and alerts as offline |
+| Throughput test | Planned |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -351,6 +353,8 @@ its own ID, and the scorer writes each scored flow to a file, so every flow can 
 - **Repeats are real, and handled.** Spark marks a batch as done only after it has been saved. A kill between the two makes it score that
   batch again. In the second run the scorer was made to wait 2 seconds in that gap, so that each kill hit it. All 230 repeats got the
   same prediction, and counting each flow ID once removes them.
+  They also happen without that wait: a practice run (1,500 flows, one kill, on a busy laptop, killed right after a batch was saved) scored
+  167 flows twice.
 - **Without a fixed checkpoint 46% of the flows are gone, and nothing says so.** A restarted scorer begins with whatever arrives next. It made
   the same 4 mistakes as the complete runs, so the error count does not show the loss. How much is lost depends on the speed: here about
   25 seconds of traffic per kill.
@@ -358,6 +362,31 @@ its own ID, and the scorer writes each scored flow to a file, so every flow can 
   counts from zero.
 
 Full report: [crash test](docs/results/crash_test.json).
+
+## Live per-target alert (preliminary, 25 December 2026)
+
+The rule from "Counting flows per target" now runs on the stream, with its own live page and no model. Every raw 20-02 flow of the start of
+the HTTP flood is replayed at the speed it was recorded. The limit and the calm levels were computed offline and are loaded from a file.
+
+| Run at real speed | Flows | Spark's counts against the offline run | First alert after the first attack flow | Result after a window's end, median / largest |
+|---|---|---|---|---|
+| Demo, 10:12 to 10:16 | 72,081 | all 13,813 equal, same 12 alerts | 23.0 s | 7.0 / 11.1 s |
+| Test, 10:10 to 10:20 | 197,479 | all 34,743 equal, same 37 alerts | 23.7 s | 6.9 / 19.8 s |
+| The same test repeated | 197,479 | all 34,743 equal, same 37 alerts | 22.4 s | 6.4 / 6.8 s |
+
+- **When the alert comes.** The first attack flow is at 10:13:54, the first flagged window is 10:14:00 to 10:14:10, and the alert is up at
+  10:14:16 or 10:14:17. Offline the rule needs 16 s, the end of that window. Live adds 6 to 8 s: 5 s in which Spark waits for late flows (the
+  watermark), the rest for later data to arrive and the next batch to run.
+- **Does Spark keep up?** Yes, at about 330 flows a second, but not always on time. In the first test results were late from 10:17:20 to the
+  end, by up to 19.8 s, and the replay itself fell 7.6 s behind. The repeat had no such delay, so the likely cause is other work on
+  the laptop. No flow was lost in either. This is not a throughput test: faster input was not tried.
+- **It missed the UDP flood of the same afternoon completely,** 0 of 56 windows, and the page says so.
+- One of the 37 alerts is false: 169.254.169.254, an internal service address, as in the offline run.
+- **Equal counts show that streaming changes nothing, not that the rule is right.** Both sides use the same counting function and the same file.
+  The flows arrive in time order, so the wait for late flows was never put to work.
+- The times are a best case. A flow is sent at its start time, but a real flow recorder reports it only once it ends.
+
+Reports: [demo](docs/results/live_alert_demo.json), [test](docs/results/live_alert_test.json), [repeat](docs/results/live_alert_test_repeat.json).
 
 ## Run it
 
@@ -416,6 +445,23 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    keeps its last numbers until you reload it. If the page fails, the terminal shows the same scores; without the
    `-p` part the demo runs in the terminal only. Stop Kafka afterwards with `docker compose down`.
 
+5. Run the live per-target alert. This needs the 20-02 file of CSE-CIC-IDS2018:
+
+   ```
+   docker compose up -d --wait kafka
+   docker compose run --rm spark python src/prepare_alert.py
+   docker compose run --rm -p 127.0.0.1:8050:8050 spark python src/live_alert.py
+   ```
+
+   The second line is needed once. Open <http://localhost:8050>, wait for `READY`, then in a second terminal:
+
+   ```
+   docker compose run --rm spark python src/replay_crowd.py
+   ```
+
+   It replays 10:12 to 10:16 in 4 minutes; the alert appears after about 2 minutes and 17 seconds. For the full test add
+   `--start 10:10 --end 10:20`. Start `live_alert.py` again before each replay.
+
 **No dataset?** The unit tests use small made-up rows:
 
 ```
@@ -446,6 +492,9 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/stream_score.py` | Scores flows live and reports latency. With `--checkpoint` and `--ledger` it survives a crash |
 | `src/ledger.py` | The file in which the scorer notes every scored flow |
 | `src/crash_test.py` | Kills the scorer during a replay and accounts for every flow. Runs on Windows with plain Python, after `docker compose up -d --wait kafka` |
+| `src/prepare_alert.py` | Saves the limit, the calm levels and the flows to replay for the live alert |
+| `src/live_alert.py`, `src/alert.html` | Counts flows per target on the stream, raises the alert on its own page and compares with the offline run |
+| `src/replay_crowd.py` | Sends the raw 20-02 flows to Kafka at their recorded times |
 | `src/dashboard.py`, `src/dashboard.html` | Live page and simulated block list, started by the scorer |
 | `src/check_env.py`, `src/check_kafka.py` | Environment and Kafka checks |
 | `tests/` | Unit tests and a made-up data generator |

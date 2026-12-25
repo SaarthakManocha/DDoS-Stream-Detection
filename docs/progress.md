@@ -528,3 +528,34 @@ Report: docs/results/crash_test.json.
 - All 34 unit tests pass (10 files).
 
 Next: the chat reviews T14. T16 has not been started.
+
+## 2026-12-25 (Claude Code, thirteenth session)
+Practice run checkpoint-e83ae5: it had no --hold (hold_seconds 0), and 167 flows were scored twice, none lost, no prediction changed. So
+repeats happen without forcing. README says so in one sentence. Two caveats: another crash test ran beside it, which slowed Spark, and that early version of
+the script killed the scorer right after a batch was saved, so the kill was aimed near the gap although the scorer did not wait in it.
+
+T16 done, PRELIMINARY until the chat reviews it. **The live alert matches the offline run in every count and alert.**
+Code committed in dc97cde before the runs. No seed: nothing is random. Speed 1 (real), watermark 5 s, trigger 1 s. Commands:
+`python src/prepare_alert.py`, `python src/live_alert.py --report ...`, `python src/replay_crowd.py` (demo) or with `--start 10:10 --end 10:20` (test).
+Reports: docs/results/live_alert_demo.json, live_alert_test.json, live_alert_test_repeat.json.
+
+| Run at real speed | Flows | Spark's counts against the offline run | First alert after the first attack flow | Result after a window's end, median / largest |
+|---|---|---|---|---|
+| Demo, 10:12 to 10:16 | 72,081 | all 13,813 equal, same 12 alerts | 23.0 s | 7.0 / 11.1 s |
+| Test, 10:10 to 10:20 | 197,479 | all 34,743 equal, same 37 alerts | 23.7 s | 6.9 / 19.8 s |
+| The same test repeated | 197,479 | all 34,743 equal, same 37 alerts | 22.4 s | 6.4 / 6.8 s |
+
+- First alert: 172.31.69.25, 1,445 flows against a limit of 683, window 10:14:00 to 10:14:10, in all runs and offline.
+- Data time from first attack flow to window end: 16 s, as in T15. Wall-clock time to the alert: 22.4 to 23.7 s.
+- Wait after a window ends: 5 s watermark plus 1.4 to 2 s (later data and the next batch). The last window of each replay closes sooner, because the
+  end marker closes it.
+- The 10:13:50 window holds the first 130 flows and is not flagged, live or offline: 36 of 37 attack windows caught in the test, 12 of 13 in the demo.
+- Both replays start on a window boundary, so no window had to be left out. The code leaves out an incomplete first one.
+- Slowdown in the first test: from the 10:17:20 window to the end results came 6.9 to 19.8 s late, a batch took up to 9.8 s, and the replay
+  fell 7.6 s behind. The sender is a separate container, so the whole laptop slowed. The Windows log shows background activity in those minutes. That is a hint,
+  not proof. I repeated the test once to check: largest wait 6.8 s, largest batch 1.2 s. Both are reported.
+- Before the repeat only the page and the report changed: the missed UDP flood moved up under the alert, and each window's wait is now listed.
+- Smoke tests used 09:00 to 09:03, which has no attack, at 3 and 6 times real speed. They are not results.
+- All 38 unit tests pass (11 files, 4 new).
+
+Next: the chat reviews T16. T6 has not been started.
