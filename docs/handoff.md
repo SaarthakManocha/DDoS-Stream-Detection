@@ -2,6 +2,17 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-25: T20, two rules that cannot work as written, noted before any run
+1. "All 8 threads for both": Spark's XGBoost in T17's settings uses one thread (one worker, one CPU per task). The main line gives that one worker 8
+   threads (spark.task.cpus = 8, in a Spark session of its own). T17's setting is timed too, as an extra line.
+2. The same rule for scikit-learn: LinearSVC and GaussianNB can only use one thread, and Logistic Regression is threaded only inside its matrix products. All
+   8 threads are allowed; the table says who cannot use them.
+My choices, also fixed now: "one warm-up fit" is one per model and Spark session, because warming up one algorithm does not warm another. The three runs are three
+rounds over everything, round 2 with the other side first. scikit-learn gets a new process per fit and no warm-up. The scaling is T17's at all three
+sizes. scikit-learn's settings: hinge loss and C = 1 for LinearSVC (it cannot run without a penalty), no penalty for Logistic Regression, tolerance 1e-6 and
+100 steps for both, one start and 20 steps for K-Means. The models without Spark also score the 20,000 flows of the stream, so that "with" and "without" are measured on
+the same flows. The stream runs at 200 flows a second, one run per model. A trial of the whole chain used a small part of 01-12 only.
+
 ### 2026-12-25: T17 done, needs your review
 All six models, both tests, with and without the port. Tables in docs/paper-comparison.md, figures in docs/figures, docs/system-config.md is written.
 No rule had to change. The code was committed (9cc820a) before the run.

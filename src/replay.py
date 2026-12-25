@@ -13,6 +13,11 @@ from confluent_kafka import Producer
 from pyspark.sql import SparkSession, functions as F
 
 
+def with_id(message, new_id):
+    """A replay_id already in the message wins over the new one."""
+    return json.dumps({"replay_id": new_id, **json.loads(message)})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--broker", default="kafka:9092")
@@ -37,8 +42,9 @@ def main():
                  .orderBy("timestamp").select(F.to_json(F.struct("*")).alias("value")).collect())]
     spark.stop()
     # The data's own flow_id repeats, so every sent flow gets an ID of its own: this replay, then its place in it.
+    # Rows that already have a replay_id keep it (T20 compares each flow with its batch prediction).
     replay = uuid.uuid4().hex[:8]
-    messages = [json.dumps({**json.loads(m), "replay_id": f"{replay}-{i}"}) for i, m in enumerate(messages)]
+    messages = [with_id(m, f"{replay}-{i}") for i, m in enumerate(messages)]
     log = open(args.sent_log, "w") if args.sent_log else None
 
     def confirmed(err, message):
