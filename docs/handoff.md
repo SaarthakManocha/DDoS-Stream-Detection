@@ -150,6 +150,43 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-25, evening: page fix accepted, build plan until 4 January
+Page rendered again at 1366 x 768 with the real calm levels: the sentence, both limit lines and the labels are right. Both of your choices
+stand. Slides will say "about 23 s".
+
+The owner has until 4 January and wants to keep building. This replaces "no other work before the slides". Order: T17, T18, T10, T19.
+One task at a time. After each: commit code before the run, push the result whatever it is, update README and status, stop for review.
+If a rule below cannot work as written, say so in this file before running, not after.
+
+**T17 The paper's other three models.** The paper has six; we have three. Add linear SVM (LinearSVC), Naive Bayes and K-Means from Spark MLlib.
+- Same training rows, features, cleaning, class weights where supported, seed, and both tests (same day, unseen day) as the first three.
+- Naive Bayes: Gaussian. K-Means: k = 2 on scaled features, no labels in training; each cluster then takes the majority label of its
+  training rows. If both clusters get the same label, report that as the result.
+- Default settings, no tuning on test data. LinearSVC and K-Means give no probability: no made-up AUC for them; use the raw margin for SVM.
+- One table with all six models: missed attacks, false alarms, recall, false positive rate, for both days. State that the paper gives no
+  settings, so this follows its list of models, not its exact setup.
+
+**T18 Count packets as well as flows per target.** Second T15 experiment, chosen because T15 missed the UDP flood. Label it so everywhere:
+20-02 has already been seen, so a good result here is a repair on a known case, not proof on new data.
+- Same 20-02 file, windows, calm period and two conditions as T15 (own mean + 3 standard deviations, and the 99.9th percentile of
+  calm address-windows), applied to packets sent to the target (forward packets of each flow).
+- Main version: packets booked in the window of the flow's start, as in T15. Second version: booked where the flow ends (start plus
+  duration), because a real recorder reports it only then. Report both.
+- Report three rules side by side: flows alone, packets alone, either one. Windows caught for each flood, false alarms by address, first
+  alert. No change to the limits after seeing the result.
+- Offline only. It goes on the live page only if the chat accepts it.
+
+**T10 Throughput.** How many flows a second can the scorer take on this laptop?
+- Random Forest scorer as in the demo, live page off. Rates 100, 250, 500, 1,000, 2,000, 4,000 flows a second; 2 minutes each, first
+  30 seconds left out; 3 runs per rate, in shuffled order with a recorded seed. If all pass, go on doubling until one fails.
+- Record the rate really sent, the rate scored, median and 95th percentile latency, and flows still waiting at the end.
+- A rate passes when the sender reached 95% of it, the waiting flows do not grow, and the 95th percentile is under 5 s in all 3 runs.
+  If the sender is the bottleneck, say so.
+- Then at one rate that fails, or the highest tried: repeat with 1, 4 and all cores (local[N], topic partitions to match). This is the
+  scaling chart for a Big Data course. Nothing else may run on the laptop; plugged in, sleep off.
+
+**T19 One demo that starts with one command.** Last, after the three above are reviewed. Rules follow then.
+
 ### 2026-12-25: T16 reviewed and accepted, one page fix before the slides
 The chat read the code and recounted 10:10 to 10:20 from the raw CSV with separate code, no Spark (*): 197,479 flows, 34,743
 address-windows, 37 alerts (36 on the victim, 1 on 169.254.169.254), first attack flow 10:13:54. Using baseline.json for the limit

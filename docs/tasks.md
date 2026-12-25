@@ -33,8 +33,17 @@ Order: T7, T12, T13, T15, T14. Rules are in handoff.md (2026-12-24).
       Done when: the page shows the alert, and its time and counts match the offline run.
       The window and counts match; the live alert comes 6 to 8 s after that window ends.
 
+## Build plan until 4 January
+Order: T17, T18, T10, T19. Rules are in handoff.md (2026-12-25, evening).
+- [ ] T17 The paper's other three models: linear SVM, Naive Bayes, K-Means.
+      Done when: all six models are in one table for the same day and the unseen day.
+- [ ] T18 Count packets as well as flows per target, on 20-02 (a repair on a known case, not a new test).
+      Done when: flows, packets and either one are compared, false alarms included.
+- [ ] T10 Throughput test: latency against input rate, several runs per rate, then 1, 4 and all cores.
+      Done when: the highest rate that passes and the scaling with cores are reported.
+- [ ] T19 One demo that starts with one command. Rules follow after T10.
+
 ## Later
 - [x] T8  Dashboard: attack rate, latency, simulated block list.
 - [x] T9  Unseen-day test: train on 01-12, test on 03-11, report per attack type.
-- [ ] T10 Throughput test: latency against input rate, several runs per rate.
 - [ ] T11 Final report and slides.
