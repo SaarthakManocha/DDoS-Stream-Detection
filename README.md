@@ -17,7 +17,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > The paper's own setup, 20 features and six models, is now built as well: four models score 99.5% or more
 > on the unseen day, but Naive Bayes flags 70% of benign flows there and K-Means either misses 82% of the
 > attacks or flags 88% of benign flows, depending on its random start.
-> The same models give the same answers with and without Kafka, and on this one laptop training without Spark is faster for five of the six (preliminary).
+> The same models give the same answers with and without Kafka, and on this one laptop training without Spark is faster for five of the six.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -67,7 +67,7 @@ generates or sends attack traffic.
 | Unseen-day test: train on 01-12, test on 03-11 | Done on real data |
 | XGBoost, on both tests | Done on real data |
 | The paper's 20 features and six models | Done on real data |
-| With and without Kafka and Spark: six models on the stream, training times | Done on real data, preliminary |
+| With and without Kafka and Spark: six models on the stream, training times | Done on real data |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
@@ -211,7 +211,7 @@ fixed before the run. Values in percent.
 - **K-Means with seed 42 finds at most one kind of attack.** On the same day its clusters barely separate the classes: nearly everything is in one, which counts as
   attack by a weighted share of 50.99%. Trained on all of 01-12 it isolates a nearly pure attack group (302,593 attacks, 28 benign), but on 03-11 that is
   almost only LDAP, and it misses 82% of the attacks. **Added after the review:** this is the result of one random start. With other seeds the same
-  model scores 90.72 or 91.34 instead of 25.33, at or below "always attack" ([below](#with-and-without-kafka-and-spark-preliminary)).
+  model scores 90.72 or 91.34 instead of 25.33, at or below "always attack" ([below](#with-and-without-kafka-and-spark)).
 - **The port does not simply give the attack away; for XGBoost it causes false alarms:** 614 instead of 4 on the same day. 610 of them are on ports
   from 49152 up, and all 610 on a port that no benign training flow used. That holds for 77% of the benign test flows in that range (2,148 of 2,795), so chance
   does not explain it: the model most likely learned port numbers. On the unseen day it raises 2,627 instead of 554 false alarms, but misses 351
@@ -238,9 +238,9 @@ fixed before the run. Values in percent.
 Full tables, also without the port and per attack type: [comparison](docs/paper-comparison.md). Same-day matrices:
 [figure](docs/figures/fig4_confusion_same_day.png). Report: [six models](docs/results/paper_models.json). Machine and versions: [system configuration](docs/system-config.md).
 
-## With and without Kafka and Spark (preliminary)
+## With and without Kafka and Spark
 
-Run on 25 December 2026, not yet reviewed. The paper says that accuracy rises by 1 to 7 points with Kafka and Spark, and that Spark shortens training, but not how
+Run and reviewed on 25 December 2026. The paper says that accuracy rises by 1 to 7 points with Kafka and Spark, and that Spark shortens training, but not how
 either was compared. Here both sides use the same rows, scaled features and class weights, and the closest settings. Rules and code were committed first; nothing was tuned.
 
 **Accuracy: Kafka and streaming change nothing.** 20,000 flows of the unseen day (seed 42; 18,231 attacks, 1,769 benign) went through Kafka at 200 a second, once for each saved

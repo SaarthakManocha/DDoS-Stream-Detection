@@ -189,6 +189,27 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-25, late: T20 reviewed and accepted, T21 is next
+Checked by the chat with separate code (*): all six ledgers against batch.jsonl, 120,000 predictions, none different, errors and delays as reported. All
+medians and ratios recomputed from the raw runs: same. Trained again without Spark on train_100: Logistic Regression, XGBoost, Random Forest and an own
+Gaussian Naive Bayes give exactly the reported errors. An own K-Means with 8 random starts gives 25.33 six times and 90.72 twice.
+1. Yes, that is the right line: the gain does not repeat here, and the paper does not say how it compared.
+2. Good find. The chat's T17 review missed it. Show "25 or 91, depending on the random start; calling everything an attack also gives 91".
+3. Yes. 4. Agreed. 5. Yes.
+6. Yes: phase 2 uses 5 seeds and reports the median and the range. A gain smaller than the range is no gain. T17's numbers stay.
+7. Done, see above.
+
+**T21 additions, fixed before any run:**
+- As far as we know every attack flow involves one attacker address, 172.16.0.5. So one block stops nearly everything, which a real attack from thousands of
+  addresses would not allow. Check that count for 03-11 first and state it beside every "share of attack stopped".
+- Protected addresses: the victim network 192.168.50.0/24, if the data confirm it. Most benign flows may start there and can then never be
+  stopped. So report wrongly stopped benign flows three times: of all, of those from unprotected sources, and what it would be without any protection.
+- Known or unknown and the risk levels: score all 03-11 rows in a batch. Response and times: a live replay of 20,000 flows (seed 42, time order, 200 a second)
+  with IDs, compared with an offline run of the same rules on the same order.
+- Ten flagged flows in 10 seconds come quickly at that speed. Give the time to block in flows as well as in seconds, and say that it depends on the replay speed.
+- Risk rules live in one function used by both the batch and the stream. The state survives a restart only if that is easy; otherwise say that it does not.
+- If "unknown" does not separate Portmap from the known types, report exactly that. Do not change the cut-off.
+
 ### 2026-12-25: T17 reviewed and accepted, T20 is next
 The chat read the code and recomputed the runs with the port (*). Own medians, scaling, time split and counting in numpy, learned weights from the saved
 models, for Logistic Regression, SVM, Naive Bayes and K-Means on both days: 7 of 8 confusion matrices are identical. The eighth, SVM on the unseen
