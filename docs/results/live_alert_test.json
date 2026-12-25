@@ -1,0 +1,59 @@
+{
+  "command": "python src/live_alert.py --report docs/results/live_alert_test.json",
+  "date": "2026-12-25",
+  "seed": null,
+  "watermark_seconds": 5,
+  "trigger": "1 second",
+  "replay": {
+    "from": "10:10:00",
+    "to": "10:20:00",
+    "speed": 1,
+    "flows_sent": 197479,
+    "largest_send_delay_s": 7.631
+  },
+  "flows_counted": 197479,
+  "window_end_to_result_data_s": {
+    "median": 6.87,
+    "largest": 19.81
+  },
+  "spark": {
+    "batches_with_flows": 490,
+    "batch_seconds_median": 0.52,
+    "batch_seconds_largest": 9.83,
+    "largest_batch_flows": 3079,
+    "flows_dropped_as_late": 0
+  },
+  "first_alert": {
+    "address": "172.31.69.25",
+    "flows": 1445,
+    "limit": 683.0,
+    "window": "10:14:00 to 10:14:10",
+    "first_attack_flow_data_time": "10:13:54",
+    "raised_at_replay_clock": "10:14:17",
+    "raised_at_wall_clock_utc": "06:42:24",
+    "data_seconds_from_first_attack_to_window_end": 16.0,
+    "wall_seconds_from_first_attack_to_alert": 23.7
+  },
+  "compared_with_offline": {
+    "windows_compared": 60,
+    "address_windows_live": 34743,
+    "address_windows_offline": 34743,
+    "first_window_left_out": false,
+    "only_live": 0,
+    "only_offline": 0,
+    "different_counts": 0,
+    "alerts_live": 37,
+    "alerts_offline": 37,
+    "same_alerts": true,
+    "first_alert_window_live": "10:14:00",
+    "first_alert_window_offline": "10:14:00",
+    "alerted_addresses": [
+      "169.254.169.254",
+      "172.31.69.25"
+    ],
+    "attack_windows": 37,
+    "attack_windows_caught_live": 36,
+    "false_alarms_live": 1,
+    "identical": true
+  }
+}
