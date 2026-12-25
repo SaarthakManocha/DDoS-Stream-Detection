@@ -43,11 +43,20 @@ def main():
         for r in train.groupBy("ports").agg(F.sum(F.col("is_attack")).alias("a"), F.count("*").alias("n")).collect():
             table[r["ports"]].update(train_attack=r["a"], train_benign=r["n"] - r["a"],
                                      benign_share_of_training_range=ratio(r["n"] - r["a"], r["n"]))
+        totals = [sum(t[k] for t in table.values()) for k in ("train_attack", "train_benign")]
+        for t in table.values():  # the models train on weighted rows: both classes have the same total weight
+            attack, normal = t["train_attack"] / totals[0], t["train_benign"] / totals[1]
+            t["weighted_attack_share_of_training_range"] = ratio(attack, attack + normal)
         benign = test.where("is_attack = 0").cache()
         for r in benign.groupBy("ports").count().collect():
             table[r["ports"]]["test_benign"] = r["count"]
         ports_seen = train.where("is_attack = 0").select(PORT).distinct().withColumn("seen", F.lit(1))
-        unseen = benign.join(ports_seen, PORT, "left_anti").count()
+        new_port = benign.join(ports_seen, PORT, "left_anti").groupBy("ports").count().collect()
+        for t in table.values():
+            t["test_benign_port_never_benign_in_training"] = 0
+        for r in new_port:
+            table[r["ports"]]["test_benign_port_never_benign_in_training"] = r["count"]
+        unseen = sum(r["count"] for r in new_port)
         top = {"control_all_benign_test_flows": {"port_never_benign_in_training": unseen, "flows": benign.count()}}
         for model in ("xgboost", "random_forest"):
             for suffix, label in (("", "with_port"), ("_no_port", "without_port")):

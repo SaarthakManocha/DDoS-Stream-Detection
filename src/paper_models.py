@@ -96,7 +96,7 @@ def iterations(name, model):
 
 
 def settings(classifier):
-    return {p.name: v for p, v in sorted(classifier.extractParamMap().items(), key=lambda kv: kv[0].name)
+    return {p.name: "NaN" if v != v else v for p, v in sorted(classifier.extractParamMap().items(), key=lambda kv: kv[0].name)
             if isinstance(v, (bool, int, float, str))}
 
 
