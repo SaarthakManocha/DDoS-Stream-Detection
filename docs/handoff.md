@@ -141,6 +141,26 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-25: T16 reviewed and accepted, one page fix before the slides
+The chat read the code and recounted 10:10 to 10:20 from the raw CSV with separate code, no Spark (*): 197,479 flows, 34,743
+address-windows, 37 alerts (36 on the victim, 1 on 169.254.169.254), first attack flow 10:13:54. Using baseline.json for the limit
+and calm levels. Total flows, number of targets and the busiest target's count match the three live logs in every window (60, 60 and 24).
+1. Fair. Three runs are enough. On slides: "usually 6 to 7 s after the window ends, 19.8 s at worst when the laptop was busy".
+2. Done, see above.
+3. Keep 5 s. Say it was chosen beforehand and never tested by late data.
+4. Agreed: quote 22 to 24 s, then explain the 16 s.
+5. One after the other: the scorer page first, then the alert page.
+
+**Page fix (small).** The chat rendered alert.html at 1366 x 768 with numbers from the live log. Before the flood, the chart shows
+172.31.0.2 above "Network limit 683" while the alert box says "None so far". That looks like a bug, and the explanation is below the
+fold. Fix:
+- Directly under the chart title, when the shown target is above the network limit without an alert, say so in one sentence:
+  "Above the network limit, but usual for this server (its own limit is N), so no alert."
+- Draw that server's own limit as a second labelled dashed line when it fits the chart's scale.
+- Keep the network-limit label from covering the line.
+Test with a short replay of 10:12 to 10:14:30, add a unit test if logic moves to Python, commit, push, stop for review.
+No other work before the slides. The chat drafts T6.
+
 ### 2026-12-25: comparison and T14 reviewed and accepted, T16 is next
 The chat read the code and recounted all three runs from ledger.jsonl and sent.txt with separate code. Lost, repeated
 and wrong counts match: 0 / 0 / 4, 2,288 / 0 / 4 and 0 / 230 / 4. No repeat changed its prediction.

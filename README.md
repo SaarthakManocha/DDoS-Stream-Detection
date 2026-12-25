@@ -13,7 +13,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > and adding a day of that network to training does not repair attack detection. Counting flows per target address, with no
 > model, catches that network's large HTTP flood within 16 seconds but misses a small UDP flood entirely (one day only).
 > Killed three times in a replay, the scorer loses no flow if it keeps its place in a fixed folder, and 46% if it does not.
-> The per-target count now also runs live and raises its alert 22 to 24 seconds after the flood's first flow (preliminary).
+> The per-target count now also runs live and raises its alert 22 to 24 seconds after the flood's first flow.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -68,7 +68,7 @@ generates or sends attack traffic.
 | Adding one day of the new network to training | Done on real data: fewer false alarms, but HOIC is missed |
 | Counting flows per target address over time | Done on real data: one day of three could be scored |
 | Crash test: the scorer is killed three times during a replay | Done on real data |
-| Live per-target alert | Preliminary, done on real data: same counts and alerts as offline |
+| Live per-target alert | Done on real data: same counts and alerts as offline |
 | Throughput test | Planned |
 
 ## Same-day results (reviewed 24 December 2026)
@@ -363,7 +363,7 @@ its own ID, and the scorer writes each scored flow to a file, so every flow can 
 
 Full report: [crash test](docs/results/crash_test.json).
 
-## Live per-target alert (preliminary, 25 December 2026)
+## Live per-target alert (reviewed 25 December 2026)
 
 The rule from "Counting flows per target" now runs on the stream, with its own live page and no model. Every raw 20-02 flow of the start of
 the HTTP flood is replayed at the speed it was recorded. The limit and the calm levels were computed offline and are loaded from a file.
