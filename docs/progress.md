@@ -593,6 +593,8 @@ Reports: docs/results/paper_models.json and paper_models_port.json. All tables: 
 - "Always attack" has the same counts as in T4 and T9, so the test rows are the same.
 - The scores come from the saved models, loaded again and run on the raw test rows. T20 can stream exactly these.
 - With the port XGBoost raises more false alarms on both days, but misses fewer attacks. Random Forest raises more on the same day and fewer on the unseen day. explain_port.py was added after the scores were seen, as a diagnosis; it trains nothing.
+  Its first runs came before its commit. It was then extended with a fairer control, committed (4ea03ac) and run again; the report is from that run.
+- One setting in paper_models.json was a bare NaN, which is not valid JSON. It is now the text "NaN"; no result was touched.
 - SVM and Logistic Regression used all 100 allowed steps in every run.
 - matplotlib 3.9.4 was added to the image, for the figures. The image was rebuilt before the run.
 - 7 new unit tests; all 46 pass (12 files). They and a trial on made-up rows ran before the real run.

@@ -205,14 +205,24 @@ fixed before the run. Values in percent.
   flagging 70% of the benign flows.
 - **The paper's ranking does not repeat.** It puts XGBoost first and Logistic Regression last. Here, on the unseen day, Logistic Regression has the best accuracy and balanced
   accuracy, closely followed by the linear SVM. XGBoost still misses the fewest attacks (351).
-- **K-Means does not find the attacks.** On the same day it puts nearly everything into one cluster, which counts as attack by a weighted share of 50.99%.
-  Trained on all of 01-12, the split and the names change, and it misses 82% of the attacks of the unseen day.
-- **The port does not simply give the attack away; for XGBoost it causes false alarms.** With it, XGBoost raises 614 instead of 4 false alarms on the same day. All 614 use a
-  destination port that no benign training flow used, although only 2,171 of the 17,059 benign test flows do. In training,
-  97% of the flows to ports from 49152 up are attacks, so the model most likely learned port numbers. On the unseen day it has 2,627 instead of 554 false alarms, but misses 351
-  instead of 730 attacks. SVM and Logistic Regression raise fewer false alarms with the port on both days, Random Forest only on the unseen day ([diagnosis](docs/results/paper_models_port.json), made after the scores were seen).
-- **Fewer features cost something.** With all usable columns and no port (tables above), the unseen day had 368 false alarms and 351 missed attacks for Logistic
-  Regression, and 1,174 and 66 for XGBoost. The paper's 20 give 500 and 796, and 2,627 and 351.
+- **K-Means finds at most one kind of attack.** On the same day its clusters barely separate the classes: nearly everything is in one, which counts as
+  attack by a weighted share of 50.99%. Trained on all of 01-12 it isolates a nearly pure attack group (302,593 attacks, 28 benign), but on 03-11 that is
+  almost only LDAP, and it misses 82% of the attacks.
+- **The port does not simply give the attack away; for XGBoost it causes false alarms:** 614 instead of 4 on the same day. 610 of them are on ports
+  from 49152 up, and all 610 on a port that no benign training flow used. That holds for 77% of the benign test flows in that range (2,148 of 2,795), so chance
+  does not explain it: the model most likely learned port numbers. On the unseen day it raises 2,627 instead of 554 false alarms, but misses 351
+  instead of 730 attacks. SVM and Logistic Regression raise fewer false alarms with the port on both days, Random Forest only on the unseen day
+  ([diagnosis](docs/results/paper_models_port.json), made after the scores were seen).
+- **Fewer features cost something, but not everywhere.** Unseen day, both without the port, false alarms / missed attacks:
+
+  | Model | All usable columns (tables above) | The paper's features without the port (19) |
+  |---|---|---|
+  | Logistic Regression | 368 / 351 | 1,270 / 1,038 |
+  | Random Forest | 866 / 1,351 | 3,729 / 1,527 |
+  | XGBoost | 1,174 / 66 | 554 / 730 |
+
+  Logistic Regression and Random Forest get worse on both counts. XGBoost halves its false alarms and misses eleven times as many attacks. The input is now also
+  scaled, so the feature list is not the only difference.
 - **WebDDoS stays weak** (132 test flows): recall 89% for XGBoost, 46% for Random Forest, under 1% for SVM and Logistic Regression.
 - **Limits:** attacks were downsampled, so accuracy, precision and F1 depend on the sample. SVM and Logistic Regression stopped at the fixed limit of 100 steps before they
   had fully settled. One seed. The SVM is linear; the paper does not say which kind it used.

@@ -17,7 +17,7 @@
       "force_repartition": false,
       "labelCol": "is_attack",
       "launch_tracker_on_driver": true,
-      "missing": NaN,
+      "missing": "NaN",
       "n_estimators": 100,
       "num_workers": 1,
       "predictionCol": "prediction",
