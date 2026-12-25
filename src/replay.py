@@ -4,8 +4,10 @@ Run: docker compose run --rm spark python src/replay.py --rate 200 --rows 5000
 This sends rows from a file to the local broker. It creates no network attack traffic.
 """
 import argparse
+import json
 import os
 import time
+import uuid
 
 from confluent_kafka import Producer
 from pyspark.sql import SparkSession, functions as F
@@ -20,6 +22,7 @@ def main():
     ap.add_argument("--rate", type=float, default=200, help="flows per second")
     ap.add_argument("--rows", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--sent-log", help="write the ID of every flow Kafka has confirmed to this file")
     args = ap.parse_args()
     if not os.path.isdir(args.data):
         raise SystemExit(f"No test rows at {args.data}; run src/train.py first")
@@ -33,13 +36,23 @@ def main():
                 (spark.read.parquet(args.data).orderBy(F.rand(args.seed)).limit(args.rows)
                  .orderBy("timestamp").select(F.to_json(F.struct("*")).alias("value")).collect())]
     spark.stop()
+    # The data's own flow_id repeats, so every sent flow gets an ID of its own: this replay, then its place in it.
+    replay = uuid.uuid4().hex[:8]
+    messages = [json.dumps({**json.loads(m), "replay_id": f"{replay}-{i}"}) for i, m in enumerate(messages)]
+    log = open(args.sent_log, "w") if args.sent_log else None
+
+    def confirmed(err, message):
+        if err:
+            failed.append(err)
+        elif log:
+            print(json.loads(message.value())["replay_id"], file=log, flush=True)
 
     failed = []
     producer = Producer({"bootstrap.servers": args.broker, "linger.ms": 5})
     start = time.time()
     for i, value in enumerate(messages):
         time.sleep(max(0.0, start + i / args.rate - time.time()))
-        producer.produce(args.topic, value, on_delivery=lambda err, _: err and failed.append(err))
+        producer.produce(args.topic, value, on_delivery=confirmed)
         producer.poll(0)
     unsent = producer.flush(30)
     if failed or unsent:

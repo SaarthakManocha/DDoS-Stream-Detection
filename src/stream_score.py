@@ -4,6 +4,11 @@ Run: docker compose up -d --wait kafka
      docker compose run --rm -p 127.0.0.1:8050:8050 spark python src/stream_score.py
 Live page: http://localhost:8050 (needs the -p part; the terminal output works without it).
 Waits up to --wait seconds for the first flow, then stops after --idle seconds without one.
+
+To survive a crash, give it --checkpoint (a fixed folder where Spark keeps its place in the topic) and
+--ledger (a file with every scored flow). Started again with the same two, it continues where it stopped.
+Spark may then repeat the last batch: the ledger keeps both copies, the totals count a flow once.
+Use a new checkpoint folder for a new Kafka topic. Without --checkpoint a restart sees only new flows.
 """
 import argparse
 import os
@@ -18,6 +23,7 @@ from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import DoubleType, IntegerType, StringType, StructField, StructType
 
 import dashboard
+import ledger
 
 
 def ensure_topic(broker, topic):
@@ -41,6 +47,10 @@ def main():
     ap.add_argument("--idle", type=int, default=60)
     ap.add_argument("--driver-memory", default="2g")
     ap.add_argument("--port", type=int, default=8050, help="port of the live page; 0 turns it off")
+    ap.add_argument("--checkpoint", help="fixed folder, so that a restart continues where the last run stopped")
+    ap.add_argument("--ledger", help="append every scored flow to this file")
+    ap.add_argument("--hold", type=float, default=0,
+                    help="crash test only: seconds to wait between saving a batch and letting Spark mark it done")
     args = ap.parse_args()
     if not os.path.isdir(args.model):
         raise SystemExit(f"No saved model at {args.model}; run src/train.py first")
@@ -62,7 +72,7 @@ def main():
     model = PipelineModel.load(args.model)
     features = model.stages[0].getInputCols()  # the imputer lists the columns used in training
     schema = StructType([StructField(c, DoubleType()) for c in features]
-                        + [StructField(c, StringType()) for c in ("source_ip", "attack")]
+                        + [StructField(c, StringType()) for c in ("source_ip", "attack", "replay_id")]
                         + [StructField("is_attack", IntegerType())])
     flows = (spark.readStream.format("kafka")
              .option("kafka.bootstrap.servers", args.broker).option("subscribe", args.topic)
@@ -70,9 +80,10 @@ def main():
              .select(F.from_json(F.col("value").cast("string"), schema).alias("f"),
                      F.col("timestamp").alias("sent"))
              .select("f.*", "sent"))
-    scored = model.transform(flows).select("sent", "source_ip", "attack", "is_attack", "prediction")
+    scored = model.transform(flows).select("sent", "source_ip", "attack", "is_attack", "prediction", "replay_id")
 
     state = {"last": time.time()}
+    seen = ledger.open_for_append(args.ledger) if args.ledger else set()
 
     def report(batch, batch_id):
         rows = batch.collect()  # one small batch, not the whole stream
@@ -80,6 +91,19 @@ def main():
             return
         # From the producer sending a flow to its prediction being available here.
         now = time.time()
+        if args.ledger:
+            ledger.append(args.ledger, [(r["replay_id"], batch_id, r["is_attack"], r["prediction"],
+                                         round(now - r["sent"].timestamp(), 3)) for r in rows])
+            time.sleep(args.hold)
+            repeats = [r for r in rows if r["replay_id"] in seen]
+            rows = [r for r in rows if r["replay_id"] not in seen]
+            seen.update(r["replay_id"] for r in rows)
+            if repeats:
+                print(f"batch {batch_id:>4} | {len(repeats)} flows were scored before the restart, not counted again",
+                      flush=True)
+            if not rows:
+                state["last"] = now
+                return
         waits = sorted(now - r["sent"].timestamp() for r in rows)
         flagged, missed, false_alarms = totals.add(
             [(r["source_ip"], r["is_attack"], r["prediction"]) for r in rows], waits, now)
@@ -91,7 +115,7 @@ def main():
               f" (truth: {r['attack']})", flush=True)
 
     query = (scored.writeStream.foreachBatch(report)
-             .option("checkpointLocation", tempfile.mkdtemp())
+             .option("checkpointLocation", args.checkpoint or tempfile.mkdtemp())
              .trigger(processingTime=args.trigger).start())
     # "latest" is fixed when the first trigger runs; flows sent before that would be missed.
     while query.isActive and query.lastProgress is None:
