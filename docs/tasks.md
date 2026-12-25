@@ -14,7 +14,6 @@
       benign recall and false positive rate, next to an "always attack" baseline.
 - [x] T5 (stretch) Replay into Kafka, score with Spark Structured Streaming.
       Done when: predictions print live from a clean start.
-- [ ] T6 Progress slides (content from the chat).
 
 ## Extension: does it survive a new network and a crash?
 Order: T7, T12, T13, T15, T14. Rules are in handoff.md (2026-12-24).
@@ -33,17 +32,27 @@ Order: T7, T12, T13, T15, T14. Rules are in handoff.md (2026-12-24).
       Done when: the page shows the alert, and its time and counts match the offline run.
       The window and counts match; the live alert comes 6 to 8 s after that window ends.
 
-## Build plan until 4 January
-Order: T17, T18, T10, T19. Rules are in handoff.md (2026-12-25, evening).
-- [ ] T17 The paper's other three models: linear SVM, Naive Bayes, K-Means.
-      Done when: all six models are in one table for the same day and the unseen day.
-- [ ] T18 Count packets as well as flows per target, on 20-02 (a repair on a known case, not a new test).
-      Done when: flows, packets and either one are compared, false alarms included.
-- [ ] T10 Throughput test: latency against input rate, several runs per rate, then 1, 4 and all cores.
-      Done when: the highest rate that passes and the scaling with cores are reported.
-- [ ] T19 One demo that starts with one command. Rules follow after T10.
+## Phase 1: build the paper completely
+Order as listed. Rules are in handoff.md (2026-12-25, night). Finished when every row of paper-coverage.md is done.
+- [ ] T17 The paper's 20 features and six models, its metrics and figures, and docs/system-config.md.
+      Done when: all six models are in one table for the same day and the unseen day, beside the paper's Table 4.
+- [ ] T20 With and without Kafka and Spark: all six models on the live stream, and training time against scikit-learn.
+      Done when: batch and stream predictions are compared flow by flow, and training times are in one table.
+- [ ] T21 Normal, known or unknown; low, medium or high risk; simulated response.
+      Done when: time to block and the shares of attack and benign flows stopped are reported.
+- [ ] T22 Hadoop storage (HDFS) between preprocessing and training.
+      Done when: training from HDFS gives the same results as from local files.
+- [ ] T10 Throughput, queue length and scaling with threads.
+      Done when: the highest rate that passes, the check of Little's law and the scaling are reported.
+- [ ] T19 The complete system starts with one command. Tag `paper-complete`.
 
-## Later
+## Phase 2: improve the algorithms (after phase 1)
+- [ ] Choose the improvements and fix their rules. T18, packets per target, is one candidate.
+
+## Phase 3: the owner's research paper
+- [ ] T11 Paper for the faculty: setup, system configuration, results tables, inferences, improvements over the original. The chat writes it.
+- [ ] T6 Slides (content from the chat).
+
+## Done earlier
 - [x] T8  Dashboard: attack rate, latency, simulated block list.
 - [x] T9  Unseen-day test: train on 01-12, test on 03-11, report per attack type.
-- [ ] T11 Final report and slides.

@@ -4,13 +4,17 @@ Solo sixth-semester Big Data Analytics project (CBIT Hyderabad). A Kafka + Spark
 pipeline that classifies network flows as benign or attack, built around
 docs/reference/base-paper.pdf and then extended.
 Faculty expects a presentation and a working demo of high quality.
-College reopens 4 January 2027; visible progress is expected then, not the finished project.
+College reopens 4 January 2027.
+
+Three phases, in this order: build the paper completely (docs/paper-coverage.md), improve the algorithms,
+write the owner's research paper. Do not start a phase before the one before it is finished.
 
 ## Read before starting
 1. docs/progress.md    - where things stand
 2. docs/tasks.md       - what to do next, with done-when checks
 3. docs/architecture.md, docs/dataset.md
-4. docs/paper-notes.md - the paper's numbers are unreliable; never use them as targets
+4. docs/paper-coverage.md - every part of the paper and whether it is built
+5. docs/paper-notes.md - the paper's numbers are unreliable; never use them as targets
 
 ## Division of work
 - Claude Code (you): all code, builds, runs, tests.

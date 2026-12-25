@@ -150,42 +150,75 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-25, night: the plan in three phases (replaces every earlier order of tasks)
+The owner decided: (1) build the paper completely, (2) then improve the algorithms, (3) then write his own research paper for his faculty:
+setup, system configuration, results tables, inferences, improvements over the original.
+docs/paper-coverage.md lists all 20 parts of the paper and decides when phase 1 is finished. Tick its rows as tasks pass review.
+Order in phase 1: T17, T20, T21, T22, T10, T19. T18 (packets per target) moves to phase 2.
+One task at a time: commit code before the run, push the result whatever it is, update README, paper-coverage.md and status, stop for review.
+If a rule cannot work as written, say so here before running. Do not start phase 2 work early. Earlier results stay as they are.
+
+**T17 The paper's experiment: 20 features, six models.**
+- Features: exactly the 20 of Table 3, Destination Port included. Median imputation, then StandardScaler (mean 0, deviation 1), fitted on
+  training rows only. Same scaled input for all six models.
+- Models: XGBoost, Random Forest, Logistic Regression (settings as now), LinearSVC (maxIter 100), Naive Bayes (gaussian), K-Means (k = 2).
+  Seed 42. Class weights as now for the five that learn from labels. K-Means sees no labels or weights; each cluster is then named after the class with
+  the larger class-weighted share of its training rows. If both get the same name, that is the result.
+- No tuning. Same day (70/30 by time, as now) and unseen day (train 01-12, test 03-11).
+- Report per model and test: confusion matrix, accuracy, precision, recall, specificity, F1, false positive and false negative rate. Beside
+  accuracy show balanced accuracy and "always attack", since most rows are attacks.
+- Draw our versions of Fig. 4 and Fig. 5 with a script: docs/figures/, PNG, 200 dpi. Beside our table show the paper's Table 4 as printed,
+  labelled "reported by the paper, other data sample, not directly comparable".
+- The port may give the attack away. Run once more without it and report both; the version with the port is the paper's setup.
+- Add docs/system-config.md, written by a script: CPU, cores, RAM, OS, Docker memory limit, versions of Spark, Kafka, Java, Python,
+  XGBoost, scikit-learn, and the Spark settings used. Phase 3 needs it.
+
+**T20 With and without Kafka and Spark.** The paper says accuracy rises by 1 to 7 points with them and does not describe the comparison.
+- Stream: 20,000 unseen-day test flows, seed 42, sent through Kafka and scored by each of the six saved T17 models. Compare each
+  prediction by flow ID with the batch result of the same model. Report accuracy both ways, differing predictions, and median and largest delay.
+- Without Spark: train the same six models with scikit-learn and xgboost on the same rows, scaled features and closest settings (list the
+  differences). Report accuracy and training time at 10%, 50% and 100% of the training rows, 3 runs each, against Spark. Report it also if
+  the version without Spark is faster.
+
+**T21 Risk levels and response, simulated.** The paper gives stages but no numbers, so these are our choices, fixed now:
+- Detection: Random Forest from T17, trained on 01-12. Known or unknown: a second Random Forest names the attack type (01-12 types). Its highest class
+  probability below a cut-off means "unknown". The cut-off is the 5th percentile of that value on correctly named attack flows in the last 30% of 01-12,
+  with the type model trained on the first 70%. Never set it on 03-11.
+- Real test of "unknown": Portmap occurs only on 03-11. Report how often it and each known type is called unknown.
+- Low: attack probability 0.3 to 0.5. Allow and watch. Medium: 0.5 or more, known type, fewer than 10 flagged flows from that source in the
+  last 10 s of replay. Log and rate-limit. High: 0.5 or more and unknown, or 10 or more flagged flows from that source. Block.
+- Rate limit: pass 1 flow in 10 from that source for 60 s. Block: pass none for 60 s. Both only count what would have been stopped. Protected
+  addresses, the victim's own network, are never limited or blocked, because some attack flows are recorded in reverse.
+- Report on a live replay of 03-11 flows: flows per class and risk level, time from a source's first attack flow to its block (seconds and flows),
+  share of attack flows stopped, share of benign flows wrongly stopped. Show class, risk and action on the live page.
+- Always write "simulated". Replayed traffic does not react to being blocked.
+
+**T22 Hadoop storage.** Fig. 3 shows Hadoop between preprocessing and training; the text never mentions it.
+- One name node and one data node in Docker Compose under their own profile, so other commands do not start them. Pin the image. Localhost
+  ports only. One copy of each block: say so.
+- Put data/processed on HDFS, train T17's models from hdfs://, save them there. Done when the results equal those from local files.
+- Record reading time from HDFS and from disk. Expect no gain on one laptop. Stop it when not in use: 16 GB RAM.
+
+**T10 Throughput and queue.**
+- Random Forest from T17, live page off. Rates 100, 250, 500, 1,000, 2,000, 4,000 flows a second, 2 minutes each, first 30 s left out, 3 runs per
+  rate, order shuffled with a recorded seed. If all pass, go on doubling until one fails.
+- Record the rate really sent, the rate scored, median and 95th percentile delay, and flows waiting in Kafka once a second.
+- A rate passes when the sender reached 95% of it, the waiting flows do not grow and the 95th percentile is under 5 s in all 3 runs. If the
+  sender is the bottleneck, say so.
+- Little's law (Eq. 3): for each passing rate compare the mean number of flows in the system with arrival rate times mean time in the system.
+- Then, at the lowest failing rate, repeat with 1, 4 and 8 Spark threads and as many partitions. Laptop plugged in, nothing else running.
+
+**T19 The complete system with one command.** Rules follow after T10. Then tag the commit `paper-complete`: phase 2 is measured against it.
+
+**Phase 2, decided after phase 1.** Baseline: T17's results. Candidates: tuned models, combining models, fewer false alarms on
+the unseen day, training over time, packets per target (T18), the other network. All tuning on 01-12 only. 03-11 has been seen often, so
+say so when reporting on it.
+
 ### 2026-12-25, evening: page fix accepted, build plan until 4 January
 Page rendered again at 1366 x 768 with the real calm levels: the sentence, both limit lines and the labels are right. Both of your choices
 stand. Slides will say "about 23 s".
 
-The owner has until 4 January and wants to keep building. This replaces "no other work before the slides". Order: T17, T18, T10, T19.
-One task at a time. After each: commit code before the run, push the result whatever it is, update README and status, stop for review.
-If a rule below cannot work as written, say so in this file before running, not after.
-
-**T17 The paper's other three models.** The paper has six; we have three. Add linear SVM (LinearSVC), Naive Bayes and K-Means from Spark MLlib.
-- Same training rows, features, cleaning, class weights where supported, seed, and both tests (same day, unseen day) as the first three.
-- Naive Bayes: Gaussian. K-Means: k = 2 on scaled features, no labels in training; each cluster then takes the majority label of its
-  training rows. If both clusters get the same label, report that as the result.
-- Default settings, no tuning on test data. LinearSVC and K-Means give no probability: no made-up AUC for them; use the raw margin for SVM.
-- One table with all six models: missed attacks, false alarms, recall, false positive rate, for both days. State that the paper gives no
-  settings, so this follows its list of models, not its exact setup.
-
-**T18 Count packets as well as flows per target.** Second T15 experiment, chosen because T15 missed the UDP flood. Label it so everywhere:
-20-02 has already been seen, so a good result here is a repair on a known case, not proof on new data.
-- Same 20-02 file, windows, calm period and two conditions as T15 (own mean + 3 standard deviations, and the 99.9th percentile of
-  calm address-windows), applied to packets sent to the target (forward packets of each flow).
-- Main version: packets booked in the window of the flow's start, as in T15. Second version: booked where the flow ends (start plus
-  duration), because a real recorder reports it only then. Report both.
-- Report three rules side by side: flows alone, packets alone, either one. Windows caught for each flood, false alarms by address, first
-  alert. No change to the limits after seeing the result.
-- Offline only. It goes on the live page only if the chat accepts it.
-
-**T10 Throughput.** How many flows a second can the scorer take on this laptop?
-- Random Forest scorer as in the demo, live page off. Rates 100, 250, 500, 1,000, 2,000, 4,000 flows a second; 2 minutes each, first
-  30 seconds left out; 3 runs per rate, in shuffled order with a recorded seed. If all pass, go on doubling until one fails.
-- Record the rate really sent, the rate scored, median and 95th percentile latency, and flows still waiting at the end.
-- A rate passes when the sender reached 95% of it, the waiting flows do not grow, and the 95th percentile is under 5 s in all 3 runs.
-  If the sender is the bottleneck, say so.
-- Then at one rate that fails, or the highest tried: repeat with 1, 4 and all cores (local[N], topic partitions to match). This is the
-  scaling chart for a Big Data course. Nothing else may run on the laptop; plugged in, sleep off.
-
-**T19 One demo that starts with one command.** Last, after the three above are reviewed. Rules follow then.
+The build plan that stood here is replaced by the entry above.
 
 ### 2026-12-25: T16 reviewed and accepted, one page fix before the slides
 The chat read the code and recounted 10:10 to 10:20 from the raw CSV with separate code, no Spark (*): 197,479 flows, 34,743
