@@ -1,0 +1,200 @@
+{
+ "command": "python src/train_types.py",
+ "date": "2026-12-26",
+ "seed": 42,
+ "types": [
+  "dns",
+  "ldap",
+  "mssql",
+  "netbios",
+  "ntp",
+  "snmp",
+  "ssdp",
+  "syn",
+  "tftp",
+  "udp",
+  "udplag",
+  "webddos"
+ ],
+ "cutoff": 0.48075124038521083,
+ "train_flows": 770060,
+ "test_flows": 330030,
+ "named_correctly": 0.6871,
+ "test_on_last_30_percent": {
+  "dns": {
+   "flows": 29943,
+   "named_correctly": 0.2661,
+   "called_unknown": 0.1408,
+   "names_given": {
+    "ldap": 16159,
+    "dns": 7969,
+    "snmp": 3920,
+    "mssql": 1252,
+    "netbios": 425,
+    "udp": 127,
+    "ssdp": 66,
+    "udplag": 9,
+    "ntp": 8,
+    "webddos": 4,
+    "tftp": 2,
+    "syn": 2
+   }
+  },
+  "ldap": {
+   "flows": 30144,
+   "named_correctly": 0.6411,
+   "called_unknown": 0.0537,
+   "names_given": {
+    "ldap": 19326,
+    "snmp": 7983,
+    "dns": 2542,
+    "mssql": 289,
+    "webddos": 3,
+    "ntp": 1
+   }
+  },
+  "mssql": {
+   "flows": 29881,
+   "named_correctly": 0.9523,
+   "called_unknown": 0.014,
+   "names_given": {
+    "mssql": 28457,
+    "snmp": 588,
+    "ldap": 376,
+    "udp": 187,
+    "ntp": 124,
+    "dns": 73,
+    "tftp": 38,
+    "ssdp": 34,
+    "udplag": 4
+   }
+  },
+  "netbios": {
+   "flows": 29989,
+   "named_correctly": 0.9977,
+   "called_unknown": 0.0009,
+   "names_given": {
+    "netbios": 29921,
+    "dns": 25,
+    "udp": 22,
+    "mssql": 9,
+    "syn": 7,
+    "ntp": 3,
+    "webddos": 1,
+    "ssdp": 1
+   }
+  },
+  "ntp": {
+   "flows": 30246,
+   "named_correctly": 0.9921,
+   "called_unknown": 0.005,
+   "names_given": {
+    "ntp": 30008,
+    "dns": 112,
+    "netbios": 82,
+    "udp": 17,
+    "webddos": 13,
+    "udplag": 9,
+    "ssdp": 2,
+    "syn": 2,
+    "ldap": 1
+   }
+  },
+  "snmp": {
+   "flows": 29846,
+   "named_correctly": 0.7681,
+   "called_unknown": 0.132,
+   "names_given": {
+    "snmp": 22925,
+    "dns": 2933,
+    "ldap": 2924,
+    "mssql": 1057,
+    "udplag": 3,
+    "syn": 2,
+    "tftp": 1,
+    "webddos": 1
+   }
+  },
+  "ssdp": {
+   "flows": 29920,
+   "named_correctly": 0.0657,
+   "called_unknown": 0.2121,
+   "names_given": {
+    "udp": 27285,
+    "ssdp": 1967,
+    "mssql": 594,
+    "udplag": 30,
+    "dns": 19,
+    "snmp": 11,
+    "netbios": 6,
+    "ldap": 4,
+    "webddos": 1,
+    "syn": 1,
+    "tftp": 1,
+    "ntp": 1
+   }
+  },
+  "syn": {
+   "flows": 29814,
+   "named_correctly": 0.9924,
+   "called_unknown": 0.0012,
+   "names_given": {
+    "syn": 29586,
+    "udplag": 203,
+    "dns": 21,
+    "ntp": 3,
+    "snmp": 1
+   }
+  },
+  "tftp": {
+   "flows": 30007,
+   "named_correctly": 0.9985,
+   "called_unknown": 0.001,
+   "names_given": {
+    "tftp": 29961,
+    "ntp": 14,
+    "udplag": 14,
+    "webddos": 13,
+    "snmp": 3,
+    "ssdp": 1,
+    "mssql": 1
+   }
+  },
+  "udp": {
+   "flows": 30090,
+   "named_correctly": 0.8699,
+   "called_unknown": 0.2274,
+   "names_given": {
+    "udp": 26174,
+    "ssdp": 3343,
+    "mssql": 426,
+    "udplag": 112,
+    "dns": 29,
+    "syn": 2,
+    "ntp": 2,
+    "netbios": 1,
+    "tftp": 1
+   }
+  },
+  "udplag": {
+   "flows": 30018,
+   "named_correctly": 0.0115,
+   "called_unknown": 0.0004,
+   "names_given": {
+    "syn": 29673,
+    "udplag": 345
+   }
+  },
+  "webddos": {
+   "flows": 132,
+   "named_correctly": 0.9242,
+   "called_unknown": 0.2348,
+   "names_given": {
+    "webddos": 122,
+    "udplag": 8,
+    "ntp": 1,
+    "ssdp": 1
+   }
+  }
+ }
+}
