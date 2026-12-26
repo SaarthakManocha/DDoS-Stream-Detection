@@ -1,6 +1,6 @@
 # System configuration
 
-Written by `python src/system_config.py` on 2026-12-25. Do not edit by hand.
+Written by `python src/system_config.py` on 2026-12-26. Do not edit by hand.
 One laptop, one Kafka broker, Spark in local mode: a single-node setup, not a cluster.
 
 ## Laptop
@@ -37,6 +37,18 @@ One laptop, one Kafka broker, Spark in local mode: a single-node setup, not a cl
 | confluent-kafka | 2.6.1 |
 | matplotlib | 3.9.4 |
 | System of the Spark image | Debian GNU/Linux 12 (bookworm) |
+
+## Hadoop storage (T22)
+
+Read from docs/results/hdfs_storage.json. Runs only when started by name; see docker-compose.yml.
+
+| Item | Value |
+|---|---|
+| Hadoop (HDFS) | 3.3.6 |
+| Name nodes / data nodes | 1 / 1 |
+| Heap limit, name node / data node | 256m / 256m |
+| Copies of each block | 1 |
+| Block size | 128 MiB |
 
 ## Spark settings of the six-model experiment (T17)
 

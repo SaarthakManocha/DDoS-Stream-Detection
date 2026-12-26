@@ -1,0 +1,1141 @@
+{
+ "store": {
+  "command": "python src/hdfs_storage.py store",
+  "date": "2026-12-26",
+  "minutes": 1.7,
+  "files": 268,
+  "parquet_files": 266,
+  "bytes": 127644191,
+  "largest_file_bytes": 4820982,
+  "block_size_bytes": 134217728,
+  "files_with_another_checksum": 0,
+  "copies_of_each_block": [
+   1
+  ],
+  "upload_seconds": 63.62,
+  "hdfs": {
+   "version": "3.3.6",
+   "name_node_started": 1798270054896,
+   "files_and_folders": 462,
+   "blocks": 316,
+   "missing_blocks": 0,
+   "blocks_short_of_copies": 0,
+   "bytes_used": 130688282,
+   "namenode": {
+    "heap_limit": [
+     "-Xmx256m"
+    ],
+    "heap_used_mb": 75
+   },
+   "datanode": {
+    "heap_limit": [
+     "-Xmx256m"
+    ],
+    "heap_used_mb": 83
+   }
+  }
+ },
+ "read": {
+  "command": "python src/hdfs_storage.py read",
+  "date": "2026-12-26",
+  "minutes": 0.8,
+  "rows": 1156953,
+  "warm_up_seconds": {
+   "container_disk": 7.32,
+   "hdfs": 2.888,
+   "project_folder": 7.412
+  },
+  "seconds": {
+   "container_disk": [
+    0.942,
+    0.746,
+    0.758
+   ],
+   "hdfs": [
+    1.662,
+    1.371,
+    1.25
+   ],
+   "project_folder": [
+    6.334,
+    6.346,
+    6.188
+   ]
+  },
+  "median_seconds": {
+   "container_disk": 0.758,
+   "hdfs": 1.371,
+   "project_folder": 6.334
+  }
+ },
+ "train": {
+  "command": "python src/hdfs_storage.py train",
+  "date": "2026-12-26",
+  "minutes": 14.7,
+  "seed": 42,
+  "row_order": {
+   "day=01-12": {
+    "same": true,
+    "partitions": 8,
+    "rows": 1156953,
+    "sha256_of_each_partition": {
+     "local": [
+      "cd929d6c66fb20a0b8c591fb79ed77cb3eb492d3e6150604afcecc4617a63484",
+      "e88a4703836283f49930fca0287377908f62c81d582fd916c441d5b053e7db4d",
+      "7088b6d31c2f82ce37cb73ef42e5797c3a1fcf3fe279ddec7a57967105d95cf2",
+      "04ece9e87898daa6f88b5d5fb012043b022fbfa7df2b89bd634f989ddb103ca4",
+      "7e149229ffb48a212a5615ab5f2a5dc23e0fe5e755fe79d5320353718ecd004c",
+      "505a6ac2df565bba529d753fd6a2b1332b1b0efafc83f17392a5f843f26ed509",
+      "2644f7e8085b6728e520cdf6fc7ff89e421b3eb0ca2d89fa8ec698f31a24836e",
+      "ce9ac9998205609b8ed2fbb02f1ab1ab64b0221071da255604ea32660a86ff9d"
+     ],
+     "hdfs": [
+      "cd929d6c66fb20a0b8c591fb79ed77cb3eb492d3e6150604afcecc4617a63484",
+      "e88a4703836283f49930fca0287377908f62c81d582fd916c441d5b053e7db4d",
+      "7088b6d31c2f82ce37cb73ef42e5797c3a1fcf3fe279ddec7a57967105d95cf2",
+      "04ece9e87898daa6f88b5d5fb012043b022fbfa7df2b89bd634f989ddb103ca4",
+      "7e149229ffb48a212a5615ab5f2a5dc23e0fe5e755fe79d5320353718ecd004c",
+      "505a6ac2df565bba529d753fd6a2b1332b1b0efafc83f17392a5f843f26ed509",
+      "2644f7e8085b6728e520cdf6fc7ff89e421b3eb0ca2d89fa8ec698f31a24836e",
+      "ce9ac9998205609b8ed2fbb02f1ab1ab64b0221071da255604ea32660a86ff9d"
+     ]
+    }
+   },
+   "day=03-11": {
+    "same": true,
+    "partitions": 8,
+    "rows": 657874,
+    "sha256_of_each_partition": {
+     "local": [
+      "91277d9abdaff5e74b23aae2a952228de1eea6a579d4f86f558052e2b39f02b2",
+      "5b1a6a6360c8257d97064ef5ebf30b2657af03d3ccd09d3c8179e1509b5c2957",
+      "110554c21e4b00be838acd815b955f23246247853dbf527f827266b979686f9b",
+      "e86ec9f9d84f4051a0cd3acd3346166e2d93752fe85d414321d349e719010def",
+      "a66b661ba4f1d29e2ce4a74340a48538e8f82b1f5e85e2357657897712302c6a",
+      "e08f7cbde0b8b1f1160323641edee3d5ea3c32c09f64c358c8d98b83d07cbca8",
+      "668bb8477027ea6c904858349a421133d8dcdda48de2c0fd72345c3fc88fe67c",
+      "85cfaf9380bc51b617b41df14e9ed3d21ebac402c9ebe7f4c9c79e1fd3cff598"
+     ],
+     "hdfs": [
+      "91277d9abdaff5e74b23aae2a952228de1eea6a579d4f86f558052e2b39f02b2",
+      "5b1a6a6360c8257d97064ef5ebf30b2657af03d3ccd09d3c8179e1509b5c2957",
+      "110554c21e4b00be838acd815b955f23246247853dbf527f827266b979686f9b",
+      "e86ec9f9d84f4051a0cd3acd3346166e2d93752fe85d414321d349e719010def",
+      "a66b661ba4f1d29e2ce4a74340a48538e8f82b1f5e85e2357657897712302c6a",
+      "e08f7cbde0b8b1f1160323641edee3d5ea3c32c09f64c358c8d98b83d07cbca8",
+      "668bb8477027ea6c904858349a421133d8dcdda48de2c0fd72345c3fc88fe67c",
+      "85cfaf9380bc51b617b41df14e9ed3d21ebac402c9ebe7f4c9c79e1fd3cff598"
+     ]
+    }
+   }
+  },
+  "runs": {
+   "local_1": {
+    "always_attack": {
+     "tp": 600909,
+     "fn": 0,
+     "fp": 56965,
+     "tn": 0,
+     "accuracy": 0.9134,
+     "balanced_accuracy": 0.5,
+     "precision": 0.9134,
+     "recall": 1.0,
+     "specificity": 0.0,
+     "f1": 0.9547,
+     "false_positive_rate": 1.0,
+     "false_negative_rate": 0.0
+    },
+    "xgboost": {
+     "tp": 600558,
+     "fn": 351,
+     "fp": 2627,
+     "tn": 54338,
+     "accuracy": 0.9955,
+     "balanced_accuracy": 0.9766,
+     "precision": 0.9956,
+     "recall": 0.9994,
+     "specificity": 0.9539,
+     "f1": 0.9975,
+     "false_positive_rate": 0.0461,
+     "false_negative_rate": 0.0006,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "portmap": 0.9997,
+      "syn": 0.9972,
+      "udp": 1.0,
+      "udplag": 0.9877
+     }
+    },
+    "random_forest": {
+     "tp": 599750,
+     "fn": 1159,
+     "fp": 2003,
+     "tn": 54962,
+     "accuracy": 0.9952,
+     "balanced_accuracy": 0.9815,
+     "precision": 0.9967,
+     "recall": 0.9981,
+     "specificity": 0.9648,
+     "f1": 0.9974,
+     "false_positive_rate": 0.0352,
+     "false_negative_rate": 0.0019,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 0.9998,
+      "netbios": 0.9999,
+      "portmap": 0.9986,
+      "syn": 0.9913,
+      "udp": 1.0,
+      "udplag": 0.9397
+     }
+    },
+    "svm": {
+     "tp": 599020,
+     "fn": 1889,
+     "fp": 496,
+     "tn": 56469,
+     "accuracy": 0.9964,
+     "balanced_accuracy": 0.9941,
+     "precision": 0.9992,
+     "recall": 0.9969,
+     "specificity": 0.9913,
+     "f1": 0.998,
+     "false_positive_rate": 0.0087,
+     "false_negative_rate": 0.0031,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9986,
+      "syn": 0.9843,
+      "udp": 1.0,
+      "udplag": 0.9391
+     }
+    },
+    "k_means": {
+     "tp": 109720,
+     "fn": 491189,
+     "fp": 33,
+     "tn": 56932,
+     "accuracy": 0.2533,
+     "balanced_accuracy": 0.591,
+     "precision": 0.9997,
+     "recall": 0.1826,
+     "specificity": 0.9994,
+     "f1": 0.3088,
+     "false_positive_rate": 0.0006,
+     "false_negative_rate": 0.8174,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 56835,
+       "attack_rows": 797497,
+       "weighted_attack_share": 0.4204,
+       "name": "benign"
+      },
+      "1": {
+       "benign_rows": 28,
+       "attack_rows": 302593,
+       "weighted_attack_share": 0.9982,
+       "name": "attack"
+      }
+     },
+     "iterations": 4,
+     "recall_by_attack": {
+      "ldap": 0.9982,
+      "mssql": 0.1001,
+      "netbios": 0.0,
+      "portmap": 0.0006,
+      "syn": 0.0,
+      "udp": 0.0,
+      "udplag": 0.0
+     }
+    },
+    "naive_bayes": {
+     "tp": 589601,
+     "fn": 11308,
+     "fp": 39875,
+     "tn": 17090,
+     "accuracy": 0.9222,
+     "balanced_accuracy": 0.6406,
+     "precision": 0.9367,
+     "recall": 0.9812,
+     "specificity": 0.3,
+     "f1": 0.9584,
+     "false_positive_rate": 0.7,
+     "false_negative_rate": 0.0188,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9989,
+      "portmap": 0.9996,
+      "syn": 0.8891,
+      "udp": 1.0,
+      "udplag": 0.9776
+     }
+    },
+    "logistic_regression": {
+     "tp": 600121,
+     "fn": 788,
+     "fp": 503,
+     "tn": 56462,
+     "accuracy": 0.998,
+     "balanced_accuracy": 0.9949,
+     "precision": 0.9992,
+     "recall": 0.9987,
+     "specificity": 0.9912,
+     "f1": 0.9989,
+     "false_positive_rate": 0.0088,
+     "false_negative_rate": 0.0013,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9949,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    }
+   },
+   "hdfs_1": {
+    "always_attack": {
+     "tp": 600909,
+     "fn": 0,
+     "fp": 56965,
+     "tn": 0,
+     "accuracy": 0.9134,
+     "balanced_accuracy": 0.5,
+     "precision": 0.9134,
+     "recall": 1.0,
+     "specificity": 0.0,
+     "f1": 0.9547,
+     "false_positive_rate": 1.0,
+     "false_negative_rate": 0.0
+    },
+    "xgboost": {
+     "tp": 600558,
+     "fn": 351,
+     "fp": 2627,
+     "tn": 54338,
+     "accuracy": 0.9955,
+     "balanced_accuracy": 0.9766,
+     "precision": 0.9956,
+     "recall": 0.9994,
+     "specificity": 0.9539,
+     "f1": 0.9975,
+     "false_positive_rate": 0.0461,
+     "false_negative_rate": 0.0006,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "portmap": 0.9997,
+      "syn": 0.9972,
+      "udp": 1.0,
+      "udplag": 0.9877
+     }
+    },
+    "random_forest": {
+     "tp": 599750,
+     "fn": 1159,
+     "fp": 2003,
+     "tn": 54962,
+     "accuracy": 0.9952,
+     "balanced_accuracy": 0.9815,
+     "precision": 0.9967,
+     "recall": 0.9981,
+     "specificity": 0.9648,
+     "f1": 0.9974,
+     "false_positive_rate": 0.0352,
+     "false_negative_rate": 0.0019,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 0.9998,
+      "netbios": 0.9999,
+      "portmap": 0.9986,
+      "syn": 0.9913,
+      "udp": 1.0,
+      "udplag": 0.9397
+     }
+    },
+    "svm": {
+     "tp": 599020,
+     "fn": 1889,
+     "fp": 496,
+     "tn": 56469,
+     "accuracy": 0.9964,
+     "balanced_accuracy": 0.9941,
+     "precision": 0.9992,
+     "recall": 0.9969,
+     "specificity": 0.9913,
+     "f1": 0.998,
+     "false_positive_rate": 0.0087,
+     "false_negative_rate": 0.0031,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9986,
+      "syn": 0.9843,
+      "udp": 1.0,
+      "udplag": 0.9391
+     }
+    },
+    "k_means": {
+     "tp": 109720,
+     "fn": 491189,
+     "fp": 33,
+     "tn": 56932,
+     "accuracy": 0.2533,
+     "balanced_accuracy": 0.591,
+     "precision": 0.9997,
+     "recall": 0.1826,
+     "specificity": 0.9994,
+     "f1": 0.3088,
+     "false_positive_rate": 0.0006,
+     "false_negative_rate": 0.8174,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 56835,
+       "attack_rows": 797497,
+       "weighted_attack_share": 0.4204,
+       "name": "benign"
+      },
+      "1": {
+       "benign_rows": 28,
+       "attack_rows": 302593,
+       "weighted_attack_share": 0.9982,
+       "name": "attack"
+      }
+     },
+     "iterations": 4,
+     "recall_by_attack": {
+      "ldap": 0.9982,
+      "mssql": 0.1001,
+      "netbios": 0.0,
+      "portmap": 0.0006,
+      "syn": 0.0,
+      "udp": 0.0,
+      "udplag": 0.0
+     }
+    },
+    "naive_bayes": {
+     "tp": 589601,
+     "fn": 11308,
+     "fp": 39875,
+     "tn": 17090,
+     "accuracy": 0.9222,
+     "balanced_accuracy": 0.6406,
+     "precision": 0.9367,
+     "recall": 0.9812,
+     "specificity": 0.3,
+     "f1": 0.9584,
+     "false_positive_rate": 0.7,
+     "false_negative_rate": 0.0188,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9989,
+      "portmap": 0.9996,
+      "syn": 0.8891,
+      "udp": 1.0,
+      "udplag": 0.9776
+     }
+    },
+    "logistic_regression": {
+     "tp": 600113,
+     "fn": 796,
+     "fp": 500,
+     "tn": 56465,
+     "accuracy": 0.998,
+     "balanced_accuracy": 0.9949,
+     "precision": 0.9992,
+     "recall": 0.9987,
+     "specificity": 0.9912,
+     "f1": 0.9989,
+     "false_positive_rate": 0.0088,
+     "false_negative_rate": 0.0013,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9949,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    }
+   },
+   "hdfs_2": {
+    "always_attack": {
+     "tp": 600909,
+     "fn": 0,
+     "fp": 56965,
+     "tn": 0,
+     "accuracy": 0.9134,
+     "balanced_accuracy": 0.5,
+     "precision": 0.9134,
+     "recall": 1.0,
+     "specificity": 0.0,
+     "f1": 0.9547,
+     "false_positive_rate": 1.0,
+     "false_negative_rate": 0.0
+    },
+    "xgboost": {
+     "tp": 600558,
+     "fn": 351,
+     "fp": 2627,
+     "tn": 54338,
+     "accuracy": 0.9955,
+     "balanced_accuracy": 0.9766,
+     "precision": 0.9956,
+     "recall": 0.9994,
+     "specificity": 0.9539,
+     "f1": 0.9975,
+     "false_positive_rate": 0.0461,
+     "false_negative_rate": 0.0006,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "portmap": 0.9997,
+      "syn": 0.9972,
+      "udp": 1.0,
+      "udplag": 0.9877
+     }
+    },
+    "random_forest": {
+     "tp": 599750,
+     "fn": 1159,
+     "fp": 2003,
+     "tn": 54962,
+     "accuracy": 0.9952,
+     "balanced_accuracy": 0.9815,
+     "precision": 0.9967,
+     "recall": 0.9981,
+     "specificity": 0.9648,
+     "f1": 0.9974,
+     "false_positive_rate": 0.0352,
+     "false_negative_rate": 0.0019,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 0.9998,
+      "netbios": 0.9999,
+      "portmap": 0.9986,
+      "syn": 0.9913,
+      "udp": 1.0,
+      "udplag": 0.9397
+     }
+    },
+    "svm": {
+     "tp": 599020,
+     "fn": 1889,
+     "fp": 496,
+     "tn": 56469,
+     "accuracy": 0.9964,
+     "balanced_accuracy": 0.9941,
+     "precision": 0.9992,
+     "recall": 0.9969,
+     "specificity": 0.9913,
+     "f1": 0.998,
+     "false_positive_rate": 0.0087,
+     "false_negative_rate": 0.0031,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9986,
+      "syn": 0.9843,
+      "udp": 1.0,
+      "udplag": 0.9391
+     }
+    },
+    "k_means": {
+     "tp": 109720,
+     "fn": 491189,
+     "fp": 33,
+     "tn": 56932,
+     "accuracy": 0.2533,
+     "balanced_accuracy": 0.591,
+     "precision": 0.9997,
+     "recall": 0.1826,
+     "specificity": 0.9994,
+     "f1": 0.3088,
+     "false_positive_rate": 0.0006,
+     "false_negative_rate": 0.8174,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 56835,
+       "attack_rows": 797497,
+       "weighted_attack_share": 0.4204,
+       "name": "benign"
+      },
+      "1": {
+       "benign_rows": 28,
+       "attack_rows": 302593,
+       "weighted_attack_share": 0.9982,
+       "name": "attack"
+      }
+     },
+     "iterations": 4,
+     "recall_by_attack": {
+      "ldap": 0.9982,
+      "mssql": 0.1001,
+      "netbios": 0.0,
+      "portmap": 0.0006,
+      "syn": 0.0,
+      "udp": 0.0,
+      "udplag": 0.0
+     }
+    },
+    "naive_bayes": {
+     "tp": 589601,
+     "fn": 11308,
+     "fp": 39875,
+     "tn": 17090,
+     "accuracy": 0.9222,
+     "balanced_accuracy": 0.6406,
+     "precision": 0.9367,
+     "recall": 0.9812,
+     "specificity": 0.3,
+     "f1": 0.9584,
+     "false_positive_rate": 0.7,
+     "false_negative_rate": 0.0188,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9989,
+      "portmap": 0.9996,
+      "syn": 0.8891,
+      "udp": 1.0,
+      "udplag": 0.9776
+     }
+    },
+    "logistic_regression": {
+     "tp": 600121,
+     "fn": 788,
+     "fp": 503,
+     "tn": 56462,
+     "accuracy": 0.998,
+     "balanced_accuracy": 0.9949,
+     "precision": 0.9992,
+     "recall": 0.9987,
+     "specificity": 0.9912,
+     "f1": 0.9989,
+     "false_positive_rate": 0.0088,
+     "false_negative_rate": 0.0013,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9949,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    }
+   },
+   "local_2": {
+    "always_attack": {
+     "tp": 600909,
+     "fn": 0,
+     "fp": 56965,
+     "tn": 0,
+     "accuracy": 0.9134,
+     "balanced_accuracy": 0.5,
+     "precision": 0.9134,
+     "recall": 1.0,
+     "specificity": 0.0,
+     "f1": 0.9547,
+     "false_positive_rate": 1.0,
+     "false_negative_rate": 0.0
+    },
+    "xgboost": {
+     "tp": 600558,
+     "fn": 351,
+     "fp": 2627,
+     "tn": 54338,
+     "accuracy": 0.9955,
+     "balanced_accuracy": 0.9766,
+     "precision": 0.9956,
+     "recall": 0.9994,
+     "specificity": 0.9539,
+     "f1": 0.9975,
+     "false_positive_rate": 0.0461,
+     "false_negative_rate": 0.0006,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "portmap": 0.9997,
+      "syn": 0.9972,
+      "udp": 1.0,
+      "udplag": 0.9877
+     }
+    },
+    "random_forest": {
+     "tp": 599750,
+     "fn": 1159,
+     "fp": 2003,
+     "tn": 54962,
+     "accuracy": 0.9952,
+     "balanced_accuracy": 0.9815,
+     "precision": 0.9967,
+     "recall": 0.9981,
+     "specificity": 0.9648,
+     "f1": 0.9974,
+     "false_positive_rate": 0.0352,
+     "false_negative_rate": 0.0019,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 0.9998,
+      "netbios": 0.9999,
+      "portmap": 0.9986,
+      "syn": 0.9913,
+      "udp": 1.0,
+      "udplag": 0.9397
+     }
+    },
+    "svm": {
+     "tp": 599020,
+     "fn": 1889,
+     "fp": 496,
+     "tn": 56469,
+     "accuracy": 0.9964,
+     "balanced_accuracy": 0.9941,
+     "precision": 0.9992,
+     "recall": 0.9969,
+     "specificity": 0.9913,
+     "f1": 0.998,
+     "false_positive_rate": 0.0087,
+     "false_negative_rate": 0.0031,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9986,
+      "syn": 0.9843,
+      "udp": 1.0,
+      "udplag": 0.9391
+     }
+    },
+    "k_means": {
+     "tp": 109720,
+     "fn": 491189,
+     "fp": 33,
+     "tn": 56932,
+     "accuracy": 0.2533,
+     "balanced_accuracy": 0.591,
+     "precision": 0.9997,
+     "recall": 0.1826,
+     "specificity": 0.9994,
+     "f1": 0.3088,
+     "false_positive_rate": 0.0006,
+     "false_negative_rate": 0.8174,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 56835,
+       "attack_rows": 797497,
+       "weighted_attack_share": 0.4204,
+       "name": "benign"
+      },
+      "1": {
+       "benign_rows": 28,
+       "attack_rows": 302593,
+       "weighted_attack_share": 0.9982,
+       "name": "attack"
+      }
+     },
+     "iterations": 4,
+     "recall_by_attack": {
+      "ldap": 0.9982,
+      "mssql": 0.1001,
+      "netbios": 0.0,
+      "portmap": 0.0006,
+      "syn": 0.0,
+      "udp": 0.0,
+      "udplag": 0.0
+     }
+    },
+    "naive_bayes": {
+     "tp": 589601,
+     "fn": 11308,
+     "fp": 39875,
+     "tn": 17090,
+     "accuracy": 0.9222,
+     "balanced_accuracy": 0.6406,
+     "precision": 0.9367,
+     "recall": 0.9812,
+     "specificity": 0.3,
+     "f1": 0.9584,
+     "false_positive_rate": 0.7,
+     "false_negative_rate": 0.0188,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9989,
+      "portmap": 0.9996,
+      "syn": 0.8891,
+      "udp": 1.0,
+      "udplag": 0.9776
+     }
+    },
+    "logistic_regression": {
+     "tp": 600121,
+     "fn": 788,
+     "fp": 503,
+     "tn": 56462,
+     "accuracy": 0.998,
+     "balanced_accuracy": 0.9949,
+     "precision": 0.9992,
+     "recall": 0.9987,
+     "specificity": 0.9912,
+     "f1": 0.9989,
+     "false_positive_rate": 0.0088,
+     "false_negative_rate": 0.0013,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9949,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    }
+   }
+  },
+  "largest_relative_difference_in_medians_and_scaling": {
+   "hdfs_1": 0.0,
+   "hdfs_2": 0.0,
+   "local_2": 0.0
+  },
+  "models": {
+   "xgboost": {
+    "false_alarms_and_missed": {
+     "local_1": [
+      2627,
+      351
+     ],
+     "hdfs_1": [
+      2627,
+      351
+     ],
+     "hdfs_2": [
+      2627,
+      351
+     ],
+     "local_2": [
+      2627,
+      351
+     ]
+    },
+    "hdfs_inside_local_range": true,
+    "flows_different_from_local_1": {
+     "hdfs_1": 0,
+     "hdfs_2": 0,
+     "local_2": 0
+    }
+   },
+   "random_forest": {
+    "false_alarms_and_missed": {
+     "local_1": [
+      2003,
+      1159
+     ],
+     "hdfs_1": [
+      2003,
+      1159
+     ],
+     "hdfs_2": [
+      2003,
+      1159
+     ],
+     "local_2": [
+      2003,
+      1159
+     ]
+    },
+    "hdfs_inside_local_range": true,
+    "flows_different_from_local_1": {
+     "hdfs_1": 0,
+     "hdfs_2": 0,
+     "local_2": 0
+    }
+   },
+   "svm": {
+    "false_alarms_and_missed": {
+     "local_1": [
+      496,
+      1889
+     ],
+     "hdfs_1": [
+      496,
+      1889
+     ],
+     "hdfs_2": [
+      496,
+      1889
+     ],
+     "local_2": [
+      496,
+      1889
+     ]
+    },
+    "hdfs_inside_local_range": true,
+    "flows_different_from_local_1": {
+     "hdfs_1": 0,
+     "hdfs_2": 0,
+     "local_2": 0
+    }
+   },
+   "k_means": {
+    "false_alarms_and_missed": {
+     "local_1": [
+      33,
+      491189
+     ],
+     "hdfs_1": [
+      33,
+      491189
+     ],
+     "hdfs_2": [
+      33,
+      491189
+     ],
+     "local_2": [
+      33,
+      491189
+     ]
+    },
+    "hdfs_inside_local_range": true,
+    "flows_different_from_local_1": {
+     "hdfs_1": 0,
+     "hdfs_2": 0,
+     "local_2": 0
+    }
+   },
+   "naive_bayes": {
+    "false_alarms_and_missed": {
+     "local_1": [
+      39875,
+      11308
+     ],
+     "hdfs_1": [
+      39875,
+      11308
+     ],
+     "hdfs_2": [
+      39875,
+      11308
+     ],
+     "local_2": [
+      39875,
+      11308
+     ]
+    },
+    "hdfs_inside_local_range": true,
+    "flows_different_from_local_1": {
+     "hdfs_1": 0,
+     "hdfs_2": 0,
+     "local_2": 0
+    }
+   },
+   "logistic_regression": {
+    "false_alarms_and_missed": {
+     "local_1": [
+      503,
+      788
+     ],
+     "hdfs_1": [
+      500,
+      796
+     ],
+     "hdfs_2": [
+      503,
+      788
+     ],
+     "local_2": [
+      503,
+      788
+     ]
+    },
+    "hdfs_inside_local_range": false,
+    "flows_different_from_local_1": {
+     "hdfs_1": 13,
+     "hdfs_2": 0,
+     "local_2": 0
+    }
+   }
+  },
+  "passes": false,
+  "t17_false_alarms_and_missed": {
+   "xgboost": [
+    2627,
+    351
+   ],
+   "random_forest": [
+    2003,
+    1159
+   ],
+   "svm": [
+    496,
+    1889
+   ],
+   "k_means": [
+    33,
+    491189
+   ],
+   "naive_bayes": [
+    39875,
+    11308
+   ],
+   "logistic_regression": [
+    500,
+    796
+   ]
+  },
+  "hdfs": {
+   "version": "3.3.6",
+   "name_node_started": 1798270054896,
+   "files_and_folders": 839,
+   "blocks": 416,
+   "missing_blocks": 0,
+   "blocks_short_of_copies": 0,
+   "bytes_used": 132686403,
+   "namenode": {
+    "heap_limit": [
+     "-Xmx256m"
+    ],
+    "heap_used_mb": 62
+   },
+   "datanode": {
+    "heap_limit": [
+     "-Xmx256m"
+    ],
+    "heap_used_mb": 27
+   }
+  }
+ },
+ "one-thread": {
+  "command": "python src/hdfs_storage.py one-thread",
+  "date": "2026-12-26",
+  "minutes": 3.5,
+  "models": [
+   "logistic_regression"
+  ],
+  "runs": {
+   "local_one_thread": {
+    "logistic_regression": {
+     "tp": 600113,
+     "fn": 796,
+     "fp": 500,
+     "tn": 56465,
+     "accuracy": 0.998,
+     "balanced_accuracy": 0.9949,
+     "precision": 0.9992,
+     "recall": 0.9987,
+     "specificity": 0.9912,
+     "f1": 0.9989,
+     "false_positive_rate": 0.0088,
+     "false_negative_rate": 0.0013,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9949,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    }
+   },
+   "hdfs_one_thread": {
+    "logistic_regression": {
+     "tp": 600113,
+     "fn": 796,
+     "fp": 500,
+     "tn": 56465,
+     "accuracy": 0.998,
+     "balanced_accuracy": 0.9949,
+     "precision": 0.9992,
+     "recall": 0.9987,
+     "specificity": 0.9912,
+     "f1": 0.9989,
+     "false_positive_rate": 0.0088,
+     "false_negative_rate": 0.0013,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9949,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    }
+   }
+  },
+  "flows_different": {
+   "logistic_regression": 0
+  },
+  "same_medians_and_scaling": true
+ },
+ "reload": {
+  "command": "python src/hdfs_storage.py reload",
+  "date": "2026-12-26",
+  "minutes": 1.1,
+  "flows": 20000,
+  "flows_different": {
+   "T17 models from HDFS against T20's answers": {
+    "xgboost": 0,
+    "random_forest": 0,
+    "svm": 0,
+    "k_means": 0,
+    "naive_bayes": 0,
+    "logistic_regression": 0
+   },
+   "models trained from HDFS against trained from local files": {
+    "xgboost": 0,
+    "random_forest": 0,
+    "svm": 0,
+    "k_means": 0,
+    "naive_bayes": 0,
+    "logistic_regression": 1
+   }
+  },
+  "hdfs": {
+   "version": "3.3.6",
+   "name_node_started": 1798271368508,
+   "files_and_folders": 870,
+   "blocks": 424,
+   "missing_blocks": 0,
+   "blocks_short_of_copies": 0,
+   "bytes_used": 133398528,
+   "namenode": {
+    "heap_limit": [
+     "-Xmx256m"
+    ],
+    "heap_used_mb": 44
+   },
+   "datanode": {
+    "heap_limit": [
+     "-Xmx256m"
+    ],
+    "heap_used_mb": 44
+   }
+  }
+ }
+}

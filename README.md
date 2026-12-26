@@ -20,6 +20,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > The same models give the same answers with and without Kafka, and on this one laptop training without Spark is faster for five of the six.
 > Attack types, risk levels and a simulated response run live. They would stop 95% of this attack, which has a single source address, but the
 > "unknown attack" class fails: the one new attack type is called unknown in only 0.2% of cases.
+> New and waiting for review: the prepared data can be stored in Hadoop (HDFS) and trained from there. Five of the six models come out identical to
+> training from local files. Logistic Regression changes slightly from run to run, and one HDFS run fell outside our rule for "the same".
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -43,6 +45,8 @@ Real-Time Streaming Data Using Machine Learning Methods With Kafka and Apache Sp
 flowchart LR
     A[CICDDoS2019 CSVs] --> B[prepare_data.py<br/>clean and sample]
     B --> C[(Parquet)]
+    C -.-> P[(Hadoop HDFS<br/>optional)]
+    P -.-> Q[hdfs_storage.py<br/>the paper's six models]
     C --> D[train.py<br/>Logistic Regression,<br/>Random Forest, XGBoost]
     D --> E[(Saved pipeline)]
     D --> F[(Held-out flows)]
@@ -71,7 +75,7 @@ generates or sends attack traffic.
 | The paper's 20 features and six models | Done on real data |
 | With and without Kafka and Spark: six models on the stream, training times | Done on real data |
 | Known or unknown attack, risk levels, simulated response | Runs on real data; "unknown" does not work |
-| Hadoop storage (HDFS) between preprocessing and training | Code ready, tried on made-up rows only |
+| Hadoop storage (HDFS) between preprocessing and training | Runs on real data, preliminary; five of six models identical, Logistic Regression just outside the rule |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
@@ -339,6 +343,43 @@ A real attack from thousands of addresses would need thousands of blocks. Live r
 - The rules forget everything when the scorer restarts.
 
 Reports: [type model and cut-off](docs/results/attack_types.json), [all of 03-11](docs/results/risk_levels.json), [live replay](docs/results/response_live.json).
+
+## Hadoop storage (preliminary, waiting for review)
+
+The paper's Fig. 3 shows Hadoop between preprocessing and training; its text never mentions it. Here it is one name node and one data node (Hadoop 3.3.6) on the
+same laptop, with one copy of each block. That shows the step works. It gives none of what Hadoop is for: no second copy, no second machine.
+
+The prepared files were copied to HDFS unchanged: 268 files, 128 MB, all SHA-256 checksums equal. Then the six models were trained on day 01-12 and tested on 03-11, twice from local
+files and twice from HDFS (seed 42). False alarms / missed attacks:
+
+| Model | Local 1 | HDFS 1 | HDFS 2 | Local 2 |
+|---|---|---|---|---|
+| XGBoost | 2,627 / 351 | same | same | same |
+| Random Forest | 2,003 / 1,159 | same | same | same |
+| SVM | 496 / 1,889 | same | same | same |
+| K-Means | 33 / 491,189 | same | same | same |
+| Naive Bayes | 39,875 / 11,308 | same | same | same |
+| **Logistic Regression** | 503 / 788 | **500 / 796** | same | same |
+
+- "Same" means every one of the 657,874 test flows got the same answer, not only equal totals.
+- **Logistic Regression misses the rule fixed before the run**, that HDFS results must lie between the two local ones. 13 flows differ in the first HDFS run; the second HDFS run equals the
+  local ones. HDFS is very unlikely to be the cause: 500 / 796 is also what the paper's experiment gave earlier from local files, and with one thread instead of eight, local and HDFS agree on every flow.
+  Likely cause: eight threads finish in another order each time, and sums of decimals depend on the order.
+- Both sides read the same rows in the same order; this was checked, not assumed. The other five models also repeat the counts of the paper's experiment exactly.
+- After a restart of HDFS, the six earlier models were loaded from it and gave the same answers as before for all 20,000 flows of the stream test.
+
+**HDFS is slower here, as expected.** Reading the training day (1,156,953 rows) into memory, median of 3 rounds:
+
+| From | Seconds |
+|---|---|
+| A plain folder on the container's own disk | 0.76 |
+| HDFS | 1.37 |
+| The project folder, a Windows folder seen from Linux | 6.33 |
+
+HDFS beats the project folder only because Docker reads Windows folders slowly; that is no gain from Hadoop. All of it is on one disk and the files were already in memory, so this is
+not disk speed. Our largest file is 4.8 MB and an HDFS block 128 MB, so no file is ever split. Hadoop is made for files far larger than ours.
+
+Report: [HDFS](docs/results/hdfs_storage.json).
 
 ## A different network (20-02 reviewed 24 December 2026, 21-02 withdrawn)
 
@@ -639,6 +680,22 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    python src/response_test.py
    ```
 
+   Hadoop storage (stop Kafka first, memory is short; the data stays in Docker volumes after the last line):
+
+   ```
+   docker compose up -d --wait namenode datanode
+   docker compose run --rm spark python src/hdfs_storage.py store
+   docker compose run --rm spark python src/hdfs_storage.py read
+   docker compose run --rm spark python src/hdfs_storage.py train
+   docker compose run --rm spark python src/hdfs_storage.py one-thread
+   docker compose restart namenode datanode
+   docker compose up -d --wait namenode datanode
+   docker compose run --rm spark python src/hdfs_storage.py reload
+   docker compose stop namenode datanode
+   ```
+
+   While it runs, <http://localhost:9870> shows its status page.
+
 4. Run the live demo:
 
    ```
@@ -705,6 +762,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/respond.py` | The rules for class, risk and simulated response, used by the batch and the stream |
 | `src/risk_levels.py` | Class and risk of all 03-11 flows in one batch |
 | `src/response_test.py` | Live replay with the response: time to block, flows stopped, comparison with offline. Runs on Windows |
+| `src/hdfs_storage.py` | Copies the prepared data to Hadoop (HDFS), trains the six models from there and from local files, and compares every prediction |
 | `src/system_config.py` | Writes the machine and software versions to docs/system-config.md |
 | `src/check_repeat.py` | Trains the same models several times to see whether the counts move |
 | `src/cutoffs.py` | Compares the models at equal false positive rates (diagnosis only) |

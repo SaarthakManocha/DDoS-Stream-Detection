@@ -642,3 +642,21 @@ SYN (35%), UDP (22%) and UDP-lag (67%) are called unknown far more often.** The 
 - Docker Desktop was not running at the start and was started.
 
 Next: the chat reviews T21. T22 has not been started.
+
+## 2026-12-26 (Claude Code, eighteenth session)
+T22 run, PRELIMINARY, **not passed by the letter of the rule**: five of six models are identical from HDFS and from local files, but one of two Logistic Regression runs from HDFS
+(500 false alarms, 796 missed) lies outside the two local runs (503, 788 both times). The chat decides.
+Code and open details committed in ac80bdd and pushed before any run on real data. Seed 42. Commands: the steps `store`, `read`, `train`, `one-thread` and `reload` of `src/hdfs_storage.py`.
+- Store: 268 files (266 Parquet), 127,644,191 bytes, read back from HDFS with equal SHA-256. One copy of each block. Copying took 64 s, most of it probably reading the slow Windows folder.
+- Row order: same files, rows and order in all 8 partitions, for both days (1,156,953 and 657,874 rows).
+- Train (local, HDFS, HDFS, local; 14.7 minutes): XGBoost, Random Forest, SVM, K-Means and Naive Bayes give the same answer for every test flow in all four runs, and T17's counts. Medians and scaling are
+  equal to the last digit. Logistic Regression: 13 flows differ in the first HDFS run, 0 in the second. 500 / 796 is also T17's result, from local files.
+- One thread, Logistic Regression only: 500 / 796 from both sides, 0 flows differ.
+- Reload, after a restart of HDFS, in a new process: the six T17 models from HDFS give T20's answers for all 20,000 flows, 0 differences. The newly trained ones differ from the local ones in 1 flow, Logistic Regression.
+- Read, median of 3 rounds: container disk 0.76 s, HDFS 1.37 s, project folder 6.33 s. Files in the memory of the operating system.
+- `hdfs fsck /` afterwards: healthy, 424 blocks, average 1.0 copies, none missing or short of copies. Heap limits 256 MB each. During training both nodes together took about 0.6 GiB, Spark 4.3 GiB (one look, by hand).
+- Kafka was stopped. HDFS was stopped afterwards; its data stays in two Docker volumes.
+- paper_models.run() got an optional list of models to train; without it nothing changes. docs/system-config.md was written again, with Hadoop.
+- 4 new unit tests; all 68 pass (15 files), before the run and again after it.
+
+Next: the chat decides on T22. T10 has not been started.

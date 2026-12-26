@@ -5,7 +5,7 @@
                    -> predictions -> terminal, live page and simulated block list
 
 Offline: CSV -> src/prepare_data.py -> Parquet -> training -> saved PipelineModel.
-No Hadoop/HDFS: local disk is enough on one machine.
+Local disk is enough on one machine, and the demo uses only that. Hadoop storage exists beside it because the paper's Fig. 3 has it (see T22 below).
 Streaming uses the Spark-Kafka connector (spark-sql-kafka, matching Spark 3.5.4), built into the image.
 Demo model: Logistic Regression trained on 01-12. On 03-11 it beat Random Forest on false alarms and
 recall. That choice used 03-11, so 03-11 is no longer a clean test of it.
@@ -78,3 +78,10 @@ stream_score.py --response (live) -> src/response_test.py (live against offline,
 They need the flows in sending order, so each Spark batch is sorted by its place in the Kafka topic first. Topic with one partition: with more, that order would be lost.
 State per source sits in the scorer's memory and is gone after a restart. Saving it would mean writing it together with the ledger; not done.
 The option is off by default, so the reviewed demo runs as before.
+
+## Hadoop storage (T22)
+data/processed -> src/hdfs_storage.py store -> hdfs://namenode:9000/ddos/processed -> the same training code as T17 -> hdfs://namenode:9000/ddos/models/t22.
+One name node (keeps the list of files) and one data node (keeps the blocks), one copy of each block. Two Compose services under the profile `hadoop`, so nothing else starts them. 256 MB heap each.
+Files live in the named volumes hadoop-name and hadoop-blocks. `docker compose --profile hadoop down -v` deletes them; without `-v` they stay.
+The number of copies is set in Spark too: in HDFS the client chooses it, and its default of 3 cannot be met with one data node.
+No passwords: anyone inside the Docker network can write. Only the status page is open, to this laptop.
