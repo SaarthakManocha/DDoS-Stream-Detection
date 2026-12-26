@@ -4,12 +4,13 @@
 
 ### 2026-12-26: T21 done, needs your review
 Section "Risk levels and simulated response" in README, reports attack_types.json, risk_levels.json, response_live.json. Log of every live decision: data/response/t21-bca234/responses.jsonl.
-1. **"Unknown" fails its test.** Portmap 0.24%, SYN 35%, UDP 22%, UDP-lag 67%. 98,707 of 99,461 flagged Portmap flows are named NetBIOS. My reading: a forest is unsure between types it knows, not about
-   types it has never seen. Is that a fair sentence for the viva? A method made for new types (distance to the training data) would be phase 2.
+1. **"Unknown" fails its test.** Portmap 0.24%, SYN 35%, UDP 22%, UDP-lag 67%. 98,707 of 99,461 flagged Portmap flows are named NetBIOS. My reading: a low probability means the trees disagree between types they know, not
+   that a type was never seen. On 01-12 the confused types are the ones called unknown (UDP 23%, SSDP 21%, DNS 14%, SNMP 13%). SYN went from 0.1% to 35%, so it looks different on 03-11. Is that a fair sentence for the viva? A method made for new types (distance to the training data) would be phase 2.
 2. The type names are poor as well: 68.7% right on the same day; on 03-11 SYN is named NTP in 56% of all its flows. Should the live page show names at all? They are shown, with a warning.
-3. README leads with the column "with the real delay" (95.1% stopped, 3.15 s, 514 flows). The first seconds of a stream are slower because Spark is warming up. Agreed?
+3. README leads with the column "with the real delay" (95.1% stopped, 3.15 s, 514 flows). The first seconds of a stream are slower because Spark is warming up. The shares also depend on the speed: 8 hours in 100 s, so one 60 s block covers over half. Agreed?
 4. One false alarm is enough to rate-limit a source for 60 s: 42 innocent sources in the replay. This follows your rule; I changed nothing. Phase 2?
-5. In the replay the first block came from a Portmap flow called unknown (the 4th flow), 9 flows before the tenth flagged one (flow 13, 0.27 s). So "unknown" helped here by luck. Is it worded fairly in README?
+5. In the replay the first block came from a Portmap flow called unknown (the 4th flow), 9 flows before the tenth flagged one (flow 13, 0.27 s). (Throw-away count, no committed script.) Three of the attacker's first 12 flows are unknown, but only 8 of all 3,007 Portmap flows,
+   so the first flows look unusual. Is it worded fairly in README?
 6. Could you recount the log with your own code? (*)
 
 ### 2026-12-26: T21, details the rules leave open, fixed before any run

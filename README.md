@@ -310,7 +310,9 @@ sure enough (its best probability is under 0.481, a cut-off set on day 01-12 onl
 | UDP-lag | 1,873 | 1,760 | 66.9% | 0.1% |
 | Benign (false alarms) | 56,965 | 2,003 | 2.7% | – |
 
-- Portmap is named NetBIOS in 98,707 of 99,461 cases, with high confidence. The model can only be unsure about flows that look like nothing it knows, and by the 20 features Portmap looks like NetBIOS.
+- Portmap is named NetBIOS in 98,707 of 99,461 cases, almost always above the cut-off: by the 20 features it looks like NetBIOS.
+- A low probability means that the trees disagree between types they know. It does not mean "never seen before". On day 01-12 the types called unknown most often, after the tiny WebDDoS, are those
+  confused with each other: UDP 23%, SSDP 21%, DNS 14%, SNMP 13%. SYN is another case: 0.1% on 01-12 but 35% on 03-11, so its flows look different on the second day.
 - The known types SYN, UDP and UDP-lag are called unknown far more often than the new one. Names are weak even on the later 30% of day 01-12: 68.7% are right.
 - The cut-off was not changed afterwards.
 
@@ -326,12 +328,13 @@ A real attack from thousands of addresses would need thousands of blocks. Live r
 | Benign flows wrongly stopped if no network were protected | 14.9% | 13.4% |
 
 - Read the right-hand column: a flow sent before the decision exists cannot be stopped. The block ends after 60 seconds and has to be decided again, which lets flows through a second time.
-- Time to block depends on the replay speed. At another speed the seconds and the flows change.
-- The first block was set off by a Portmap flow that was called unknown, one of only 8 in this replay, so partly by luck. The rule of ten flagged flows would have blocked at flow 13, after 0.27 s; with the scoring delay that hardly matters.
-- The victim's network, 192.168.50.0/24, is never limited or blocked. 26 attack flows in the replay are recorded from the victim's side, so they can never be stopped. 77% of the benign flows start there too, which hides most
+- All these figures belong to one run at this speed. The replay squeezes 8 hours into 100 seconds, so one block of 60 seconds covers more than half of it. At another speed the times and the shares change.
+- The live page counts decisions as immediate, so it shows the left-hand column.
+- The first block was set off by a Portmap flow that was called unknown, one of only 8 in this replay. The first flows of the attack look different from the rest. Without that flow, the rule of ten flagged flows would have blocked a fraction of a second later.
+- The victim's network, 192.168.50.0/24, is never limited or blocked. 26 attack flows in the replay are recorded from the victim's side, so they can never be stopped. Without this protection the rules would also have blocked the victim itself, which is what the attacker wants. 77% of the benign flows start there too, which hides most
   wrong responses: outside it, the rules limit 42 innocent sources, because one false alarm is enough for a rate limit.
 - All 03-11 flows in one batch, on their recorded times: 598,737 of 600,909 attack flows are high risk, 1,013 medium, 975 low, 184 none. Of 56,965 benign flows, 72 are high, 1,931 medium and 751 low.
-- Class, risk and action were the same live and offline for all 20,000 flows. The median delay was 1.53 s, against 0.7 to 0.8 s with one model: two forests now run on each flow.
+- Class, risk and action were the same live and offline for all 20,000 flows. The median delay was 1.53 s, against 0.7 to 0.8 s with one model. Likely cause, not tested: two forests now run on each flow.
 - The rules forget everything when the scorer restarts.
 
 Reports: [type model and cut-off](docs/results/attack_types.json), [all of 03-11](docs/results/risk_levels.json), [live replay](docs/results/response_live.json).
