@@ -33,3 +33,50 @@ services:
       - .:/app
     ports:
       - "127.0.0.1:4040:4040"
+  # Hadoop storage (T22): one name node, one data node, one copy of every block, so a lost disk is lost data.
+  # Behind a profile, so nothing else starts them. Start: docker compose up -d --wait namenode datanode
+  # Stop: docker compose stop namenode datanode. The files stay in the two named volumes.
+  namenode:
+    image: &hadoop apache/hadoop:3.3.6@sha256:62a22627f35a1bbf29c721192c02fe311c93749cc43d51df01792b2ac40ff144
+    profiles: [hadoop]
+    command: ["hdfs", "namenode"]
+    ports:
+      - "127.0.0.1:9870:9870"   # status page, this laptop only; Spark uses namenode:9000 inside Docker
+    environment: &hadoop-settings
+      # The image writes these into core-site.xml and hdfs-site.xml.
+      CORE-SITE.XML_fs.defaultFS: hdfs://namenode:9000
+      HDFS-SITE.XML_dfs.namenode.name.dir: /data/name
+      HDFS-SITE.XML_dfs.datanode.data.dir: /data/blocks
+      HDFS-SITE.XML_dfs.replication: "1"
+      HADOOP_HEAPSIZE_MAX: 256m
+      # Formats only when this folder is missing. It must lie below the volume: the volume itself always exists.
+      ENSURE_NAMENODE_DIR: /data/name
+    volumes:
+      - hadoop-name:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9870/jmx?qry=Hadoop:service=NameNode,name=FSNamesystemState >/dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  datanode:
+    image: *hadoop
+    profiles: [hadoop]
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    environment:
+      <<: *hadoop-settings
+      ENSURE_NAMENODE_DIR: ""
+    volumes:
+      - hadoop-blocks:/data
+    # Healthy means usable: the name node has left safe mode and sees this data node.
+    healthcheck:
+      test: ["CMD-SHELL", "s=$$(curl -sf 'http://namenode:9870/jmx?qry=Hadoop:service=NameNode,name=FSNamesystemState') && echo \"$$s\" | grep -q '\"FSState\" : \"Operational\"' && echo \"$$s\" | grep -q '\"NumLiveDataNodes\" : 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+volumes:
+  hadoop-name:
+  hadoop-blocks:

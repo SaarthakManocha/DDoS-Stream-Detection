@@ -71,6 +71,7 @@ generates or sends attack traffic.
 | The paper's 20 features and six models | Done on real data |
 | With and without Kafka and Spark: six models on the stream, training times | Done on real data |
 | Known or unknown attack, risk levels, simulated response | Runs on real data; "unknown" does not work |
+| Hadoop storage (HDFS) between preprocessing and training | Code ready, tried on made-up rows only |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |

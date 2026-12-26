@@ -100,8 +100,8 @@ def settings(classifier):
             if isinstance(v, (bool, int, float, str))}
 
 
-def run(train, test, cols, seed, folder):
-    """Train the six models on train, save them, and score the saved ones on test."""
+def run(train, test, cols, seed, folder, only=MODELS):
+    """Train the six models (or only some) on train, save them, and score the saved ones on test."""
     missing = [c for c in cols if c not in train.columns or c not in test.columns]
     if missing:
         raise SystemExit(f"Table 3 features not in the data: {', '.join(missing)}")
@@ -115,6 +115,8 @@ def run(train, test, cols, seed, folder):
               "test_attack": n_test[1], "test_benign": n_test[0],
               "results": {"always_attack": all_metrics(n_test[1], n_test[0], 0, 0)}}
     for name, classifier in six_models(seed).items():
+        if name not in only:
+            continue
         model, extra = classifier.fit(scaled), {}
         stages = [*prepare.stages, model]
         if name == "k_means":

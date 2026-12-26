@@ -2,13 +2,14 @@
 
 Run on Windows, not in a container, because a container sees only Docker's share of the laptop. Standard library only:
   python src/system_config.py
-Run it after paper_models.py, whose report holds the Spark settings. No computer or user name is read.
+Run it after paper_models.py and hdfs_storage.py, whose reports hold the Spark and the Hadoop settings. No computer or user name is read.
 """
 import datetime
 import json
 import subprocess
 
 OUT, REPORT = "docs/system-config.md", "docs/results/paper_models.json"
+HDFS_REPORT = "docs/results/hdfs_storage.json"
 WINDOWS = """$c = Get-CimInstance Win32_Processor | Select-Object -First 1
 $o = Get-CimInstance Win32_OperatingSystem
 @{cpu=$c.Name; cores=$c.NumberOfCores; threads=$c.NumberOfLogicalProcessors; os=$o.Caption; build=$o.Version;
@@ -44,6 +45,9 @@ def main():
     kafka = sh(*run, "--no-deps", "--entrypoint", "/opt/kafka/bin/kafka-topics.sh", "kafka", "--version").splitlines()[-1]
     with open(REPORT) as f:
         report = json.load(f)
+    with open(HDFS_REPORT) as f:
+        stored = json.load(f)["store"]
+    hdfs = stored["hdfs"]
 
     text = f"""# System configuration
 
@@ -67,6 +71,15 @@ One laptop, one Kafka broker, Spark in local mode: a single-node setup, not a cl
         ("scikit-learn", inside["scikit-learn"]),
         *[(n, inside[n]) for n in ("numpy", "pandas", "pyarrow", "confluent-kafka", "matplotlib")],
         ("System of the Spark image", inside["os"])])}
+
+## Hadoop storage (T22)
+
+Read from {HDFS_REPORT}. Runs only when started by name; see docker-compose.yml.
+
+{table([("Hadoop (HDFS)", hdfs["version"]), ("Name nodes / data nodes", "1 / 1"),
+        ("Heap limit, name node / data node", " / ".join(hdfs[n]["heap_limit"][-1][4:] for n in ("namenode", "datanode"))),
+        ("Copies of each block", ", ".join(map(str, stored["copies_of_each_block"]))),
+        ("Block size", f'{stored["block_size_bytes"] // 2**20} MiB')])}
 
 ## Spark settings of the six-model experiment (T17)
 

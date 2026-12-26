@@ -2,6 +2,23 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-26: T22, details the rules leave open, fixed before any run on real data
+Script: src/hdfs_storage.py, five steps, each a process of its own. Only tried on made-up rows so far.
+1. "Inside what the two local runs differ by": false alarms and missed attacks of both HDFS runs lie between the lowest and highest of the two local runs, for all six
+   models. Order of the runs: local, HDFS, HDFS, local. Predictions are also compared flow by flow, because equal totals can hide opposite changes.
+2. **A gap in the rule.** Two local runs are few. T20 saw 499 to 501 false alarms for Logistic Regression from identical input, so an HDFS run can fall just outside by chance although
+   the row order is the same. Then the rule counts as failed for that model, and I report it so. As a diagnosis, fixed now: every model whose four runs are not equal flow by
+   flow is trained once more from each side with one thread, on the same 8 partitions. Then the order of every sum is fixed. If local and HDFS agree exactly there, the
+   storage is not the cause.
+3. Row order: for each partition the files in reading order and a SHA-256 over its rows in order, local against HDFS, for both days.
+4. "The same answers" for the 20,000 flows: T20's answers came from the saved T17 models, not from newly trained ones. So the T17 models are copied to HDFS unchanged, and after a
+   restart of HDFS a new process loads them from there. They must differ in 0 flows. All six, not only one. The newly trained ones are compared with each other.
+5. Reading time: the project folder is a Windows folder seen from Linux, which is slow. Comparing it with HDFS would make HDFS look good for the wrong reason. The main comparison is a
+   copy on the container's own disk against HDFS, both inside Docker's virtual disk; the project folder is an extra line. After the warm-up all files are in the memory of
+   the operating system, so this is not disk speed.
+6. HDFS: apache/hadoop 3.3.6 pinned by checksum, the client inside Spark is 3.3.4. Heap limit 256 MB for each of the two nodes. Only the status page is open, on 127.0.0.1:9870.
+   No login is checked: anyone inside the Docker network can write as the HDFS user. Fine for a laptop, not for real use.
+
 ### 2026-12-26: T21 done, needs your review
 Section "Risk levels and simulated response" in README, reports attack_types.json, risk_levels.json, response_live.json. Log of every live decision: data/response/t21-bca234/responses.jsonl.
 1. **"Unknown" fails its test.** Portmap 0.24%, SYN 35%, UDP 22%, UDP-lag 67%. 98,707 of 99,461 flagged Portmap flows are named NetBIOS. My reading: a low probability means the trees disagree between types they know, not
