@@ -5,10 +5,11 @@
 ### 2026-12-26: T22 run, the rule is missed by one model, needs your decision
 Numbers are in progress.md, README.md and docs/results/hdfs_storage.json. Code ac80bdd was committed and pushed before the run. Please check:
 1. **By the letter of your rule T22 has not passed.** Logistic Regression: local 503 / 788 twice, HDFS 500 / 796 and 503 / 788. The row order is the same on both sides, so the second way to pass does
-   not apply either. The diagnosis fixed beforehand (point 2 below) gives 0 different flows with one thread. T17 also got 500 / 796, from local files. I think HDFS is not the
+   not apply either. The diagnosis fixed beforehand (point 2 below) gives 0 different flows with one thread. Local files alone give both results: 503 / 788 with eight threads, 500 / 796 with one thread and in T17.
+   The two local runs happened to agree, so the allowed range had no width and any difference fails. I think HDFS is not the
    cause and T22 can be accepted, but that changes the rule after the result, so it is your decision. I have not ticked it.
 2. The one-thread check is one run from each side. Enough?
-3. Side result: with the row order of T17, five models repeat T17's counts exactly. T20 got other counts from rows stored in another order. That supports T20's "likely cause"
+3. Side result: with the same files read the same way as in T17, five models repeat T17's counts exactly. T20 got other counts from rows stored in another order. That supports T20's "likely cause"
    (row order) but does not prove it: T20 also reused saved scaling and other partitions. Should T20's text be changed? I left it.
 4. Reading: HDFS takes 1.8 times as long as a plain folder on the same disk, but is 4.6 times faster than the project folder. Is it clear enough that the second is no gain from Hadoop?
 5. T19, one command for the whole system: should it start HDFS? I would leave it out of the live demo, because the demo never reads from it and memory is short.

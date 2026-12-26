@@ -359,12 +359,13 @@ files and twice from HDFS (seed 42). False alarms / missed attacks:
 | SVM | 496 / 1,889 | same | same | same |
 | K-Means | 33 / 491,189 | same | same | same |
 | Naive Bayes | 39,875 / 11,308 | same | same | same |
-| **Logistic Regression** | 503 / 788 | **500 / 796** | same | same |
+| **Logistic Regression** | 503 / 788 | **500 / 796** | 503 / 788 | 503 / 788 |
 
-- "Same" means every one of the 657,874 test flows got the same answer, not only equal totals.
-- **Logistic Regression misses the rule fixed before the run**, that HDFS results must lie between the two local ones. 13 flows differ in the first HDFS run; the second HDFS run equals the
-  local ones. HDFS is very unlikely to be the cause: 500 / 796 is also what the paper's experiment gave earlier from local files, and with one thread instead of eight, local and HDFS agree on every flow.
-  Likely cause: eight threads finish in another order each time, and sums of decimals depend on the order.
+- "Same" means the same as Local 1 for every one of the 657,874 test flows, not only equal totals.
+- **Logistic Regression misses the rule fixed before the run**, that HDFS results must lie between the two local ones. The two local runs happened to agree, so any difference at all fails.
+  13 flows differ in the first HDFS run, none in the second.
+- HDFS is very unlikely to be the cause. Local files alone produce both results: 503 / 788 here with eight threads, and 500 / 796 with one thread and in the paper's experiment earlier. With one thread, one run
+  from each side, local and HDFS agree on every flow. Likely cause: eight threads finish in another order each time, and sums of decimals depend on the order.
 - Both sides read the same rows in the same order; this was checked, not assumed. The other five models also repeat the counts of the paper's experiment exactly.
 - After a restart of HDFS, the six earlier models were loaded from it and gave the same answers as before for all 20,000 flows of the stream test.
 
