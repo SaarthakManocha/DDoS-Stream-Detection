@@ -49,7 +49,7 @@ def compare(batch, rows):
                               "95th_percentile": waits[int(0.95 * len(waits))], "largest": waits[-1]}}
 
 
-def stream(model, args, folder):
+def stream(model, args, folder, extra=()):
     topic = f"{os.path.basename(folder)}-{model.replace('_', '-')}"
     book, sent, scorer = f"{folder}/{model}.jsonl", f"{folder}/{model}_sent.txt", f"{topic}-scorer"
 
@@ -63,7 +63,7 @@ def stream(model, args, folder):
 
     try:
         sh(*SPARK, scorer, "spark", "python", "src/stream_score.py", "--topic", topic, "--model", f"{args.models}/{model}",
-           "--ledger", book, "--port", "0", "--idle", "20")
+           "--ledger", book, "--port", "0", "--idle", "20", *extra)
         wait_for("the scorer", ready)
         out = sh("docker", "compose", "run", "--rm", "-T", "spark", "python", "-W", "ignore", "src/replay.py", "--topic", topic,
                  "--data", f"{args.data}/sample", "--rows", str(args.rows), "--rate", str(args.rate), "--sent-log", sent)

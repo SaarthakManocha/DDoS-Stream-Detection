@@ -27,6 +27,11 @@ svg text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nu
 table { border-collapse: collapse; width: 100%; margin: 8px 0; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); font-size: 15px; }
 th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, td:first-child { text-align: left; }
+#response { display: grid; gap: 16px; } #response[hidden], #blocklist[hidden] { display: none; }
+#response .two { grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); }
+.levels { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin: 12px 0; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.low { background: #fab219; } .medium { background: #ec835a; } .high { background: #d03b3b; }
 .scroll { max-height: 260px; overflow: auto; }
 </style>
 </head>
@@ -53,7 +58,29 @@ th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, t
   <div class="card"><h2>Median latency of each batch, in seconds</h2><p class="muted">From sending a flow to having its prediction</p>
     <svg id="latchart" role="img" aria-label="Median latency of each batch over time"></svg><p class="muted read" id="latread"></p></div>
 </section>
-<section class="card">
+<section id="response" hidden>
+  <div class="card"><h2>Risk and simulated response</h2>
+    <p class="muted">Simulated: nothing is really limited or blocked, and the replayed attacker does not react.
+      Low: allow and watch. Medium: log and pass 1 flow in 10 for 60 s. High: block for 60 s. The victim's own network is protected.</p>
+    <div class="tiles levels">
+      <div><div class="muted">Normal</div><div class="value" id="normal"></div></div>
+      <div><div class="muted">Known attack</div><div class="value" id="known"></div></div>
+      <div><div class="muted">Unknown attack</div><div class="value" id="unknown"></div></div>
+      <div><div class="muted"><span class="dot low"></span>Low risk</div><div class="value" id="low"></div></div>
+      <div><div class="muted"><span class="dot medium"></span>Medium risk</div><div class="value" id="medium"></div></div>
+      <div><div class="muted"><span class="dot high"></span>High risk</div><div class="value" id="high"></div></div>
+    </div>
+    <p id="stopped"></p>
+    <p class="muted">The attack in this dataset comes from one address, so one block stops nearly all of it. An attack from thousands of addresses would not be stopped this easily.
+      These counts take each decision as immediate; in reality flows sent before it was made would pass.</p></div>
+  <div class="two">
+    <div class="card"><h2>Latest flows</h2>
+      <table><thead><tr><th>Source</th><th>Class</th><th>Risk</th><th>Action (simulated)</th></tr></thead><tbody id="latest"></tbody></table></div>
+    <div class="card"><h2>Flagged sources <span class="muted" id="sourcesnote"></span></h2>
+      <table><thead><tr><th>Source</th><th>Now (simulated)</th><th>Flagged</th><th>False alarms</th><th>Would be stopped</th><th>Of these, benign</th></tr></thead><tbody id="sources"></tbody></table></div>
+  </div>
+</section>
+<section class="card" id="blocklist">
   <h2>Simulated block list <span class="muted" id="listed"></span></h2>
   <p class="muted">Source address of every flagged flow. Nothing is really blocked.</p>
   <table><thead><tr><th>Source address</th><th>Flagged flows</th><th>Of these, false alarms</th></tr></thead><tbody id="blocked"></tbody></table>
@@ -113,7 +140,22 @@ function chart(id, points, from, to, digits, read, unit) {
   svg.replaceChildren(...draw);
 }
 
+const states = {block: "Blocked", limit: "Rate-limited", ended: "Ended", protected: "Protected, log only"};
+
+function showResponse(r, s) {
+  $("response").hidden = !r; $("blocklist").hidden = !!r;
+  if (!r) return;
+  for (const c of ["normal", "known", "unknown"]) put(c, whole(r.classes[c] || 0));
+  for (const c of ["low", "medium", "high"]) put(c, whole(r.risks[c] || 0));
+  put("stopped", `Would have been stopped: ${whole(r.stopped_attack)} of ${whole(s.attacks)} attack flows and ${whole(r.stopped_benign)} of ${whole(s.scored - s.attacks)} benign flows.`);
+  put("sourcesnote", r.sources_total > r.sources.length ? `(top ${r.sources.length} of ${r.sources_total})` : `(${r.sources_total})`);
+  rows("latest", r.latest.length ? r.latest.map(f => [f.source, f.class + (f.type ? ` (${f.type})` : ""), f.risk, f.action]) : [["None yet", "", "", ""]]);
+  rows("sources", r.sources.length ? r.sources.map(b => [b.ip, states[b.state], whole(b.flagged), whole(b.false_alarms), whole(b.stopped), whole(b.stopped_benign)])
+    : [["None yet", "", "", "", "", ""]]);
+}
+
 function show(s) {
+  showResponse(s.response, s);
   const has = s.scored > 0, benign = s.scored - s.attacks;
   put("model", "Model: " + s.model.split("/").slice(-2).join(" / ") + ".");
   put("rate", has ? whole(s.rate) : "–");

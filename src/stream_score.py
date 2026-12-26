@@ -9,8 +9,12 @@ To survive a crash, give it --checkpoint (a fixed folder where Spark keeps its p
 --ledger (a file with every scored flow). Started again with the same two, it continues where it stopped.
 Spark may then repeat the last batch: the ledger keeps both copies, the totals count a flow once.
 Use a new checkpoint folder for a new Kafka topic. Without --checkpoint a restart sees only new flows.
+
+With --response data/models/response each flow also gets a class, a risk level and a simulated response (src/respond.py), shown on
+the page and written to --response-log. That state is in memory: it does not survive a restart, also not with --checkpoint.
 """
 import argparse
+import json
 import os
 import statistics
 import tempfile
@@ -49,6 +53,8 @@ def main():
     ap.add_argument("--port", type=int, default=8050, help="port of the live page; 0 turns it off")
     ap.add_argument("--checkpoint", help="fixed folder, so that a restart continues where the last run stopped")
     ap.add_argument("--ledger", help="append every scored flow to this file")
+    ap.add_argument("--response", help="folder with the attack-type model; turns on risk levels and the simulated response")
+    ap.add_argument("--response-log", help="append every flow's class, risk and response to this file")
     ap.add_argument("--hold", type=float, default=0,
                     help="crash test only: seconds to wait between saving a batch and letting Spark mark it done")
     args = ap.parse_args()
@@ -56,7 +62,13 @@ def main():
         raise SystemExit(f"No saved model at {args.model}; run src/train.py first")
     ensure_topic(args.broker, args.topic)
 
-    totals = dashboard.Totals(args.model)
+    engine = None
+    if args.response:
+        import respond
+        import train_types
+        with open(os.path.join(args.response, "types.json")) as f:
+            engine = respond.Response(json.load(f)["cutoff"])
+    totals = dashboard.Totals(args.model, response=bool(engine))
     if args.port:
         try:
             dashboard.serve(totals, args.port)
@@ -78,12 +90,33 @@ def main():
              .option("kafka.bootstrap.servers", args.broker).option("subscribe", args.topic)
              .option("startingOffsets", "latest").load()
              .select(F.from_json(F.col("value").cast("string"), schema).alias("f"),
-                     F.col("timestamp").alias("sent"))
-             .select("f.*", "sent"))
-    scored = model.transform(flows).select("sent", "source_ip", "attack", "is_attack", "prediction", "replay_id")
+                     F.col("timestamp").alias("sent"), "offset")
+             .select("f.*", "sent", "offset"))
+    keep = ["sent", "offset", "source_ip", "attack", "is_attack", "prediction", "replay_id"]
+    if engine:
+        type_model, types, _ = train_types.load(args.response)
+        scored = train_types.add_scores(flows, model, type_model)
+        scored = (scored.withColumn("prediction", (F.col("attack_probability") >= respond.FLAGGED).cast("double"))
+                  .select(*keep, "attack_probability", "type_index", "type_probability"))
+    else:
+        scored = model.transform(flows).select(*keep)
 
     state = {"last": time.time()}
     seen = ledger.open_for_append(args.ledger) if args.ledger else set()
+
+    def respond_to(rows, now):
+        """The rules need the flows in the order in which they were sent, on the clock of their sending."""
+        decided = []
+        for r in sorted(rows, key=lambda r: r["offset"]):
+            sent = r["sent"].timestamp()
+            decided.append({"flow": r["replay_id"], "offset": r["offset"], "source": r["source_ip"], "is_attack": r["is_attack"],
+                            "attack": r["attack"], "sent": sent, "scored": now, "attack_probability": r["attack_probability"],
+                            "type": types[r["type_index"]], "type_probability": r["type_probability"],
+                            **engine.decide(r["replay_id"], r["source_ip"], sent, r["attack_probability"], r["type_probability"])})
+        totals.add_response(decided)
+        if args.response_log:
+            with open(args.response_log, "a", encoding="utf-8") as f:
+                f.write("".join(json.dumps(d) + "\n" for d in decided))
 
     def report(batch, batch_id):
         rows = batch.collect()  # one small batch, not the whole stream
@@ -107,6 +140,8 @@ def main():
         waits = sorted(now - r["sent"].timestamp() for r in rows)
         flagged, missed, false_alarms = totals.add(
             [(r["source_ip"], r["is_attack"], r["prediction"]) for r in rows], waits, now)
+        if engine:
+            respond_to(rows, now)
         state["last"] = now
         r = rows[-1]
         print(f"batch {batch_id:>4} | flows {len(rows):>5} | flagged {flagged:>5} | wrong {missed + false_alarms:>4}"

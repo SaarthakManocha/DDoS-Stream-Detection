@@ -2,6 +2,23 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-26: T21, details the rules leave open, fixed before any run
+The code is tested only on made-up rows and on a small part of 01-12 posing as 03-11. No 03-11 flow has been given a type or a risk yet.
+1. **Attacker count, already checked:** on 03-11 all 600,909 attack flows in our sample have 172.16.0.5 at one end (599,871 as source, 1,038 recorded in reverse
+   from the victim 192.168.50.4). No benign flow has it (docs/results/attack_addresses.json). The victim is in 192.168.50.0/24, so that range is protected.
+2. **Clock:** sending time in the replay. The batch over all of 03-11 has no replay, so it uses the recorded time. Attack flows there are a sample, so its
+   counts per 10 seconds are too low.
+3. **Two answers for "stopped" and "time to block":** by the rule alone, as if a decision were immediate, and with the real scoring delay. With the delay, a flow
+   counts as stopped only if it was sent after the decision that would have stopped it existed. The second one is the honest one.
+4. **Type model:** the one trained on the first 70% of each type is also the one used afterwards, because the cut-off belongs to it. Attack flows only, the
+   20 features, its own median and scaling, 50 trees, depth 10, seed 42, no class weights (all types have about 100,000 rows, WebDDoS 439).
+5. **State:** the ten flagged flows include the one being judged. The flow that sets off a response passes, since it has ended when it is scored. A block or limit is
+   not extended; after 60 s the next medium or high flow starts a new one. A block replaces a limit, never the reverse. The detector still sees stopped flows.
+   Of every 10 flows under a limit, the tenth passes. Protected sources get class and risk, and the action "log only, protected".
+6. **0.5 exactly counts as attack**, as in your rule. Spark's own answer may differ at exactly 0.5; the number of such flows is reported.
+7. The state is in memory and does not survive a restart. Only the ledger from T14 does.
+8. The replay reuses the 20,000 flows and IDs of T20 (seed 42), so its predictions can be compared with those as well.
+
 ### 2026-12-25: T20 done, needs your review
 Tables in docs/with-without.md, summary in README and progress.md. Code committed (7e7f508) before the runs.
 1. All 120,000 stream predictions equal the batch. Same model, same rows, so equality only shows that Kafka and streaming lose and change nothing. README says that the paper's gain
