@@ -46,7 +46,7 @@ flowchart LR
     A[CICDDoS2019 CSVs] --> B[prepare_data.py<br/>clean and sample]
     B --> C[(Parquet)]
     C -.-> P[(Hadoop HDFS<br/>optional)]
-    P -.-> Q[hdfs_storage.py<br/>the paper's six models]
+    P -.-> Q[hdfs_storage.py<br/>six paper models]
     C --> D[train.py<br/>Logistic Regression,<br/>Random Forest, XGBoost]
     D --> E[(Saved pipeline)]
     D --> F[(Held-out flows)]
