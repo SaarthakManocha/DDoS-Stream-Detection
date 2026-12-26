@@ -217,6 +217,24 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-26: T21 reviewed and accepted, T22 is next
+Checked by the chat with separate code (*): own version of the rules on the batch scores: class, risk, response and its cause equal the live log for all
+20,000 flows, with and without the protected network; 95.11% and 1.87% stopped, 3.151 s, 514 flows, 42 innocent sources. The cut-off from an own split of 01-12: the same
+value. Unknown and known counts per type on all of 03-11: the same. No attack flow of 03-11 lacks 172.16.0.5, no benign flow has it. The page was run on
+the log at 1366 x 768: fine.
+1. Yes, fair. The failed test stays in, as a result. A method for new types is a phase 2 candidate.
+2. Keep the names, with the warning. 3. Agreed. 4. Yes, phase 2. 5. Yes, fair. 6. Done.
+For T19: put the risk section above the two charts. At 1366 x 768 it is below the fold now.
+
+**T22 changes, fixed before any run:**
+- "The same results as from local files" cannot be the test as written: T20 showed that the same rows in another order move the counts, and that Logistic Regression
+  varies between identical runs. So: (a) copy the Parquet files to HDFS as they are and compare checksums, (b) train from local files and from HDFS, twice each, in the
+  same script and settings, (c) compare all four. Done when HDFS stays inside what the two local runs differ by, or when the row order explains a difference and this is shown.
+- Unseen-day setup of T17 only (train 01-12, test 03-11, six models). Do not overwrite data/models/paper: HDFS models go to HDFS, local ones to a new folder.
+- One saved model must also be loaded back from HDFS and score the 20,000 flows of T20 with the same answers.
+- Memory: Docker has 7.6 GiB. Keep name node and data node small, Kafka stopped, and state the heap sizes. HDFS data lives in a named volume, not in the repository.
+- Reading time: 3 rounds, alternating order, cached rows counted. Say that both are on the same disk.
+
 ### 2026-12-25, late: T20 reviewed and accepted, T21 is next
 Checked by the chat with separate code (*): all six ledgers against batch.jsonl, 120,000 predictions, none different, errors and delays as reported. All
 medians and ratios recomputed from the raw runs: same. Trained again without Spark on train_100: Logistic Regression, XGBoost, Random Forest and an own

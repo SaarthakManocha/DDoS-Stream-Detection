@@ -18,7 +18,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > on the unseen day, but Naive Bayes flags 70% of benign flows there and K-Means either misses 82% of the
 > attacks or flags 88% of benign flows, depending on its random start.
 > The same models give the same answers with and without Kafka, and on this one laptop training without Spark is faster for five of the six.
-> New and waiting for review: attack types, risk levels and a simulated response run live. They would stop 95% of this attack, which has a single source address, but the
+> Attack types, risk levels and a simulated response run live. They would stop 95% of this attack, which has a single source address, but the
 > "unknown attack" class fails: the one new attack type is called unknown in only 0.2% of cases.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
@@ -70,7 +70,7 @@ generates or sends attack traffic.
 | XGBoost, on both tests | Done on real data |
 | The paper's 20 features and six models | Done on real data |
 | With and without Kafka and Spark: six models on the stream, training times | Done on real data |
-| Known or unknown attack, risk levels, simulated response | Runs on real data, preliminary; "unknown" does not work |
+| Known or unknown attack, risk levels, simulated response | Runs on real data; "unknown" does not work |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
@@ -291,7 +291,7 @@ Accuracy in percent. The paper's figures are as reported, on other data, and not
 All runs, errors and settings: [tables](docs/with-without.md). Reports: [stream](docs/results/stream_vs_batch.json),
 [training times](docs/results/training_times.json), [K-Means starts](docs/results/k_means_starts.json).
 
-## Risk levels and simulated response (preliminary, waiting for review)
+## Risk levels and simulated response (reviewed 26 December 2026)
 
 The paper sorts traffic into normal, known and unknown attacks, gives each a low, medium or high risk, and responds. It gives no numbers, so the
 [rules](src/respond.py) are ours, fixed before the run. Random Forest from the paper's experiment detects attacks; a second Random Forest names the type. If it is not
