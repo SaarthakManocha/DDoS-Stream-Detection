@@ -16,10 +16,10 @@ Source: docs/reference/base-paper.pdf, read in full on 25 December 2026, figures
 | 9 | Each model with and without Kafka and Spark | VI-A | Done: the paper's gain does not repeat | T20 |
 | 10 | Shorter training time through Spark | V-D, VI-A | Done: slower on one laptop, except for the SVM | T20 |
 | 11 | Kafka to Spark live pipeline | V-C, Fig. 3 | Done | T5 |
-| 12 | Traffic sorted into normal, known attack, unknown attack | V-F | Missing | T21 |
-| 13 | Risk low, medium, high, with a response for each | V-F, V-G | Missing | T21 |
-| 14 | Mitigation: rate limiting, filtering, blocking | IV-A5 | Simulated block list only | T21 |
-| 15 | Response time and time to mitigation | IV-A7, V-E | Scoring delay only | T21 |
+| 12 | Traffic sorted into normal, known attack, unknown attack | V-F | Built, waiting for review: "unknown" misses the new attack type | T21 |
+| 13 | Risk low, medium, high, with a response for each | V-F, V-G | Built, waiting for review, simulated | T21 |
+| 14 | Mitigation: rate limiting, filtering, blocking | IV-A5 | Built, waiting for review: rate limit and block, simulated | T21 |
+| 15 | Response time and time to mitigation | IV-A7, V-E | Built, waiting for review: 3.15 s to the block in the replay | T21 |
 | 16 | Hadoop storage between preprocessing and training | Fig. 3 only | Missing | T22 |
 | 17 | z-score on the traffic rate | Eq. 4 | Done offline | T15 |
 | 18 | Queue length, arrival rate and waiting time (Little's law) | Eq. 3 | Missing | T10 |

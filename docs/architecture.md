@@ -71,3 +71,10 @@ src/prepare_comparison.py writes one set of rows to data/with_without -> src/tra
 src/stream_vs_batch.py (Kafka against batch) -> src/comparison_tables.py (docs/with-without.md).
 Both sides read the same scaled files, so only the training differs. A flow keeps its ID from the file through Kafka to the ledger, so predictions are
 compared flow by flow and not by totals, where two opposite errors would cancel out.
+
+## Risk levels and simulated response (T21)
+src/train_types.py (type model and cut-off, day 01-12 only -> data/models/response) -> src/risk_levels.py (all of 03-11 in a batch) and
+stream_score.py --response (live) -> src/response_test.py (live against offline, time to block). The rules stand once, in src/respond.py, plain Python without Spark.
+They need the flows in sending order, so each Spark batch is sorted by its place in the Kafka topic first. Topic with one partition: with more, that order would be lost.
+State per source sits in the scorer's memory and is gone after a restart. Saving it would mean writing it together with the ledger; not done.
+The option is off by default, so the reviewed demo runs as before.

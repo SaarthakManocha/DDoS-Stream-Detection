@@ -40,8 +40,9 @@ Order as listed. Rules are in handoff.md (2026-12-25, night). Finished when ever
 - [x] T20 With and without Kafka and Spark: all six models on the live stream, and training time against scikit-learn.
       Done when: batch and stream predictions are compared flow by flow, and training times are in one table.
       Reviewed and accepted 2026-12-25.
-- [ ] T21 Normal, known or unknown; low, medium or high risk; simulated response.
+- [x] T21 Normal, known or unknown; low, medium or high risk; simulated response.
       Done when: time to block and the shares of attack and benign flows stopped are reported.
+      Reported 2026-12-26, waiting for the chat's review. "Unknown" does not separate Portmap.
 - [ ] T22 Hadoop storage (HDFS) between preprocessing and training.
       Done when: training from HDFS gives the same results as from local files.
 - [ ] T10 Throughput, queue length and scaling with threads.

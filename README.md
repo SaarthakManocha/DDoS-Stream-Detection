@@ -4,7 +4,7 @@ A Kafka and Spark pipeline that classifies network flows as benign or DDoS attac
 first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
-> **Status, 25 December 2026:** both days of the real dataset, 70.4 million flows, are
+> **Status, 26 December 2026:** both days of the real dataset, 70.4 million flows, are
 > cleaned and sampled. Three models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
@@ -18,6 +18,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > on the unseen day, but Naive Bayes flags 70% of benign flows there and K-Means either misses 82% of the
 > attacks or flags 88% of benign flows, depending on its random start.
 > The same models give the same answers with and without Kafka, and on this one laptop training without Spark is faster for five of the six.
+> New and waiting for review: attack types, risk levels and a simulated response run live. They would stop 95% of this attack, which has a single source address, but the
+> "unknown attack" class fails: the one new attack type is called unknown in only 0.2% of cases.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -68,6 +70,7 @@ generates or sends attack traffic.
 | XGBoost, on both tests | Done on real data |
 | The paper's 20 features and six models | Done on real data |
 | With and without Kafka and Spark: six models on the stream, training times | Done on real data |
+| Known or unknown attack, risk levels, simulated response | Runs on real data, preliminary; "unknown" does not work |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
@@ -287,6 +290,51 @@ Accuracy in percent. The paper's figures are as reported, on other data, and not
 
 All runs, errors and settings: [tables](docs/with-without.md). Reports: [stream](docs/results/stream_vs_batch.json),
 [training times](docs/results/training_times.json), [K-Means starts](docs/results/k_means_starts.json).
+
+## Risk levels and simulated response (preliminary, waiting for review)
+
+The paper sorts traffic into normal, known and unknown attacks, gives each a low, medium or high risk, and responds. It gives no numbers, so the
+[rules](src/respond.py) are ours, fixed before the run. Random Forest from the paper's experiment detects attacks; a second Random Forest names the type. If it is not
+sure enough (its best probability is under 0.481, a cut-off set on day 01-12 only), the attack counts as unknown. Nothing is really limited or blocked.
+
+**"Unknown" does not work.** Portmap is the only attack type that is new on day 03-11, so it should be called unknown. It almost never is:
+
+| True type on 03-11 | Flows | Flagged as attack | Called unknown, of the flagged | Given the right name, of all |
+|---|---|---|---|---|
+| **Portmap (new)** | 99,599 | 99,461 | **0.2%** | not possible |
+| NetBIOS | 99,699 | 99,693 | 0.1% | 99.7% |
+| MSSQL | 99,942 | 99,927 | 1.6% | 95.4% |
+| LDAP | 99,837 | 99,824 | 5.5% | 76.3% |
+| UDP | 99,855 | 99,854 | 22.1% | 69.6% |
+| SYN | 100,104 | 99,231 | 35.3% | 0.2% |
+| UDP-lag | 1,873 | 1,760 | 66.9% | 0.1% |
+| Benign (false alarms) | 56,965 | 2,003 | 2.7% | – |
+
+- Portmap is named NetBIOS in 98,707 of 99,461 cases, with high confidence. The model can only be unsure about flows that look like nothing it knows, and by the 20 features Portmap looks like NetBIOS.
+- The known types SYN, UDP and UDP-lag are called unknown far more often than the new one. Names are weak even on the later 30% of day 01-12: 68.7% are right.
+- The cut-off was not changed afterwards.
+
+**The response stops most of this attack, but this attack is easy to stop: it has one source.** Every one of the 600,909 attack flows of 03-11 in our sample has the address 172.16.0.5 at one end.
+A real attack from thousands of addresses would need thousands of blocks. Live replay of 20,000 flows at 200 a second:
+
+| | If decisions were immediate | With the real scoring delay |
+|---|---|---|
+| Time from the first attack flow to the block | 0.17 s, 4 flows | **3.15 s, 514 flows** |
+| Attack flows stopped, of 18,231 | 99.8% | **95.1%** |
+| Benign flows wrongly stopped, of all 1,769 | 2.5% | **1.9%** |
+| Benign flows wrongly stopped, of the 399 from unprotected sources | 11.0% | **8.3%** (33 flows) |
+| Benign flows wrongly stopped if no network were protected | 14.9% | 13.4% |
+
+- Read the right-hand column: a flow sent before the decision exists cannot be stopped. The block ends after 60 seconds and has to be decided again, which lets flows through a second time.
+- Time to block depends on the replay speed. At another speed the seconds and the flows change.
+- The first block was set off by a Portmap flow that was called unknown, one of only 8 in this replay, so partly by luck. The rule of ten flagged flows would have blocked at flow 13, after 0.27 s; with the scoring delay that hardly matters.
+- The victim's network, 192.168.50.0/24, is never limited or blocked. 26 attack flows in the replay are recorded from the victim's side, so they can never be stopped. 77% of the benign flows start there too, which hides most
+  wrong responses: outside it, the rules limit 42 innocent sources, because one false alarm is enough for a rate limit.
+- All 03-11 flows in one batch, on their recorded times: 598,737 of 600,909 attack flows are high risk, 1,013 medium, 975 low, 184 none. Of 56,965 benign flows, 72 are high, 1,931 medium and 751 low.
+- Class, risk and action were the same live and offline for all 20,000 flows. The median delay was 1.53 s, against 0.7 to 0.8 s with one model: two forests now run on each flow.
+- The rules forget everything when the scorer restarts.
+
+Reports: [type model and cut-off](docs/results/attack_types.json), [all of 03-11](docs/results/risk_levels.json), [live replay](docs/results/response_live.json).
 
 ## A different network (20-02 reviewed 24 December 2026, 21-02 withdrawn)
 
@@ -578,6 +626,15 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    python src/comparison_tables.py
    ```
 
+   Attack types, risk levels and the simulated response (the last line runs on Windows):
+
+   ```
+   docker compose run --rm spark python src/train_types.py
+   docker compose run --rm spark python src/risk_levels.py
+   docker compose up -d --wait kafka
+   python src/response_test.py
+   ```
+
 4. Run the live demo:
 
    ```
@@ -595,6 +652,12 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    The scorer prints a summary and stops 60 seconds after the last flow. The page
    keeps its last numbers until you reload it. If the page fails, the terminal shows the same scores; without the
    `-p` part the demo runs in the terminal only. Stop Kafka afterwards with `docker compose down`.
+
+   To show risk levels and the simulated response on the page as well, start the scorer with the paper's Random Forest:
+
+   ```
+   docker compose run --rm -p 127.0.0.1:8050:8050 spark python src/stream_score.py --model data/models/paper/unseen_day/random_forest --response data/models/response
+   ```
 
 5. Run the live per-target alert. This needs the 20-02 file of CSE-CIC-IDS2018:
 
@@ -634,6 +697,10 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/stream_vs_batch.py` | Sends the same flows through Kafka to each model and compares every prediction with the batch. Runs on Windows |
 | `src/explain_k_means.py` | Shows that the K-Means result depends on its random start (diagnosis only) |
 | `src/comparison_tables.py` | Writes all tables of that comparison to docs/with-without.md |
+| `src/train_types.py` | Trains the model that names the attack type and sets the cut-off for "unknown", on day 01-12 only |
+| `src/respond.py` | The rules for class, risk and simulated response, used by the batch and the stream |
+| `src/risk_levels.py` | Class and risk of all 03-11 flows in one batch |
+| `src/response_test.py` | Live replay with the response: time to block, flows stopped, comparison with offline. Runs on Windows |
 | `src/system_config.py` | Writes the machine and software versions to docs/system-config.md |
 | `src/check_repeat.py` | Trains the same models several times to see whether the counts move |
 | `src/cutoffs.py` | Compares the models at equal false positive rates (diagnosis only) |

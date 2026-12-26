@@ -1,0 +1,263 @@
+{
+ "command": "python src/risk_levels.py",
+ "date": "2026-12-26",
+ "cutoff": 0.48075124038521083,
+ "protected": [
+  "192.168.50.0/24"
+ ],
+ "one_attacker_address": {
+  "address": "172.16.0.5",
+  "attack_flows": 600909,
+  "with_the_attacker_at_one_end": 600909,
+  "benign_with_the_attacker_at_one_end": 0
+ },
+ "sources": {
+  "protected_benign_flows": 45431,
+  "protected_attack_flows": 1038,
+  "benign_flows": 56965
+ },
+ "detector": {
+  "false_alarms": 2003,
+  "missed_attacks": 1159,
+  "probability_exactly_at_threshold": 0
+ },
+ "by_type": {
+  "benign": {
+   "flows": 56965,
+   "classes": {
+    "normal": 54962,
+    "known": 1949,
+    "unknown": 54
+   },
+   "risks": {
+    "none": 54211,
+    "low": 751,
+    "medium": 1931,
+    "high": 72
+   },
+   "named_as": {
+    "ntp": 1749,
+    "syn": 135,
+    "webddos": 38,
+    "dns": 15,
+    "udplag": 10,
+    "netbios": 1,
+    "mssql": 1
+   },
+   "unknown_share_of_flagged": 0.027
+  },
+  "ldap": {
+   "flows": 99837,
+   "classes": {
+    "normal": 13,
+    "known": 94366,
+    "unknown": 5458
+   },
+   "risks": {
+    "none": 1,
+    "low": 12,
+    "medium": 49,
+    "high": 99775
+   },
+   "named_as": {
+    "ldap": 76145,
+    "snmp": 14232,
+    "dns": 2932,
+    "mssql": 1049,
+    "netbios": 6,
+    "ntp": 2
+   },
+   "unknown_share_of_flagged": 0.0547
+  },
+  "mssql": {
+   "flows": 99942,
+   "classes": {
+    "normal": 15,
+    "known": 98332,
+    "unknown": 1595
+   },
+   "risks": {
+    "none": 5,
+    "low": 10,
+    "medium": 106,
+    "high": 99821
+   },
+   "named_as": {
+    "mssql": 95386,
+    "snmp": 941,
+    "ldap": 914,
+    "ntp": 493,
+    "udp": 418,
+    "tftp": 107,
+    "ssdp": 55,
+    "dns": 18
+   },
+   "unknown_share_of_flagged": 0.016
+  },
+  "netbios": {
+   "flows": 99699,
+   "classes": {
+    "normal": 6,
+    "known": 99575,
+    "unknown": 118
+   },
+   "risks": {
+    "none": 3,
+    "low": 3,
+    "medium": 15,
+    "high": 99678
+   },
+   "named_as": {
+    "netbios": 99435,
+    "dns": 87,
+    "mssql": 24,
+    "udp": 21,
+    "ssdp": 8
+   },
+   "unknown_share_of_flagged": 0.0012
+  },
+  "portmap": {
+   "flows": 99599,
+   "classes": {
+    "normal": 138,
+    "known": 99221,
+    "unknown": 240
+   },
+   "risks": {
+    "none": 25,
+    "low": 113,
+    "medium": 419,
+    "high": 99042
+   },
+   "named_as": {
+    "netbios": 98707,
+    "mssql": 414,
+    "dns": 79,
+    "udp": 12,
+    "ntp": 5,
+    "ssdp": 2,
+    "syn": 1,
+    "webddos": 1
+   },
+   "unknown_share_of_flagged": 0.0024
+  },
+  "syn": {
+   "flows": 100104,
+   "classes": {
+    "normal": 873,
+    "known": 64224,
+    "unknown": 35007
+   },
+   "risks": {
+    "none": 127,
+    "low": 746,
+    "medium": 101,
+    "high": 99130
+   },
+   "named_as": {
+    "ntp": 56135,
+    "udplag": 7803,
+    "syn": 182,
+    "mssql": 93,
+    "ssdp": 5,
+    "dns": 3,
+    "netbios": 2,
+    "webddos": 1
+   },
+   "unknown_share_of_flagged": 0.3528
+  },
+  "udp": {
+   "flows": 99855,
+   "classes": {
+    "normal": 1,
+    "known": 77784,
+    "unknown": 22070
+   },
+   "risks": {
+    "none": 1,
+    "low": 0,
+    "medium": 58,
+    "high": 99796
+   },
+   "named_as": {
+    "udp": 69484,
+    "ssdp": 6195,
+    "mssql": 1917,
+    "udplag": 166,
+    "netbios": 14,
+    "tftp": 6,
+    "dns": 2
+   },
+   "unknown_share_of_flagged": 0.221
+  },
+  "udplag": {
+   "flows": 1873,
+   "classes": {
+    "normal": 113,
+    "known": 583,
+    "unknown": 1177
+   },
+   "risks": {
+    "none": 22,
+    "low": 91,
+    "medium": 265,
+    "high": 1495
+   },
+   "named_as": {
+    "mssql": 355,
+    "ssdp": 216,
+    "netbios": 4,
+    "ntp": 3,
+    "udp": 3,
+    "udplag": 2
+   },
+   "unknown_share_of_flagged": 0.6687
+  }
+ },
+ "classes": {
+  "attack": {
+   "normal": 1159,
+   "known": 534085,
+   "unknown": 65665
+  },
+  "benign": {
+   "normal": 54962,
+   "known": 1949,
+   "unknown": 54
+  }
+ },
+ "risks": {
+  "attack": {
+   "none": 184,
+   "low": 975,
+   "medium": 1013,
+   "high": 598737
+  },
+  "benign": {
+   "none": 54211,
+   "low": 751,
+   "medium": 1931,
+   "high": 72
+  }
+ },
+ "stopped": {
+  "attack": {
+   "flows": 600909,
+   "protected": 1038,
+   "stopped": 599631,
+   "by_block": 599450,
+   "by_limit": 181,
+   "share_of_all": 0.997873,
+   "share_of_unprotected": 0.9996
+  },
+  "benign": {
+   "flows": 56965,
+   "protected": 45431,
+   "stopped": 1213,
+   "by_block": 156,
+   "by_limit": 1057,
+   "share_of_all": 0.021294,
+   "share_of_unprotected": 0.105167
+  }
+ }
+}

@@ -625,3 +625,20 @@ Commands: `python src/prepare_comparison.py`, `python src/training_times.py` (Ka
 - 6 new unit tests; all 52 pass (13 files). After the run only the table script changed (the K-Means table) and its test was run again.
 
 Next: the chat reviews T20. T21 has not been started.
+
+## 2026-12-26 (Claude Code, seventeenth session)
+T21 done, PRELIMINARY until the chat reviews it. **"Unknown attack" does not work: Portmap, the only new type on 03-11, is called unknown in 0.24% of its flagged flows, while the known types
+SYN (35%), UDP (22%) and UDP-lag (67%) are called unknown far more often.** The cut-off stays as it was set.
+- Order: code d7217cb (pushed before any run), cut-off aebb4c5 (from 01-12, before any 03-11 flow was scored), then the 03-11 batch, then the live replay alone.
+- `python src/train_types.py` (seed 42): 770,060 training and 330,030 test flows; 68.7% named correctly; cut-off 0.48075. SSDP 6.6% and UDP-lag 1.2% correct even on the same day.
+- `python src/risk_levels.py`: 657,874 flows. False alarms 2,003 and missed attacks 1,159, the same as in T17; no flow at exactly 0.5. Classes, attack: 1,159 normal, 534,085 known, 65,665 unknown.
+  Benign: 54,962, 1,949, 54. On recorded times 99.8% of attack flows and 2.1% of benign flows (10.5% of the unprotected) would have been stopped, with immediate decisions.
+- `python src/response_test.py` (20,000 flows, 200 a second): none lost, live equals offline for class, risk, action and every response. First block after 4 flows and 0.165 s by the rule, after 514 flows and 3.151 s
+  with the real delay. Attack flows stopped 99.84% and 95.11%; benign 44 and 33 of 1,769 (399 of them unprotected).
+- Recounted from the log with separate throw-away code: same blocks (0.165 s and 60.165 s), same 17,339 stopped attack flows, all 20,000 predictions equal T20's.
+- The live page was looked at in a separate replay at 1366 x 768: class, risk and action are shown, no errors, no sideways scrolling. Afterwards only one sentence was added to it.
+- Median delay 1.53 s against 0.7 to 0.8 s in T20. Likely cause: a second forest. Not tested.
+- 12 new unit tests; all 64 pass (14 files).
+- Docker Desktop was not running at the start and was started.
+
+Next: the chat reviews T21. T22 has not been started.

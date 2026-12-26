@@ -2,6 +2,16 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-26: T21 done, needs your review
+Section "Risk levels and simulated response" in README, reports attack_types.json, risk_levels.json, response_live.json. Log of every live decision: data/response/t21-bca234/responses.jsonl.
+1. **"Unknown" fails its test.** Portmap 0.24%, SYN 35%, UDP 22%, UDP-lag 67%. 98,707 of 99,461 flagged Portmap flows are named NetBIOS. My reading: a forest is unsure between types it knows, not about
+   types it has never seen. Is that a fair sentence for the viva? A method made for new types (distance to the training data) would be phase 2.
+2. The type names are poor as well: 68.7% right on the same day; on 03-11 SYN is named NTP in 56% of all its flows. Should the live page show names at all? They are shown, with a warning.
+3. README leads with the column "with the real delay" (95.1% stopped, 3.15 s, 514 flows). The first seconds of a stream are slower because Spark is warming up. Agreed?
+4. One false alarm is enough to rate-limit a source for 60 s: 42 innocent sources in the replay. This follows your rule; I changed nothing. Phase 2?
+5. In the replay the first block came from a Portmap flow called unknown (the 4th flow), 9 flows before the tenth flagged one (flow 13, 0.27 s). So "unknown" helped here by luck. Is it worded fairly in README?
+6. Could you recount the log with your own code? (*)
+
 ### 2026-12-26: T21, details the rules leave open, fixed before any run
 The code is tested only on made-up rows and on a small part of 01-12 posing as 03-11. No 03-11 flow has been given a type or a risk yet.
 1. **Attacker count, already checked:** on 03-11 all 600,909 attack flows in our sample have 172.16.0.5 at one end (599,871 as source, 1,038 recorded in reverse

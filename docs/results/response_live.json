@@ -1,0 +1,361 @@
+{
+ "command": "python src/response_test.py",
+ "date": "2026-12-26",
+ "sample_seed": 42,
+ "log": "data/response/t21-bca234",
+ "flows_per_second": 200,
+ "cutoff": 0.48075124038521083,
+ "sent": 20000,
+ "lost": 0,
+ "extra_scores": 0,
+ "scored_but_never_sent": 0,
+ "live_and_offline_differ": {
+  "class": 0,
+  "risk": 0,
+  "action": 0,
+  "stopped_by": 0,
+  "because_of": 0,
+  "starts": 0,
+  "why": 0
+ },
+ "largest_probability_difference": 0.0,
+ "ledger_flagged": 18265,
+ "delay_seconds": {
+  "median": 1.533,
+  "largest": 4.657
+ },
+ "by_type": {
+  "benign": {
+   "flows": 1769,
+   "classes": {
+    "normal": 1701,
+    "known": 68,
+    "unknown": 0
+   },
+   "risks": {
+    "none": 1680,
+    "low": 21,
+    "medium": 68,
+    "high": 0
+   },
+   "named_as": {
+    "ntp": 62,
+    "syn": 5,
+    "webddos": 1
+   },
+   "unknown_share_of_flagged": 0.0
+  },
+  "ldap": {
+   "flows": 3004,
+   "classes": {
+    "normal": 0,
+    "known": 2867,
+    "unknown": 137
+   },
+   "risks": {
+    "none": 0,
+    "low": 0,
+    "medium": 1,
+    "high": 3003
+   },
+   "named_as": {
+    "ldap": 2323,
+    "snmp": 417,
+    "dns": 100,
+    "mssql": 26,
+    "ntp": 1
+   },
+   "unknown_share_of_flagged": 0.0456
+  },
+  "mssql": {
+   "flows": 3129,
+   "classes": {
+    "normal": 1,
+    "known": 3087,
+    "unknown": 41
+   },
+   "risks": {
+    "none": 0,
+    "low": 1,
+    "medium": 0,
+    "high": 3128
+   },
+   "named_as": {
+    "mssql": 2997,
+    "snmp": 32,
+    "ldap": 30,
+    "ntp": 13,
+    "udp": 11,
+    "tftp": 2,
+    "ssdp": 2
+   },
+   "unknown_share_of_flagged": 0.0131
+  },
+  "netbios": {
+   "flows": 2973,
+   "classes": {
+    "normal": 0,
+    "known": 2971,
+    "unknown": 2
+   },
+   "risks": {
+    "none": 0,
+    "low": 0,
+    "medium": 0,
+    "high": 2973
+   },
+   "named_as": {
+    "netbios": 2967,
+    "dns": 2,
+    "udp": 2
+   },
+   "unknown_share_of_flagged": 0.0007
+  },
+  "portmap": {
+   "flows": 3007,
+   "classes": {
+    "normal": 4,
+    "known": 2995,
+    "unknown": 8
+   },
+   "risks": {
+    "none": 1,
+    "low": 3,
+    "medium": 11,
+    "high": 2992
+   },
+   "named_as": {
+    "netbios": 2983,
+    "mssql": 11,
+    "ntp": 1
+   },
+   "unknown_share_of_flagged": 0.0027
+  },
+  "syn": {
+   "flows": 2969,
+   "classes": {
+    "normal": 24,
+    "known": 1913,
+    "unknown": 1032
+   },
+   "risks": {
+    "none": 3,
+    "low": 21,
+    "medium": 3,
+    "high": 2942
+   },
+   "named_as": {
+    "ntp": 1667,
+    "udplag": 233,
+    "syn": 8,
+    "mssql": 5
+   },
+   "unknown_share_of_flagged": 0.3504
+  },
+  "udp": {
+   "flows": 3104,
+   "classes": {
+    "normal": 0,
+    "known": 2402,
+    "unknown": 702
+   },
+   "risks": {
+    "none": 0,
+    "low": 0,
+    "medium": 1,
+    "high": 3103
+   },
+   "named_as": {
+    "udp": 2129,
+    "ssdp": 200,
+    "mssql": 67,
+    "udplag": 6
+   },
+   "unknown_share_of_flagged": 0.2262
+  },
+  "udplag": {
+   "flows": 45,
+   "classes": {
+    "normal": 5,
+    "known": 14,
+    "unknown": 26
+   },
+   "risks": {
+    "none": 1,
+    "low": 4,
+    "medium": 5,
+    "high": 35
+   },
+   "named_as": {
+    "ssdp": 8,
+    "mssql": 5,
+    "udp": 1
+   },
+   "unknown_share_of_flagged": 0.65
+  }
+ },
+ "time_to_block": {
+  "172.16.0.5": {
+   "blocked": true,
+   "because": "unknown",
+   "attack_flows": 18205,
+   "rule_alone": {
+    "seconds": 0.165,
+    "flows": 4
+   },
+   "with_delay": {
+    "seconds": 3.151,
+    "flows": 514
+   }
+  },
+  "192.168.50.4": {
+   "blocked": false,
+   "protected": true,
+   "attack_flows": 26
+  }
+ },
+ "responses": {
+  "block: 10 flagged": {
+   "times": 1,
+   "sources": 1,
+   "sources_without_attack_flows": 0
+  },
+  "block: unknown": {
+   "times": 1,
+   "sources": 1,
+   "sources_without_attack_flows": 0
+  },
+  "limit: known": {
+   "times": 47,
+   "sources": 43,
+   "sources_without_attack_flows": 42
+  }
+ },
+ "decision_immediate": {
+  "classes": {
+   "attack": {
+    "normal": 34,
+    "known": 16249,
+    "unknown": 1948
+   },
+   "benign": {
+    "normal": 1701,
+    "known": 68,
+    "unknown": 0
+   }
+  },
+  "risks": {
+   "attack": {
+    "none": 5,
+    "low": 29,
+    "medium": 21,
+    "high": 18176
+   },
+   "benign": {
+    "none": 1680,
+    "low": 21,
+    "medium": 68,
+    "high": 0
+   }
+  },
+  "stopped": {
+   "attack": {
+    "flows": 18231,
+    "protected": 26,
+    "stopped": 18202,
+    "by_block": 18200,
+    "by_limit": 2,
+    "share_of_all": 0.998409,
+    "share_of_unprotected": 0.999835
+   },
+   "benign": {
+    "flows": 1769,
+    "protected": 1370,
+    "stopped": 44,
+    "by_block": 0,
+    "by_limit": 44,
+    "share_of_all": 0.024873,
+    "share_of_unprotected": 0.110276
+   }
+  }
+ },
+ "with_real_delay": {
+  "attack": {
+   "flows": 18231,
+   "protected": 26,
+   "stopped": 17339,
+   "by_block": 17339,
+   "by_limit": 0,
+   "share_of_all": 0.951072,
+   "share_of_unprotected": 0.952431
+  },
+  "benign": {
+   "flows": 1769,
+   "protected": 1370,
+   "stopped": 33,
+   "by_block": 0,
+   "by_limit": 33,
+   "share_of_all": 0.018655,
+   "share_of_unprotected": 0.082707
+  }
+ },
+ "without_protected_network": {
+  "decision_immediate": {
+   "attack": {
+    "flows": 18231,
+    "protected": 0,
+    "stopped": 18226,
+    "by_block": 18217,
+    "by_limit": 9,
+    "share_of_all": 0.999726,
+    "share_of_unprotected": 0.999726
+   },
+   "benign": {
+    "flows": 1769,
+    "protected": 0,
+    "stopped": 263,
+    "by_block": 10,
+    "by_limit": 253,
+    "share_of_all": 0.148672,
+    "share_of_unprotected": 0.148672
+   }
+  },
+  "with_real_delay": {
+   "attack": {
+    "flows": 18231,
+    "protected": 0,
+    "stopped": 17346,
+    "by_block": 17344,
+    "by_limit": 2,
+    "share_of_all": 0.951456,
+    "share_of_unprotected": 0.951456
+   },
+   "benign": {
+    "flows": 1769,
+    "protected": 0,
+    "stopped": 237,
+    "by_block": 10,
+    "by_limit": 227,
+    "share_of_all": 0.133974,
+    "share_of_unprotected": 0.133974
+   }
+  },
+  "responses": {
+   "block: 10 flagged": {
+    "times": 1,
+    "sources": 1,
+    "sources_without_attack_flows": 0
+   },
+   "block: unknown": {
+    "times": 2,
+    "sources": 2,
+    "sources_without_attack_flows": 0
+   },
+   "limit: known": {
+    "times": 50,
+    "sources": 45,
+    "sources_without_attack_flows": 43
+   }
+  }
+ }
+}
