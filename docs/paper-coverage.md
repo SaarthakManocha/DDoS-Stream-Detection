@@ -22,8 +22,8 @@ Source: docs/reference/base-paper.pdf, read in full on 25 December 2026, figures
 | 15 | Response time and time to mitigation | IV-A7, V-E | Done: 3.15 s to the block in the replay | T21 |
 | 16 | Hadoop storage between preprocessing and training | Fig. 3 only | Done: works, one node, no gain in speed; Logistic Regression varies with and without it | T22 |
 | 17 | z-score on the traffic rate | Eq. 4 | Done offline | T15 |
-| 18 | Queue length, arrival rate and waiting time (Little's law) | Eq. 3 | Missing | T10 |
-| 19 | High throughput, scaling | III, VI-A | Missing | T10 |
+| 18 | Queue length, arrival rate and waiting time (Little's law) | Eq. 3 | Built, waiting for review: the law holds within 7% | T10 |
+| 19 | High throughput, scaling | III, VI-A | Built, waiting for review: 4,000 flows a second pass on one laptop; 4 threads are 1.25 times as fast as one | T10 |
 | 20 | Fault tolerance | III-A, VI-A | Done for the scorer | T14 |
 
 Out of scope, because the paper describes them but runs no experiment on them: the differential equations of IV-A6,

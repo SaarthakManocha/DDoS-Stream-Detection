@@ -4,7 +4,7 @@ A Kafka and Spark pipeline that classifies network flows as benign or DDoS attac
 first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
-> **Status, 26 December 2026:** both days of the real dataset, 70.4 million flows, are
+> **Status, 27 December 2026:** both days of the real dataset, 70.4 million flows, are
 > cleaned and sampled. Three models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
@@ -22,6 +22,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > "unknown attack" class fails: the one new attack type is called unknown in only 0.2% of cases.
 > The prepared data can be stored in Hadoop (HDFS) and trained from there. Five of the six models come out identical to
 > training from local files. Logistic Regression changes slightly from run to run, and one HDFS run fell outside our rule for "the same".
+> The live pipeline passes our speed rule at 4,000 flows a second on this laptop. 8,000 fails it because of one probably disturbed run of three; 16,000 is too much
+> for the demo's single queue but passes with four. More threads help little (preliminary).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -83,7 +85,7 @@ generates or sends attack traffic.
 | Counting flows per target address over time | Done on real data: one day of three could be scored |
 | Crash test: the scorer is killed three times during a replay | Done on real data |
 | Live per-target alert | Done on real data: same counts and alerts as offline |
-| Throughput test | Planned |
+| Speed, queue length and scaling with threads | Measured on real data; preliminary, waiting for review |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -381,6 +383,56 @@ HDFS beats the project folder only because Docker reads Windows folders slowly; 
 not disk speed. Our largest file is 4.8 MB and an HDFS block 128 MB, so no file is ever split. Hadoop is made for files far larger than ours.
 
 Report: [HDFS](docs/results/hdfs_storage.json).
+
+## Speed, queue length and threads (preliminary, 27 December 2026)
+
+How many flows a second can the live pipeline score? The Random Forest of the paper's experiment scores recorded 03-11 flows from Kafka, live page off, everything on one laptop with 4 real
+cores. The demo's setup has one topic partition, so Spark scores in one task, whatever the number of threads. A rate passes only if in all 3 runs the sender reached
+95% of it, the waiting flows did not grow, and 95 of 100 flows were scored within 5 s. Each run lasts 2 minutes, the first 30 s are left out.
+
+| Flows a second | Runs passed | Half scored within | 95 of 100 within | 95 of 100 within, worst run |
+|---|---|---|---|---|
+| 100 | 3 of 3 | 0.72 s | 1.17 s | 1.18 s |
+| 250 | 3 of 3 | 0.72 s | 1.18 s | 1.20 s |
+| 500 | 3 of 3 | 0.74 s | 1.19 s | 1.25 s |
+| 1,000 | 3 of 3 | 0.76 s | 1.21 s | 1.22 s |
+| 2,000 | 3 of 3 | 0.80 s | 1.25 s | 1.25 s |
+| **4,000** | **3 of 3** | 0.87 s | 1.32 s | 1.35 s |
+| **8,000** | **2 of 3, fails** | 1.05 s | 1.58 s | **5.56 s** |
+
+(Middle of the 3 runs, except in the last column.)
+
+![Delay at each rate](docs/figures/speed_delay.png)
+
+- **By the rule the answer is 4,000.** In the failed run at 8,000 the delay comes from one stretch of about 30 seconds, during which Windows logged an app change and a Chrome process started. The laptop was
+  probably disturbed, but that is not proven, so the verdict stays.
+- **Extra runs, added after seeing this and labelled as such:** 8,000 repeated passes 3 of 3 (95 of 100 within 1.48 s). 16,000 passes 1 of 3 in the demo's setup; in the other two the queue grows and
+  95 of 100 flows take up to 11.3 s. With 4 partitions and 4 threads, and with 8 and 8, 16,000 passes 3 of 3 each.
+- **Spark is the limit, not the sender or Kafka.** In every run the sender kept the wanted rate and Kafka stored it. Sending as fast as possible reached at least 109,000 flows a second.
+- 51 runs, 36.3 million flows sent: none lost, none scored twice, and no prediction differs from the batch.
+
+**More threads help little.** 200,000 flows already wait in Kafka; how fast are they scored? Batches of 20,000, the first one left out, as many partitions as threads:
+
+| Threads | Flows a second, 3 runs | Middle | Against 1 thread |
+|---|---|---|---|
+| 1 | 14,946 / 14,480 / 14,489 | 14,489 | 1 |
+| 4 | 15,544 / 18,296 / 18,083 | 18,083 | 1.25 |
+| 8 | 16,141 / 17,394 / 16,346 | 16,346 | 1.13 |
+
+![Scaling with threads](docs/figures/speed_threads.png)
+
+- Only part of the work can be shared. With one thread a batch takes about 1.36 s, of which 0.85 s are Spark's scoring tasks. The other 0.5 s (planning the batch, handing the results to one Python process) stay the same with
+  any number of threads. So even endless threads could not make this scorer more than about 2.7 times as fast.
+- The tasks do not speed up fully either: the same work costs twice the processor time with 4 threads (1.5 s against 0.7 s a batch) and more with 8. Spark, Kafka and the sender share 4 cores.
+- The planned thread test at the lowest failing rate, 8,000, passed 9 of 9 runs, also with one thread. It overloaded nothing, so it shows no scaling.
+
+**The paper's Eq. 3, Little's law, holds:** flows in the system = arrival rate x time in the system. The left side was counted from Kafka once a second, the right side comes from the
+send and score times of single flows. In the 39 runs that passed, counted / calculated lies between 0.93 and 1.06. At 4,000 a second about 3,600 flows are in the system.
+
+These are speeds of one laptop, one broker and one model. The paper gives no comparable number. A real network would also need a program that turns packets into flows, which is not measured here.
+The time a flow itself lasts is not in the delay either.
+
+Report: [speed test](docs/results/speed_test.json).
 
 ## A different network (20-02 reviewed 24 December 2026, 21-02 withdrawn)
 
@@ -697,6 +749,16 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
 
    While it runs, <http://localhost:9870> shows its status page.
 
+   Speed test, about three hours (the third and fourth lines run on Windows; plug the laptop in and leave it alone):
+
+   ```
+   docker compose up -d --wait kafka
+   docker compose run --rm spark python src/speed_tools.py prepare
+   python src/speed_test.py
+   python src/speed_test.py --steps extra
+   docker compose run --rm --no-deps spark python src/speed_figures.py
+   ```
+
 4. Run the live demo:
 
    ```
@@ -764,6 +826,9 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/risk_levels.py` | Class and risk of all 03-11 flows in one batch |
 | `src/response_test.py` | Live replay with the response: time to block, flows stopped, comparison with offline. Runs on Windows |
 | `src/hdfs_storage.py` | Copies the prepared data to Hadoop (HDFS), trains the six models from there and from local files, and compares every prediction |
+| `src/speed_test.py` | Speed, waiting flows and scaling with threads: starts every run and applies the rule. Runs on Windows |
+| `src/speed_tools.py` | Its parts inside the container: prepares and sends the flows, counts the waiting ones, evaluates a run |
+| `src/speed_figures.py` | Draws the two charts of the speed test |
 | `src/system_config.py` | Writes the machine and software versions to docs/system-config.md |
 | `src/check_repeat.py` | Trains the same models several times to see whether the counts move |
 | `src/cutoffs.py` | Compares the models at equal false positive rates (diagnosis only) |

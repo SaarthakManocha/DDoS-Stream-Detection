@@ -37,7 +37,7 @@ def scaling(runs, path):
     ax.plot([t for t in threads for _ in speed[t]], [v for t in threads for v in speed[t]], "o", color=BLUE, markersize=8, alpha=0.55,
             markeredgecolor="white", label="Single runs")
     for t, v in zip(threads, middle):
-        ax.annotate(f"{v:,.0f}", (t, v), (0, -20), textcoords="offset points", ha="center", color=INK, fontsize=10)
+        ax.annotate(f"{v:,.0f}", (t, max(speed[t])), (0, 10), textcoords="offset points", ha="center", color=INK, fontsize=10)
     ax.axvline(4, color=SOFT, linewidth=0.8, linestyle=":")
     ax.text(4.08, 0.97, "4 real cores", transform=ax.get_xaxis_transform(), color=SOFT, fontsize=9, va="top")
     ax.set_xticks(threads)
@@ -65,8 +65,8 @@ def delays(runs, path):
     ax.minorticks_off()
     ax.yaxis.set_major_formatter(lambda v, _: f"{v:g}")
     ax.set_yticks([v for v in (0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200) if v <= 2 * max(r["delay_seconds"]["95th_percentile"] for r in runs)])
-    tidy(ax, "Delay from sending a flow to its prediction, 3 runs per rate", "Flows sent per second", "Seconds (each step is a multiple)")
-    ax.legend(frameon=False, fontsize=9, loc="center left")
+    tidy(ax, "Delay from sending a flow to its prediction, 3 runs per rate", "Flows sent per second", "Seconds, logarithmic scale")
+    ax.legend(frameon=False, fontsize=9, loc="lower left", bbox_to_anchor=(0, 0.56))
     fig.savefig(path, dpi=200, facecolor="white")
     plt.close(fig)
 

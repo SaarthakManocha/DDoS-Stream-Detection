@@ -2,6 +2,16 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-27: T10 done, needs your review
+Section "Speed, queue length and threads" in README, report docs/results/speed_test.json, raw times in data/speed/runs. 39 planned runs and 12 extra ones; details and the reason for the extra runs are in the next entry.
+1. **8,000 a second fails by the letter of the rule**, because of one run that was probably disturbed. README says 4,000 and shows the three clean repeats beside it. Is "4,000 by our rule; 8,000 passed in 5 of 6 runs" right for the slides?
+2. The planned thread test (a) ran at 8,000 and overloaded nothing: 9 of 9 pass. The extra runs at 16,000 show what it was meant to show: one partition fails 2 of 3, four and eight pass. May these count as (a)?
+3. Scaling 1.25 and 1.13. About 0.5 s of a batch of 20,000 are the same for any number of threads. That follows from the design: every result goes to one Python process, which the page needs. Is improving it (bigger batches, results
+   written by the tasks themselves) a candidate for phase 2, or out of scope?
+4. Two rules had to change before the runs: batches of 20,000 in the drain test, and counting at a random moment of each second. Agreed?
+5. Could you recompute one run from its times.npz and waiting.jsonl with your own code?
+6. Still open from your T22 answer: a committed script for the six local Logistic Regression runs. Before T19 or with it?
+
 ### 2026-12-27: T10, details the rules leave open, fixed before any run on 03-11
 Scripts: src/speed_test.py (runs on Windows, starts every run) and src/speed_tools.py (in the container). Tried only on 50,000 flows of 01-12 so far. stream_score.py got options for this
 test; without them the demo is unchanged.

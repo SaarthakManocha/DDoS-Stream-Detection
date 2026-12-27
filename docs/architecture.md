@@ -85,3 +85,9 @@ One name node (keeps the list of files) and one data node (keeps the blocks), on
 Files live in the named volumes hadoop-name and hadoop-blocks. `docker compose --profile hadoop down -v` deletes them; without `-v` they stay.
 The number of copies is set in Spark too: in HDFS the client chooses it, and its default of 3 cannot be met with one data node.
 No passwords: anyone inside the Docker network can write. Only the status page is open, to this laptop.
+
+## Speed test (T10)
+src/speed_tools.py prepare (messages, batch answers) -> for every run: new topic, stream_score.py with its speed-test options, speed_tools.py send -> speed_tools.py analyse -> docs/results/speed_test.json.
+Waiting flows = end of the topic minus the place that the scorer reports to Kafka after each batch. Spark keeps its place to itself, so without that report Kafka could not say it.
+They are counted at a random moment of each second, because Spark's batches start on full seconds. Times of single flows stay in memory until the run is over.
+One partition can be read by only one Spark task at a time. So more threads help only together with more partitions; the demo keeps one, which also keeps the flows in order.

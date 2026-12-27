@@ -660,3 +660,20 @@ Code and open details committed in ac80bdd and pushed before any run on real dat
 - 4 new unit tests; all 68 pass (15 files), before the run and again after it.
 
 Next: the chat decides on T22. T10 has not been started.
+
+## 2026-12-27 (Claude Code, nineteenth session)
+T10 done, PRELIMINARY until the chat reviews it. **4,000 flows a second is the highest rate that passes. 8,000 fails because of one run of three (95th percentile 5.56 s), which was probably disturbed. More threads
+help little: 1.25 times as fast with 4, 1.13 with 8.**
+Code and open details fd104bd, pushed before any run on 03-11. `python src/speed_test.py` (39 planned runs), then `python src/speed_test.py --steps extra` (12 runs, rules in 6d6ab97, before they ran). Seed 42.
+- Interruption: after 10 runs the script stopped, because the sender needed more than 180 s to load its messages. Nothing had been sent. Messages packed (same SHA-256), fix 1355090, run repeated, the 10 runs kept.
+- All 51 runs valid: 36,306,000 flows sent, stored and scored once; 0 predictions differ from the batch (2,003 false alarms and 1,159 missed in one pass, as in T17).
+- 8,000, round 2: batches took up to 4.9 s from second 54 to 85 (14:32:11 to 14:32:42), otherwise about 0.6 s. Windows logged an app change at 14:32:09, a Chrome process started at 14:32:21. Repeated: 1.47, 1.48, 1.48 s.
+- 16,000, extra: demo setup 4.87 (pass), 11.28 and 9.03 s (fail, queue grows by 1.9 and 1.4 s of traffic); 4 threads 1.80, 1.72, 1.73 s; 8 threads 1.99, 2.22, 1.90 s.
+- Threads at 8,000 (1, 4, 8; 3 runs each): all nine pass, 95th percentile 1.33 to 1.55 s.
+- Little's law: counted / calculated 0.93 to 1.06 in the 39 runs that passed.
+- Processor, at 4,000 a second: scorer 0.6 cores, sender 0.1, Kafka 0.5. Kafka uses 0.45 even at 100 a second; probably mostly its health check, which starts a Java program every 5 s. Not tested.
+- No other container ran before or after any run; laptop plugged in. The slow start of Spark (up to 3.4 s for a batch) lies in the 30 s left out.
+- stream_score.py has new options; without them the demo is unchanged. 11 new unit tests; all 79 pass (16 files) before the runs and again after them.
+
+Open: the README sentence on six local Logistic Regression runs (chat, T22 answer) needs a committed script first. Not done, because this session was for T10 only.
+Next: the chat reviews T10. T19 has not been started.

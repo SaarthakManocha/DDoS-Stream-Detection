@@ -46,8 +46,9 @@ Order as listed. Rules are in handoff.md (2026-12-25, night). Finished when ever
 - [x] T22 Hadoop storage (HDFS) between preprocessing and training.
       Done when: training from HDFS gives the same results as from local files.
       Accepted by the chat 2026-12-27, although one Logistic Regression run missed the rule fixed beforehand: local files alone vary in the same way.
-- [ ] T10 Throughput, queue length and scaling with threads.
+- [x] T10 Throughput, queue length and scaling with threads.
       Done when: the highest rate that passes, the check of Little's law and the scaling are reported.
+      Reported 2026-12-27, waiting for the chat's review. 12 extra runs were added after the planned 39.
 - [ ] T19 The complete system starts with one command. Tag `paper-complete`.
 
 ## Phase 2: improve the algorithms (after phase 1)
