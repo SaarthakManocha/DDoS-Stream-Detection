@@ -22,6 +22,11 @@ test; without them the demo is unchanged.
 10. **To say with every result:** threads limit Spark's tasks only. The sender, Kafka and Spark share the same 4 cores, and Kafka's health check starts a small Java program every 5 s.
 11. Added during the measurement: after 10 good runs the script stopped, because the sender needed more than 180 s to read its messages from the slow Windows folder, before sending
    anything (71 to 125 s in the other runs). The messages are now packed, with the same content (SHA-256 equal), and are read in 9 s. That run measured nothing and was started again; the 10 runs stay.
+12. **Extra runs, added after seeing the results of the 39 planned runs, noted before running them.** 8,000 a second fails, because one of its three runs has a 95th percentile of 5.56 s. All of the
+   delay comes from second 54 to 85 of that run (14:32:11 to 14:32:42). At 14:32:09 Windows logged an app being changed and at 14:32:21 a Chrome process started, so the laptop was probably in use.
+   My definition in point 9 does not cover this, so the verdict stays: 8,000 fails. As your rule says for disturbed runs, it is repeated and both are reported (3 runs).
+   The thread test at 8,000 then passes nine times out of nine, so it says nothing about overload. Therefore also 16,000 a second: demo setup, 4 threads and 8 threads, 3 runs each.
+   Order shuffled per round, seed 44. The same rule for passing. New: Windows' own load every 5 s. These runs do not change any planned result.
 
 ### 2026-12-26: T22 run, the rule is missed by one model, needs your decision
 Numbers are in progress.md, README.md and docs/results/hdfs_storage.json. Code ac80bdd was committed and pushed before the run. Please check:

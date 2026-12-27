@@ -10,6 +10,8 @@ Model: the Random Forest of T17, live page off. Every run gets a new Kafka topic
             doubled until one fails. One topic partition, as in the demo, so Spark scores in one task whatever the number of threads
   drain     200,000 flows are already in Kafka; how many a second are scored with 1, 4 and 8 threads and as many partitions
   threads   the lowest rate that failed, again with 1, 4 and 8 threads and as many partitions
+  extra     only with --steps extra, added after seeing the results of the other three and changing none of them: 8,000 once more, because
+            one of its runs was probably disturbed, and 16,000, because 8,000 did not overload any number of threads
 A rate passes when in all 3 runs the sender reached 95% of it, the waiting flows did not grow by a second of traffic or more in the
 counted 90 seconds, and the 95th percentile of the delay is under 5 s. All times are taken inside the containers.
 Stopped half-way, the same command goes on with the runs that are missing. No attack traffic is made: the flows are recorded rows.
@@ -22,6 +24,7 @@ import os
 import random
 import statistics
 import sys
+import threading
 import time
 import uuid
 
@@ -30,6 +33,8 @@ from crash_test import SPARK, sh, wait_for
 RATES = [100, 250, 500, 1000, 2000, 4000]
 THREADS = [1, 4, 8]
 ROUNDS = 3
+# Added after the first results, see step "extra": (rate, threads, partitions).
+EXTRA = [(8000, 8, 1), (16000, 8, 1), (16000, 4, 4), (16000, 8, 8)]
 PROJECT = "ddos-stream-detection-"
 OURS = "speed-"
 
@@ -56,6 +61,28 @@ def reading(container):
     ticks = [int(x) for x in next(line for line in out if line.startswith("cpu ")).split()[1:9]]
     return {"time": float(out[0]), "used": int(next(line for line in out if line.startswith("usage_usec")).split()[1]) / 1e6,
             "whole": (sum(ticks) - ticks[3] - ticks[4]) / 100}  # all but idle and waiting for the disk
+
+
+def windows_times():
+    """Idle and total processor time of all threads of the laptop since it started, as Windows counts them."""
+    idle, kernel, user = (ctypes.c_ulonglong() for _ in range(3))
+    ctypes.windll.kernel32.GetSystemTimes(ctypes.byref(idle), ctypes.byref(kernel), ctypes.byref(user))
+    return idle.value, kernel.value + user.value  # kernel time includes the idle time
+
+
+class Load(threading.Thread):
+    """Load of the laptop as Windows reports it, every 5 seconds, to see whether something else was busy."""
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.over, self.percent, self.start_time = threading.Event(), [], time.time()
+
+    def run(self):
+        before = windows_times()
+        while not self.over.wait(5):
+            now = windows_times()
+            self.percent.append(round(100 * (1 - (now[0] - before[0]) / (now[1] - before[1]))))
+            before = now
 
 
 def surroundings():
@@ -98,13 +125,14 @@ def one_run(args, partitions, threads, rate):
         sh(*SPARK, sender, "spark", "python", "src/speed_tools.py", "send", "--data", args.data, "--topic", name, "--folder", folder,
            "--rate", str(rate), "--rows", str(rows), "--partitions", str(partitions), "--seed", str(args.seed), *extra)
 
-    processor = None
+    processor, load = None, Load()
     try:
         if rate:
             start_scorer()
             wait_for("the scorer", lambda: said(scorer, "READY"))
             start_sender("--count")
             wait_for("the sender", lambda: said(sender, "START"), limit=600, step=0.1)
+            load.start()
             started, watched = time.time(), {"scorer": scorer, "sender": sender, "kafka": f"{PROJECT}kafka-1"}
             time.sleep(args.warm_up)
             first = {k: reading(c) for k, c in watched.items()}
@@ -112,6 +140,7 @@ def one_run(args, partitions, threads, rate):
             last = {k: reading(c) for k, c in watched.items()}
             processor = {k: cores(first[k], last[k]) for k in watched}
             processor["all_of_docker"] = round((last["kafka"]["whole"] - first["kafka"]["whole"]) / (last["kafka"]["time"] - first["kafka"]["time"]), 2)
+            load.over.set()
             wait_for("the sender to finish", lambda: said(sender, "SENT"), limit=args.seconds + 300)
         else:
             start_sender()
@@ -132,12 +161,13 @@ def one_run(args, partitions, threads, rate):
         result = json.load(f)
     if processor:
         result["processor_cores_used"] = processor
+        result["laptop_load_percent_every_5_s"] = load.percent
     return {**result, "folder": folder, "before": before, "after": surroundings()}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--steps", nargs="+", choices=["sweep", "drain", "threads"], default=["sweep", "drain", "threads"])
+    ap.add_argument("--steps", nargs="+", choices=["sweep", "drain", "threads", "extra"], default=["sweep", "drain", "threads"])
     ap.add_argument("--rates", type=int, nargs="+", default=RATES)
     ap.add_argument("--threads", type=int, nargs="+", default=THREADS)
     ap.add_argument("--rounds", type=int, default=ROUNDS)
@@ -203,6 +233,9 @@ def main():
     if "threads" in args.steps:
         for round_, threads in plan(args.threads, args.rounds, args.seed + 1):
             do("threads", round_, report["lowest_failing_rate"], threads, threads)
+    if "extra" in args.steps:
+        for round_, (rate, threads, partitions) in plan(EXTRA, args.rounds, args.seed + 2):
+            do("extra", round_, rate, threads, partitions)
     print(f"Saved {args.report}")
 
 

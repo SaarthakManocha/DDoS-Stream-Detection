@@ -1,0 +1,2718 @@
+{
+ "command": "python src/speed_test.py",
+ "date": "2026-12-27",
+ "settings": {
+  "seconds": 120,
+  "warm_up": 30,
+  "drain_flows": 200000,
+  "max_per_batch": 20000,
+  "model": "data/models/paper/unseen_day/random_forest",
+  "seed": 42
+ },
+ "messages": {
+  "day": "03-11",
+  "flows": 657874,
+  "mean_message_bytes": 2111.0,
+  "false_alarms": 2003,
+  "missed_attacks": 1159
+ },
+ "runs": [
+  {
+   "step": "sweep",
+   "round": 1,
+   "rate": 4000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 480000,
+   "stored": 480000,
+   "scored": 480000,
+   "scored_once": 480000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 359997,
+   "sent_per_second": 4000.0,
+   "stored_by_kafka_per_second": 4000.1,
+   "scored_per_second": 4000.2,
+   "delay_seconds": {
+    "median": 0.865,
+    "mean": 0.868,
+    "95th_percentile": 1.32,
+    "largest": 1.857
+   },
+   "waiting": {
+    "counts": 89,
+    "mean": 3595.6,
+    "largest": 5688,
+    "growth": -196.7,
+    "growth_in_seconds_of_traffic": -0.049
+   },
+   "little": {
+    "counted": 3595.6,
+    "calculated": 3471.0,
+    "counted_over_calculated": 1.036
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.4,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 4000.2,
+    "seconds_per_batch": 0.426,
+    "busy_share": 0.426,
+    "tasks_seconds_per_batch": 0.175,
+    "tasks_added_up_seconds_per_batch": 0.156,
+    "tasks_processor_seconds_per_batch": 0.147,
+    "scoring_seconds_per_batch": 0.259,
+    "python_seconds_per_batch": 0.029
+   },
+   "processor_cores_used": {
+    "scorer": 0.57,
+    "sender": 0.14,
+    "kafka": 0.55,
+    "all_of_docker": 1.46
+   },
+   "folder": "data/speed/runs/speed-e00fe4fa",
+   "before": {
+    "at": "2026-12-27 13:19:15",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 26
+   },
+   "after": {
+    "at": "2026-12-27 13:23:14",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 11
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 1,
+   "rate": 100,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 12000,
+   "stored": 12000,
+   "scored": 12000,
+   "scored_once": 12000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 8999,
+   "sent_per_second": 100.0,
+   "stored_by_kafka_per_second": 100.0,
+   "scored_per_second": 100.0,
+   "delay_seconds": {
+    "median": 0.708,
+    "mean": 0.71,
+    "95th_percentile": 1.16,
+    "largest": 1.683
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 68.8,
+    "largest": 121,
+    "growth": -6.1,
+    "growth_in_seconds_of_traffic": -0.061
+   },
+   "little": {
+    "counted": 68.8,
+    "calculated": 71.0,
+    "counted_over_calculated": 0.97
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.4,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 100.0,
+    "seconds_per_batch": 0.244,
+    "busy_share": 0.244,
+    "tasks_seconds_per_batch": 0.041,
+    "tasks_added_up_seconds_per_batch": 0.023,
+    "tasks_processor_seconds_per_batch": 0.019,
+    "scoring_seconds_per_batch": 0.106,
+    "python_seconds_per_batch": 0.002
+   },
+   "processor_cores_used": {
+    "scorer": 0.36,
+    "sender": 0.04,
+    "kafka": 0.46,
+    "all_of_docker": 1.16
+   },
+   "folder": "data/speed/runs/speed-805cc2d2",
+   "before": {
+    "at": "2026-12-27 13:23:15",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 2
+   },
+   "after": {
+    "at": "2026-12-27 13:27:27",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 9
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 1,
+   "rate": 2000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 240000,
+   "stored": 240000,
+   "scored": 240000,
+   "scored_once": 240000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 179999,
+   "sent_per_second": 2000.0,
+   "stored_by_kafka_per_second": 1999.9,
+   "scored_per_second": 2000.0,
+   "delay_seconds": {
+    "median": 0.788,
+    "mean": 0.789,
+    "95th_percentile": 1.239,
+    "largest": 1.758
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 1656.6,
+    "largest": 2677,
+    "growth": 240.0,
+    "growth_in_seconds_of_traffic": 0.12
+   },
+   "little": {
+    "counted": 1656.6,
+    "calculated": 1577.4,
+    "counted_over_calculated": 1.05
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.5,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 2000.0,
+    "seconds_per_batch": 0.333,
+    "busy_share": 0.333,
+    "tasks_seconds_per_batch": 0.106,
+    "tasks_added_up_seconds_per_batch": 0.088,
+    "tasks_processor_seconds_per_batch": 0.084,
+    "scoring_seconds_per_batch": 0.181,
+    "python_seconds_per_batch": 0.014
+   },
+   "processor_cores_used": {
+    "scorer": 0.48,
+    "sender": 0.1,
+    "kafka": 0.49,
+    "all_of_docker": 1.24
+   },
+   "folder": "data/speed/runs/speed-03482fef",
+   "before": {
+    "at": "2026-12-27 13:27:29",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 26
+   },
+   "after": {
+    "at": "2026-12-27 13:31:16",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 11
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 1,
+   "rate": 500,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 60000,
+   "stored": 60000,
+   "scored": 60000,
+   "scored_once": 60000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 44999,
+   "sent_per_second": 500.0,
+   "stored_by_kafka_per_second": 500.0,
+   "scored_per_second": 500.0,
+   "delay_seconds": {
+    "median": 0.726,
+    "mean": 0.728,
+    "95th_percentile": 1.18,
+    "largest": 1.706
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 361.6,
+    "largest": 616,
+    "growth": -36.9,
+    "growth_in_seconds_of_traffic": -0.074
+   },
+   "little": {
+    "counted": 361.6,
+    "calculated": 364.1,
+    "counted_over_calculated": 0.993
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.3,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 500.0,
+    "seconds_per_batch": 0.262,
+    "busy_share": 0.262,
+    "tasks_seconds_per_batch": 0.051,
+    "tasks_added_up_seconds_per_batch": 0.033,
+    "tasks_processor_seconds_per_batch": 0.032,
+    "scoring_seconds_per_batch": 0.119,
+    "python_seconds_per_batch": 0.004
+   },
+   "processor_cores_used": {
+    "scorer": 0.38,
+    "sender": 0.07,
+    "kafka": 0.46,
+    "all_of_docker": 1.12
+   },
+   "folder": "data/speed/runs/speed-1a4c989c",
+   "before": {
+    "at": "2026-12-27 13:31:18",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 18
+   },
+   "after": {
+    "at": "2026-12-27 13:35:08",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 7
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 1,
+   "rate": 250,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 30000,
+   "stored": 30000,
+   "scored": 30000,
+   "scored_once": 30000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 22499,
+   "sent_per_second": 250.0,
+   "stored_by_kafka_per_second": 250.0,
+   "scored_per_second": 250.0,
+   "delay_seconds": {
+    "median": 0.72,
+    "mean": 0.722,
+    "95th_percentile": 1.173,
+    "largest": 1.723
+   },
+   "waiting": {
+    "counts": 91,
+    "mean": 168.2,
+    "largest": 300,
+    "growth": -27.5,
+    "growth_in_seconds_of_traffic": -0.11
+   },
+   "little": {
+    "counted": 168.2,
+    "calculated": 180.6,
+    "counted_over_calculated": 0.932
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.3,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 250.0,
+    "seconds_per_batch": 0.254,
+    "busy_share": 0.254,
+    "tasks_seconds_per_batch": 0.044,
+    "tasks_added_up_seconds_per_batch": 0.026,
+    "tasks_processor_seconds_per_batch": 0.024,
+    "scoring_seconds_per_batch": 0.112,
+    "python_seconds_per_batch": 0.003
+   },
+   "processor_cores_used": {
+    "scorer": 0.37,
+    "sender": 0.05,
+    "kafka": 0.44,
+    "all_of_docker": 0.95
+   },
+   "folder": "data/speed/runs/speed-af265da8",
+   "before": {
+    "at": "2026-12-27 13:35:10",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 53
+   },
+   "after": {
+    "at": "2026-12-27 13:38:56",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 20
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 1,
+   "rate": 1000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 120000,
+   "stored": 120000,
+   "scored": 120000,
+   "scored_once": 120000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 89999,
+   "sent_per_second": 1000.0,
+   "stored_by_kafka_per_second": 1000.1,
+   "scored_per_second": 1000.0,
+   "delay_seconds": {
+    "median": 0.759,
+    "mean": 0.76,
+    "95th_percentile": 1.211,
+    "largest": 1.754
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 795.5,
+    "largest": 1308,
+    "growth": -44.4,
+    "growth_in_seconds_of_traffic": -0.044
+   },
+   "little": {
+    "counted": 795.5,
+    "calculated": 760.1,
+    "counted_over_calculated": 1.047
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.5,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 1000.0,
+    "seconds_per_batch": 0.298,
+    "busy_share": 0.298,
+    "tasks_seconds_per_batch": 0.074,
+    "tasks_added_up_seconds_per_batch": 0.054,
+    "tasks_processor_seconds_per_batch": 0.053,
+    "scoring_seconds_per_batch": 0.146,
+    "python_seconds_per_batch": 0.007
+   },
+   "processor_cores_used": {
+    "scorer": 0.43,
+    "sender": 0.08,
+    "kafka": 0.51,
+    "all_of_docker": 1.22
+   },
+   "folder": "data/speed/runs/speed-a42174d4",
+   "before": {
+    "at": "2026-12-27 13:38:58",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 37
+   },
+   "after": {
+    "at": "2026-12-27 13:42:48",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 24
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 2,
+   "rate": 250,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 30000,
+   "stored": 30000,
+   "scored": 30000,
+   "scored_once": 30000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 22499,
+   "sent_per_second": 250.0,
+   "stored_by_kafka_per_second": 250.0,
+   "scored_per_second": 250.0,
+   "delay_seconds": {
+    "median": 0.744,
+    "mean": 0.748,
+    "95th_percentile": 1.198,
+    "largest": 2.162
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 188.2,
+    "largest": 308,
+    "growth": -14.6,
+    "growth_in_seconds_of_traffic": -0.058
+   },
+   "little": {
+    "counted": 188.2,
+    "calculated": 187.0,
+    "counted_over_calculated": 1.006
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.3,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 250.0,
+    "seconds_per_batch": 0.276,
+    "busy_share": 0.276,
+    "tasks_seconds_per_batch": 0.052,
+    "tasks_added_up_seconds_per_batch": 0.03,
+    "tasks_processor_seconds_per_batch": 0.028,
+    "scoring_seconds_per_batch": 0.125,
+    "python_seconds_per_batch": 0.003
+   },
+   "processor_cores_used": {
+    "scorer": 0.4,
+    "sender": 0.05,
+    "kafka": 0.5,
+    "all_of_docker": 1.05
+   },
+   "folder": "data/speed/runs/speed-9d8486d2",
+   "before": {
+    "at": "2026-12-27 13:42:51",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 60
+   },
+   "after": {
+    "at": "2026-12-27 13:46:59",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 14
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 2,
+   "rate": 4000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 480000,
+   "stored": 480000,
+   "scored": 480000,
+   "scored_once": 480000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 359996,
+   "sent_per_second": 4000.0,
+   "stored_by_kafka_per_second": 3999.8,
+   "scored_per_second": 3999.9,
+   "delay_seconds": {
+    "median": 0.894,
+    "mean": 0.895,
+    "95th_percentile": 1.348,
+    "largest": 1.89
+   },
+   "waiting": {
+    "counts": 91,
+    "mean": 3625.0,
+    "largest": 5761,
+    "growth": 129.0,
+    "growth_in_seconds_of_traffic": 0.032
+   },
+   "little": {
+    "counted": 3625.0,
+    "calculated": 3581.7,
+    "counted_over_calculated": 1.012
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.0,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 3999.9,
+    "seconds_per_batch": 0.459,
+    "busy_share": 0.459,
+    "tasks_seconds_per_batch": 0.19,
+    "tasks_added_up_seconds_per_batch": 0.169,
+    "tasks_processor_seconds_per_batch": 0.161,
+    "scoring_seconds_per_batch": 0.281,
+    "python_seconds_per_batch": 0.033
+   },
+   "processor_cores_used": {
+    "scorer": 0.61,
+    "sender": 0.15,
+    "kafka": 0.55,
+    "all_of_docker": 1.51
+   },
+   "folder": "data/speed/runs/speed-38c27f9e",
+   "before": {
+    "at": "2026-12-27 13:47:01",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 4
+   },
+   "after": {
+    "at": "2026-12-27 13:51:05",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 31
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 2,
+   "rate": 100,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 12000,
+   "stored": 12000,
+   "scored": 12000,
+   "scored_once": 12000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 8999,
+   "sent_per_second": 100.0,
+   "stored_by_kafka_per_second": 100.0,
+   "scored_per_second": 100.0,
+   "delay_seconds": {
+    "median": 0.717,
+    "mean": 0.717,
+    "95th_percentile": 1.168,
+    "largest": 1.699
+   },
+   "waiting": {
+    "counts": 89,
+    "mean": 72.9,
+    "largest": 124,
+    "growth": 2.8,
+    "growth_in_seconds_of_traffic": 0.028
+   },
+   "little": {
+    "counted": 72.9,
+    "calculated": 71.7,
+    "counted_over_calculated": 1.018
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.3,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 100.0,
+    "seconds_per_batch": 0.245,
+    "busy_share": 0.245,
+    "tasks_seconds_per_batch": 0.041,
+    "tasks_added_up_seconds_per_batch": 0.022,
+    "tasks_processor_seconds_per_batch": 0.019,
+    "scoring_seconds_per_batch": 0.106,
+    "python_seconds_per_batch": 0.002
+   },
+   "processor_cores_used": {
+    "scorer": 0.37,
+    "sender": 0.05,
+    "kafka": 0.45,
+    "all_of_docker": 1.12
+   },
+   "folder": "data/speed/runs/speed-096cda1d",
+   "before": {
+    "at": "2026-12-27 13:51:07",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 12
+   },
+   "after": {
+    "at": "2026-12-27 13:55:50",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 5
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 2,
+   "rate": 500,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 60000,
+   "stored": 60000,
+   "scored": 60000,
+   "scored_once": 60000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 44999,
+   "sent_per_second": 500.0,
+   "stored_by_kafka_per_second": 500.0,
+   "scored_per_second": 495.4,
+   "delay_seconds": {
+    "median": 0.765,
+    "mean": 0.776,
+    "95th_percentile": 1.252,
+    "largest": 2.067
+   },
+   "waiting": {
+    "counts": 91,
+    "mean": 376.5,
+    "largest": 722,
+    "growth": 117.5,
+    "growth_in_seconds_of_traffic": 0.235
+   },
+   "little": {
+    "counted": 376.5,
+    "calculated": 387.9,
+    "counted_over_calculated": 0.971
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.8,
+   "spark": {
+    "batches": 89,
+    "flows_per_batch": 501.0,
+    "seconds_per_batch": 0.302,
+    "busy_share": 0.298,
+    "tasks_seconds_per_batch": 0.064,
+    "tasks_added_up_seconds_per_batch": 0.042,
+    "tasks_processor_seconds_per_batch": 0.041,
+    "scoring_seconds_per_batch": 0.14,
+    "python_seconds_per_batch": 0.005
+   },
+   "processor_cores_used": {
+    "scorer": 0.4,
+    "sender": 0.08,
+    "kafka": 0.52,
+    "all_of_docker": 1.31
+   },
+   "folder": "data/speed/runs/speed-f853f045",
+   "before": {
+    "at": "2026-12-27 13:55:52",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 25
+   },
+   "after": {
+    "at": "2026-12-27 13:59:46",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 44
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 2,
+   "rate": 1000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 120000,
+   "stored": 120000,
+   "scored": 120000,
+   "scored_once": 120000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 89999,
+   "sent_per_second": 1000.0,
+   "stored_by_kafka_per_second": 1000.0,
+   "scored_per_second": 1000.0,
+   "delay_seconds": {
+    "median": 0.763,
+    "mean": 0.765,
+    "95th_percentile": 1.217,
+    "largest": 1.755
+   },
+   "waiting": {
+    "counts": 89,
+    "mean": 753.0,
+    "largest": 1529,
+    "growth": -22.7,
+    "growth_in_seconds_of_traffic": -0.023
+   },
+   "little": {
+    "counted": 753.0,
+    "calculated": 765.2,
+    "counted_over_calculated": 0.984
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.1,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 1000.0,
+    "seconds_per_batch": 0.302,
+    "busy_share": 0.302,
+    "tasks_seconds_per_batch": 0.075,
+    "tasks_added_up_seconds_per_batch": 0.057,
+    "tasks_processor_seconds_per_batch": 0.055,
+    "scoring_seconds_per_batch": 0.149,
+    "python_seconds_per_batch": 0.008
+   },
+   "processor_cores_used": {
+    "scorer": 0.43,
+    "sender": 0.08,
+    "kafka": 0.49,
+    "all_of_docker": 1.22
+   },
+   "folder": "data/speed/runs/speed-870d128b",
+   "before": {
+    "at": "2026-12-27 14:05:45",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 32
+   },
+   "after": {
+    "at": "2026-12-27 14:08:31",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 8
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 2,
+   "rate": 2000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 240000,
+   "stored": 240000,
+   "scored": 240000,
+   "scored_once": 240000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 179998,
+   "sent_per_second": 2000.0,
+   "stored_by_kafka_per_second": 1999.9,
+   "scored_per_second": 1999.9,
+   "delay_seconds": {
+    "median": 0.801,
+    "mean": 0.802,
+    "95th_percentile": 1.253,
+    "largest": 1.821
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 1686.3,
+    "largest": 2627,
+    "growth": -378.3,
+    "growth_in_seconds_of_traffic": -0.189
+   },
+   "little": {
+    "counted": 1686.3,
+    "calculated": 1604.3,
+    "counted_over_calculated": 1.051
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 0.9,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 1999.9,
+    "seconds_per_batch": 0.345,
+    "busy_share": 0.345,
+    "tasks_seconds_per_batch": 0.11,
+    "tasks_added_up_seconds_per_batch": 0.091,
+    "tasks_processor_seconds_per_batch": 0.087,
+    "scoring_seconds_per_batch": 0.187,
+    "python_seconds_per_batch": 0.014
+   },
+   "processor_cores_used": {
+    "scorer": 0.48,
+    "sender": 0.1,
+    "kafka": 0.48,
+    "all_of_docker": 1.43
+   },
+   "folder": "data/speed/runs/speed-3d440f26",
+   "before": {
+    "at": "2026-12-27 14:08:33",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 34
+   },
+   "after": {
+    "at": "2026-12-27 14:11:17",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 4
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 3,
+   "rate": 100,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 12000,
+   "stored": 12000,
+   "scored": 12000,
+   "scored_once": 12000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 8999,
+   "sent_per_second": 100.0,
+   "stored_by_kafka_per_second": 100.0,
+   "scored_per_second": 100.0,
+   "delay_seconds": {
+    "median": 0.727,
+    "mean": 0.728,
+    "95th_percentile": 1.179,
+    "largest": 1.714
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 68.7,
+    "largest": 123,
+    "growth": 5.4,
+    "growth_in_seconds_of_traffic": 0.054
+   },
+   "little": {
+    "counted": 68.7,
+    "calculated": 72.7,
+    "counted_over_calculated": 0.945
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.1,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 100.0,
+    "seconds_per_batch": 0.253,
+    "busy_share": 0.253,
+    "tasks_seconds_per_batch": 0.042,
+    "tasks_added_up_seconds_per_batch": 0.023,
+    "tasks_processor_seconds_per_batch": 0.02,
+    "scoring_seconds_per_batch": 0.11,
+    "python_seconds_per_batch": 0.002
+   },
+   "processor_cores_used": {
+    "scorer": 0.38,
+    "sender": 0.04,
+    "kafka": 0.47,
+    "all_of_docker": 1.06
+   },
+   "folder": "data/speed/runs/speed-2c0deb30",
+   "before": {
+    "at": "2026-12-27 14:11:18",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 8
+   },
+   "after": {
+    "at": "2026-12-27 14:14:02",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 7
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 3,
+   "rate": 4000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 480000,
+   "stored": 480000,
+   "scored": 480000,
+   "scored_once": 480000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 359997,
+   "sent_per_second": 4000.0,
+   "stored_by_kafka_per_second": 4000.1,
+   "scored_per_second": 3955.6,
+   "delay_seconds": {
+    "median": 0.861,
+    "mean": 0.863,
+    "95th_percentile": 1.315,
+    "largest": 1.786
+   },
+   "waiting": {
+    "counts": 91,
+    "mean": 3611.4,
+    "largest": 5560,
+    "growth": -319.6,
+    "growth_in_seconds_of_traffic": -0.08
+   },
+   "little": {
+    "counted": 3611.4,
+    "calculated": 3451.3,
+    "counted_over_calculated": 1.046
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.3,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 4000.0,
+    "seconds_per_batch": 0.422,
+    "busy_share": 0.422,
+    "tasks_seconds_per_batch": 0.17,
+    "tasks_added_up_seconds_per_batch": 0.151,
+    "tasks_processor_seconds_per_batch": 0.145,
+    "scoring_seconds_per_batch": 0.256,
+    "python_seconds_per_batch": 0.029
+   },
+   "processor_cores_used": {
+    "scorer": 0.55,
+    "sender": 0.14,
+    "kafka": 0.52,
+    "all_of_docker": 1.47
+   },
+   "folder": "data/speed/runs/speed-23743922",
+   "before": {
+    "at": "2026-12-27 14:14:04",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 14
+   },
+   "after": {
+    "at": "2026-12-27 14:16:49",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 32
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 3,
+   "rate": 2000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 240000,
+   "stored": 240000,
+   "scored": 240000,
+   "scored_once": 240000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 180000,
+   "sent_per_second": 2000.0,
+   "stored_by_kafka_per_second": 2000.0,
+   "scored_per_second": 2000.0,
+   "delay_seconds": {
+    "median": 0.796,
+    "mean": 0.798,
+    "95th_percentile": 1.25,
+    "largest": 1.788
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 1679.4,
+    "largest": 2626,
+    "growth": -246.7,
+    "growth_in_seconds_of_traffic": -0.123
+   },
+   "little": {
+    "counted": 1679.4,
+    "calculated": 1597.0,
+    "counted_over_calculated": 1.052
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.3,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 2000.0,
+    "seconds_per_batch": 0.342,
+    "busy_share": 0.342,
+    "tasks_seconds_per_batch": 0.111,
+    "tasks_added_up_seconds_per_batch": 0.091,
+    "tasks_processor_seconds_per_batch": 0.086,
+    "scoring_seconds_per_batch": 0.188,
+    "python_seconds_per_batch": 0.014
+   },
+   "processor_cores_used": {
+    "scorer": 0.53,
+    "sender": 0.1,
+    "kafka": 0.51,
+    "all_of_docker": 1.33
+   },
+   "folder": "data/speed/runs/speed-0f6706a8",
+   "before": {
+    "at": "2026-12-27 14:16:50",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 12
+   },
+   "after": {
+    "at": "2026-12-27 14:19:35",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 8
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 3,
+   "rate": 1000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 120000,
+   "stored": 120000,
+   "scored": 120000,
+   "scored_once": 120000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 89999,
+   "sent_per_second": 1000.0,
+   "stored_by_kafka_per_second": 1000.0,
+   "scored_per_second": 1000.0,
+   "delay_seconds": {
+    "median": 0.753,
+    "mean": 0.753,
+    "95th_percentile": 1.202,
+    "largest": 1.756
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 750.7,
+    "largest": 1272,
+    "growth": -83.3,
+    "growth_in_seconds_of_traffic": -0.083
+   },
+   "little": {
+    "counted": 750.7,
+    "calculated": 752.7,
+    "counted_over_calculated": 0.997
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.0,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 1000.0,
+    "seconds_per_batch": 0.292,
+    "busy_share": 0.292,
+    "tasks_seconds_per_batch": 0.075,
+    "tasks_added_up_seconds_per_batch": 0.058,
+    "tasks_processor_seconds_per_batch": 0.05,
+    "scoring_seconds_per_batch": 0.145,
+    "python_seconds_per_batch": 0.008
+   },
+   "processor_cores_used": {
+    "scorer": 0.42,
+    "sender": 0.08,
+    "kafka": 0.48,
+    "all_of_docker": 1.22
+   },
+   "folder": "data/speed/runs/speed-2d9ba417",
+   "before": {
+    "at": "2026-12-27 14:19:37",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 5
+   },
+   "after": {
+    "at": "2026-12-27 14:22:20",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 4
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 3,
+   "rate": 500,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 60000,
+   "stored": 60000,
+   "scored": 60000,
+   "scored_once": 60000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 44999,
+   "sent_per_second": 500.0,
+   "stored_by_kafka_per_second": 500.0,
+   "scored_per_second": 500.0,
+   "delay_seconds": {
+    "median": 0.737,
+    "mean": 0.737,
+    "95th_percentile": 1.186,
+    "largest": 1.732
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 358.7,
+    "largest": 613,
+    "growth": 15.7,
+    "growth_in_seconds_of_traffic": 0.031
+   },
+   "little": {
+    "counted": 358.7,
+    "calculated": 368.2,
+    "counted_over_calculated": 0.974
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.1,
+   "spark": {
+    "batches": 91,
+    "flows_per_batch": 500.0,
+    "seconds_per_batch": 0.272,
+    "busy_share": 0.275,
+    "tasks_seconds_per_batch": 0.057,
+    "tasks_added_up_seconds_per_batch": 0.039,
+    "tasks_processor_seconds_per_batch": 0.033,
+    "scoring_seconds_per_batch": 0.128,
+    "python_seconds_per_batch": 0.004
+   },
+   "processor_cores_used": {
+    "scorer": 0.39,
+    "sender": 0.07,
+    "kafka": 0.47,
+    "all_of_docker": 1.08
+   },
+   "folder": "data/speed/runs/speed-676db8f3",
+   "before": {
+    "at": "2026-12-27 14:22:22",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 19
+   },
+   "after": {
+    "at": "2026-12-27 14:25:05",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 9
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 3,
+   "rate": 250,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 30000,
+   "stored": 30000,
+   "scored": 30000,
+   "scored_once": 30000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 22499,
+   "sent_per_second": 250.0,
+   "stored_by_kafka_per_second": 250.0,
+   "scored_per_second": 250.0,
+   "delay_seconds": {
+    "median": 0.724,
+    "mean": 0.726,
+    "95th_percentile": 1.178,
+    "largest": 1.728
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 184.9,
+    "largest": 344,
+    "growth": -12.4,
+    "growth_in_seconds_of_traffic": -0.05
+   },
+   "little": {
+    "counted": 184.9,
+    "calculated": 181.5,
+    "counted_over_calculated": 1.019
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.3,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 250.0,
+    "seconds_per_batch": 0.258,
+    "busy_share": 0.258,
+    "tasks_seconds_per_batch": 0.045,
+    "tasks_added_up_seconds_per_batch": 0.027,
+    "tasks_processor_seconds_per_batch": 0.024,
+    "scoring_seconds_per_batch": 0.112,
+    "python_seconds_per_batch": 0.003
+   },
+   "processor_cores_used": {
+    "scorer": 0.38,
+    "sender": 0.06,
+    "kafka": 0.46,
+    "all_of_docker": 1.19
+   },
+   "folder": "data/speed/runs/speed-aaafab77",
+   "before": {
+    "at": "2026-12-27 14:25:07",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 20
+   },
+   "after": {
+    "at": "2026-12-27 14:27:50",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 7
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 1,
+   "rate": 8000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 719995,
+   "sent_per_second": 7999.9,
+   "stored_by_kafka_per_second": 8000.0,
+   "scored_per_second": 7999.6,
+   "delay_seconds": {
+    "median": 1.025,
+    "mean": 1.027,
+    "95th_percentile": 1.491,
+    "largest": 2.075
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 8485.5,
+    "largest": 13206,
+    "growth": -1350.2,
+    "growth_in_seconds_of_traffic": -0.169
+   },
+   "little": {
+    "counted": 8485.5,
+    "calculated": 8213.6,
+    "counted_over_calculated": 1.033
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.3,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 7999.6,
+    "seconds_per_batch": 0.617,
+    "busy_share": 0.617,
+    "tasks_seconds_per_batch": 0.305,
+    "tasks_added_up_seconds_per_batch": 0.286,
+    "tasks_processor_seconds_per_batch": 0.269,
+    "scoring_seconds_per_batch": 0.419,
+    "python_seconds_per_batch": 0.061
+   },
+   "processor_cores_used": {
+    "scorer": 0.75,
+    "sender": 0.21,
+    "kafka": 0.57,
+    "all_of_docker": 1.8
+   },
+   "folder": "data/speed/runs/speed-c3861e0e",
+   "before": {
+    "at": "2026-12-27 14:27:52",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 9
+   },
+   "after": {
+    "at": "2026-12-27 14:30:39",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 9
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 2,
+   "rate": 8000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": false,
+   "failed_on": [
+    "delay"
+   ],
+   "flows_counted": 719997,
+   "sent_per_second": 8000.0,
+   "stored_by_kafka_per_second": 7999.6,
+   "scored_per_second": 8004.2,
+   "delay_seconds": {
+    "median": 1.532,
+    "mean": 2.036,
+    "95th_percentile": 5.562,
+    "largest": 8.5
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 16484.3,
+    "largest": 62704,
+    "growth": -2887.7,
+    "growth_in_seconds_of_traffic": -0.361
+   },
+   "little": {
+    "counted": 16484.3,
+    "calculated": 16285.6,
+    "counted_over_calculated": 1.012
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.8,
+   "spark": {
+    "batches": 72,
+    "flows_per_batch": 9999.8,
+    "seconds_per_batch": 1.121,
+    "busy_share": 0.896,
+    "tasks_seconds_per_batch": 0.615,
+    "tasks_added_up_seconds_per_batch": 0.586,
+    "tasks_processor_seconds_per_batch": 0.552,
+    "scoring_seconds_per_batch": 0.803,
+    "python_seconds_per_batch": 0.109
+   },
+   "processor_cores_used": {
+    "scorer": 1.09,
+    "sender": 0.41,
+    "kafka": 0.9,
+    "all_of_docker": 2.7
+   },
+   "folder": "data/speed/runs/speed-e1e831f3",
+   "before": {
+    "at": "2026-12-27 14:30:41",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 27
+   },
+   "after": {
+    "at": "2026-12-27 14:33:32",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 43
+   }
+  },
+  {
+   "step": "sweep",
+   "round": 3,
+   "rate": 8000,
+   "threads": 8,
+   "partitions": 1,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 719998,
+   "sent_per_second": 8000.0,
+   "stored_by_kafka_per_second": 7999.6,
+   "scored_per_second": 7937.2,
+   "delay_seconds": {
+    "median": 1.053,
+    "mean": 1.063,
+    "95th_percentile": 1.576,
+    "largest": 2.612
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 8492.1,
+    "largest": 14989,
+    "growth": 562.4,
+    "growth_in_seconds_of_traffic": 0.07
+   },
+   "little": {
+    "counted": 8492.1,
+    "calculated": 8502.5,
+    "counted_over_calculated": 0.999
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.6,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 8068.9,
+    "seconds_per_batch": 0.649,
+    "busy_share": 0.649,
+    "tasks_seconds_per_batch": 0.329,
+    "tasks_added_up_seconds_per_batch": 0.309,
+    "tasks_processor_seconds_per_batch": 0.292,
+    "scoring_seconds_per_batch": 0.445,
+    "python_seconds_per_batch": 0.065
+   },
+   "processor_cores_used": {
+    "scorer": 0.79,
+    "sender": 0.22,
+    "kafka": 0.59,
+    "all_of_docker": 1.8
+   },
+   "folder": "data/speed/runs/speed-d47385b6",
+   "before": {
+    "at": "2026-12-27 14:33:34",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 33
+   },
+   "after": {
+    "at": "2026-12-27 14:36:30",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 62
+   }
+  },
+  {
+   "step": "drain",
+   "round": 1,
+   "rate": 0,
+   "threads": 8,
+   "partitions": 8,
+   "sent": 200000,
+   "stored": 200000,
+   "scored": 200000,
+   "scored_once": 200000,
+   "different_from_batch": 0,
+   "batches_counted": 9,
+   "flows_counted": 180000,
+   "seconds": 11.152,
+   "flows_per_second": 16140.7,
+   "each_batch_per_second": [
+    8670,
+    17729,
+    17151,
+    17194,
+    20113,
+    23116,
+    19043,
+    18426,
+    14362
+   ],
+   "filled_per_second": 109325.3,
+   "spark": {
+    "batches": 9,
+    "flows_per_batch": 20000.0,
+    "seconds_per_batch": 1.219,
+    "busy_share": 1.04,
+    "tasks_seconds_per_batch": 0.601,
+    "tasks_added_up_seconds_per_batch": 3.854,
+    "tasks_processor_seconds_per_batch": 2.138,
+    "scoring_seconds_per_batch": 0.846,
+    "python_seconds_per_batch": 0.144
+   },
+   "folder": "data/speed/runs/speed-8af152b5",
+   "before": {
+    "at": "2026-12-27 14:36:32",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 10
+   },
+   "after": {
+    "at": "2026-12-27 14:37:34",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 22
+   }
+  },
+  {
+   "step": "drain",
+   "round": 1,
+   "rate": 0,
+   "threads": 1,
+   "partitions": 1,
+   "sent": 200000,
+   "stored": 200000,
+   "scored": 200000,
+   "scored_once": 200000,
+   "different_from_batch": 0,
+   "batches_counted": 9,
+   "flows_counted": 180000,
+   "seconds": 12.043,
+   "flows_per_second": 14946.4,
+   "each_batch_per_second": [
+    11802,
+    15775,
+    16963,
+    14491,
+    14416,
+    17913,
+    16503,
+    17742,
+    11917
+   ],
+   "filled_per_second": 147296.5,
+   "spark": {
+    "batches": 9,
+    "flows_per_batch": 20000.0,
+    "seconds_per_batch": 1.322,
+    "busy_share": 1.023,
+    "tasks_seconds_per_batch": 0.812,
+    "tasks_added_up_seconds_per_batch": 0.786,
+    "tasks_processor_seconds_per_batch": 0.691,
+    "scoring_seconds_per_batch": 0.987,
+    "python_seconds_per_batch": 0.134
+   },
+   "folder": "data/speed/runs/speed-0dadcc2f",
+   "before": {
+    "at": "2026-12-27 14:37:35",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 10
+   },
+   "after": {
+    "at": "2026-12-27 14:38:38",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 8
+   }
+  },
+  {
+   "step": "drain",
+   "round": 1,
+   "rate": 0,
+   "threads": 4,
+   "partitions": 4,
+   "sent": 200000,
+   "stored": 200000,
+   "scored": 200000,
+   "scored_once": 200000,
+   "different_from_batch": 0,
+   "batches_counted": 9,
+   "flows_counted": 180000,
+   "seconds": 11.58,
+   "flows_per_second": 15544.2,
+   "each_batch_per_second": [
+    11253,
+    12480,
+    9722,
+    17400,
+    20750,
+    22249,
+    22673,
+    22941,
+    14527
+   ],
+   "filled_per_second": 207833.4,
+   "spark": {
+    "batches": 9,
+    "flows_per_batch": 20000.0,
+    "seconds_per_batch": 1.271,
+    "busy_share": 1.021,
+    "tasks_seconds_per_batch": 0.639,
+    "tasks_added_up_seconds_per_batch": 2.273,
+    "tasks_processor_seconds_per_batch": 1.843,
+    "scoring_seconds_per_batch": 0.878,
+    "python_seconds_per_batch": 0.153
+   },
+   "folder": "data/speed/runs/speed-e4b783f5",
+   "before": {
+    "at": "2026-12-27 14:38:39",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 12
+   },
+   "after": {
+    "at": "2026-12-27 14:39:35",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 18
+   }
+  },
+  {
+   "step": "drain",
+   "round": 2,
+   "rate": 0,
+   "threads": 8,
+   "partitions": 8,
+   "sent": 200000,
+   "stored": 200000,
+   "scored": 200000,
+   "scored_once": 200000,
+   "different_from_batch": 0,
+   "batches_counted": 9,
+   "flows_counted": 180000,
+   "seconds": 10.349,
+   "flows_per_second": 17393.8,
+   "each_batch_per_second": [
+    10607,
+    12931,
+    18616,
+    22067,
+    23521,
+    24471,
+    23809,
+    23388,
+    12715
+   ],
+   "filled_per_second": 143776.0,
+   "spark": {
+    "batches": 9,
+    "flows_per_batch": 20000.0,
+    "seconds_per_batch": 1.147,
+    "busy_share": 1.025,
+    "tasks_seconds_per_batch": 0.55,
+    "tasks_added_up_seconds_per_batch": 3.48,
+    "tasks_processor_seconds_per_batch": 1.892,
+    "scoring_seconds_per_batch": 0.79,
+    "python_seconds_per_batch": 0.147
+   },
+   "folder": "data/speed/runs/speed-13bc8fe8",
+   "before": {
+    "at": "2026-12-27 14:39:37",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 2
+   },
+   "after": {
+    "at": "2026-12-27 14:40:32",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 23
+   }
+  },
+  {
+   "step": "drain",
+   "round": 2,
+   "rate": 0,
+   "threads": 4,
+   "partitions": 4,
+   "sent": 200000,
+   "stored": 200000,
+   "scored": 200000,
+   "scored_once": 200000,
+   "different_from_batch": 0,
+   "batches_counted": 9,
+   "flows_counted": 180000,
+   "seconds": 9.838,
+   "flows_per_second": 18296.3,
+   "each_batch_per_second": [
+    12541,
+    20599,
+    20370,
+    16981,
+    15692,
+    23387,
+    23683,
+    22558,
+    15975
+   ],
+   "filled_per_second": 172105.6,
+   "spark": {
+    "batches": 9,
+    "flows_per_batch": 20000.0,
+    "seconds_per_batch": 1.083,
+    "busy_share": 1.025,
+    "tasks_seconds_per_batch": 0.524,
+    "tasks_added_up_seconds_per_batch": 1.871,
+    "tasks_processor_seconds_per_batch": 1.491,
+    "scoring_seconds_per_batch": 0.737,
+    "python_seconds_per_batch": 0.142
+   },
+   "folder": "data/speed/runs/speed-84ccbec1",
+   "before": {
+    "at": "2026-12-27 14:40:34",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 18
+   },
+   "after": {
+    "at": "2026-12-27 14:41:28",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 3
+   }
+  },
+  {
+   "step": "drain",
+   "round": 2,
+   "rate": 0,
+   "threads": 1,
+   "partitions": 1,
+   "sent": 200000,
+   "stored": 200000,
+   "scored": 200000,
+   "scored_once": 200000,
+   "different_from_batch": 0,
+   "batches_counted": 9,
+   "flows_counted": 180000,
+   "seconds": 12.431,
+   "flows_per_second": 14480.1,
+   "each_batch_per_second": [
+    12441,
+    16110,
+    16224,
+    13863,
+    12336,
+    16656,
+    16534,
+    17311,
+    11632
+   ],
+   "filled_per_second": 207341.5,
+   "spark": {
+    "batches": 9,
+    "flows_per_batch": 20000.0,
+    "seconds_per_batch": 1.364,
+    "busy_share": 1.019,
+    "tasks_seconds_per_batch": 0.852,
+    "tasks_added_up_seconds_per_batch": 0.825,
+    "tasks_processor_seconds_per_batch": 0.729,
+    "scoring_seconds_per_batch": 1.037,
+    "python_seconds_per_batch": 0.128
+   },
+   "folder": "data/speed/runs/speed-7ecdcd3a",
+   "before": {
+    "at": "2026-12-27 14:41:30",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 46
+   },
+   "after": {
+    "at": "2026-12-27 14:42:27",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 7
+   }
+  },
+  {
+   "step": "drain",
+   "round": 3,
+   "rate": 0,
+   "threads": 1,
+   "partitions": 1,
+   "sent": 200000,
+   "stored": 200000,
+   "scored": 200000,
+   "scored_once": 200000,
+   "different_from_batch": 0,
+   "batches_counted": 9,
+   "flows_counted": 180000,
+   "seconds": 12.423,
+   "flows_per_second": 14488.9,
+   "each_batch_per_second": [
+    12875,
+    10967,
+    15698,
+    17122,
+    17863,
+    16568,
+    16002,
+    15182,
+    11695
+   ],
+   "filled_per_second": 179048.2,
+   "spark": {
+    "batches": 9,
+    "flows_per_batch": 20000.0,
+    "seconds_per_batch": 1.365,
+    "busy_share": 1.019,
+    "tasks_seconds_per_batch": 0.845,
+    "tasks_added_up_seconds_per_batch": 0.818,
+    "tasks_processor_seconds_per_batch": 0.722,
+    "scoring_seconds_per_batch": 1.031,
+    "python_seconds_per_batch": 0.127
+   },
+   "folder": "data/speed/runs/speed-694296dc",
+   "before": {
+    "at": "2026-12-27 14:42:29",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 17
+   },
+   "after": {
+    "at": "2026-12-27 14:43:28",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 23
+   }
+  },
+  {
+   "step": "drain",
+   "round": 3,
+   "rate": 0,
+   "threads": 8,
+   "partitions": 8,
+   "sent": 200000,
+   "stored": 200000,
+   "scored": 200000,
+   "scored_once": 200000,
+   "different_from_batch": 0,
+   "batches_counted": 9,
+   "flows_counted": 180000,
+   "seconds": 11.012,
+   "flows_per_second": 16345.7,
+   "each_batch_per_second": [
+    10249,
+    16218,
+    16733,
+    21295,
+    18254,
+    18254,
+    15640,
+    22350,
+    15060
+   ],
+   "filled_per_second": 176708.4,
+   "spark": {
+    "batches": 9,
+    "flows_per_batch": 20000.0,
+    "seconds_per_batch": 1.199,
+    "busy_share": 1.032,
+    "tasks_seconds_per_batch": 0.602,
+    "tasks_added_up_seconds_per_batch": 3.807,
+    "tasks_processor_seconds_per_batch": 2.046,
+    "scoring_seconds_per_batch": 0.822,
+    "python_seconds_per_batch": 0.154
+   },
+   "folder": "data/speed/runs/speed-670a5294",
+   "before": {
+    "at": "2026-12-27 14:43:30",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 23
+   },
+   "after": {
+    "at": "2026-12-27 14:44:26",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 8
+   }
+  },
+  {
+   "step": "drain",
+   "round": 3,
+   "rate": 0,
+   "threads": 4,
+   "partitions": 4,
+   "sent": 200000,
+   "stored": 200000,
+   "scored": 200000,
+   "scored_once": 200000,
+   "different_from_batch": 0,
+   "batches_counted": 9,
+   "flows_counted": 180000,
+   "seconds": 9.954,
+   "flows_per_second": 18082.7,
+   "each_batch_per_second": [
+    10947,
+    19011,
+    21343,
+    25038,
+    21563,
+    21451,
+    23571,
+    16832,
+    13862
+   ],
+   "filled_per_second": 178550.4,
+   "spark": {
+    "batches": 9,
+    "flows_per_batch": 20000.0,
+    "seconds_per_batch": 1.085,
+    "busy_share": 1.036,
+    "tasks_seconds_per_batch": 0.515,
+    "tasks_added_up_seconds_per_batch": 1.819,
+    "tasks_processor_seconds_per_batch": 1.39,
+    "scoring_seconds_per_batch": 0.737,
+    "python_seconds_per_batch": 0.138
+   },
+   "folder": "data/speed/runs/speed-9dc33510",
+   "before": {
+    "at": "2026-12-27 14:44:28",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 65
+   },
+   "after": {
+    "at": "2026-12-27 14:45:22",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 3
+   }
+  },
+  {
+   "step": "threads",
+   "round": 1,
+   "rate": 8000,
+   "threads": 1,
+   "partitions": 1,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 719994,
+   "sent_per_second": 7999.9,
+   "stored_by_kafka_per_second": 7999.9,
+   "scored_per_second": 7999.9,
+   "delay_seconds": {
+    "median": 1.021,
+    "mean": 1.021,
+    "95th_percentile": 1.484,
+    "largest": 1.998
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 8132.9,
+    "largest": 12053,
+    "growth": -1034.0,
+    "growth_in_seconds_of_traffic": -0.129
+   },
+   "little": {
+    "counted": 8132.9,
+    "calculated": 8170.1,
+    "counted_over_calculated": 0.995
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.4,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 7999.9,
+    "seconds_per_batch": 0.609,
+    "busy_share": 0.609,
+    "tasks_seconds_per_batch": 0.298,
+    "tasks_added_up_seconds_per_batch": 0.28,
+    "tasks_processor_seconds_per_batch": 0.262,
+    "scoring_seconds_per_batch": 0.412,
+    "python_seconds_per_batch": 0.061
+   },
+   "processor_cores_used": {
+    "scorer": 0.75,
+    "sender": 0.21,
+    "kafka": 0.58,
+    "all_of_docker": 1.98
+   },
+   "folder": "data/speed/runs/speed-b34b6466",
+   "before": {
+    "at": "2026-12-27 14:45:24",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 4
+   },
+   "after": {
+    "at": "2026-12-27 14:48:12",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 19
+   }
+  },
+  {
+   "step": "threads",
+   "round": 1,
+   "rate": 8000,
+   "threads": 4,
+   "partitions": 4,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 720000,
+   "sent_per_second": 8000.0,
+   "stored_by_kafka_per_second": 7999.9,
+   "scored_per_second": 8000.1,
+   "delay_seconds": {
+    "median": 0.876,
+    "mean": 0.877,
+    "95th_percentile": 1.331,
+    "largest": 1.738
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 7338.0,
+    "largest": 11088,
+    "growth": -1221.9,
+    "growth_in_seconds_of_traffic": -0.153
+   },
+   "little": {
+    "counted": 7338.0,
+    "calculated": 7012.1,
+    "counted_over_calculated": 1.046
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.5,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 7999.7,
+    "seconds_per_batch": 0.47,
+    "busy_share": 0.47,
+    "tasks_seconds_per_batch": 0.15,
+    "tasks_added_up_seconds_per_batch": 0.479,
+    "tasks_processor_seconds_per_batch": 0.425,
+    "scoring_seconds_per_batch": 0.269,
+    "python_seconds_per_batch": 0.061
+   },
+   "processor_cores_used": {
+    "scorer": 1.02,
+    "sender": 0.27,
+    "kafka": 0.7,
+    "all_of_docker": 2.25
+   },
+   "folder": "data/speed/runs/speed-84dbdb9c",
+   "before": {
+    "at": "2026-12-27 14:48:14",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 2
+   },
+   "after": {
+    "at": "2026-12-27 14:51:01",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 6
+   }
+  },
+  {
+   "step": "threads",
+   "round": 1,
+   "rate": 8000,
+   "threads": 8,
+   "partitions": 8,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 719996,
+   "sent_per_second": 8000.0,
+   "stored_by_kafka_per_second": 8001.5,
+   "scored_per_second": 7911.0,
+   "delay_seconds": {
+    "median": 0.947,
+    "mean": 0.948,
+    "95th_percentile": 1.458,
+    "largest": 1.908
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 8054.4,
+    "largest": 13812,
+    "growth": 54.8,
+    "growth_in_seconds_of_traffic": 0.007
+   },
+   "little": {
+    "counted": 8054.4,
+    "calculated": 7581.4,
+    "counted_over_calculated": 1.062
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.2,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 8000.0,
+    "seconds_per_batch": 0.56,
+    "busy_share": 0.56,
+    "tasks_seconds_per_batch": 0.185,
+    "tasks_added_up_seconds_per_batch": 0.94,
+    "tasks_processor_seconds_per_batch": 0.619,
+    "scoring_seconds_per_batch": 0.329,
+    "python_seconds_per_batch": 0.073
+   },
+   "processor_cores_used": {
+    "scorer": 1.46,
+    "sender": 0.37,
+    "kafka": 0.94,
+    "all_of_docker": 2.94
+   },
+   "folder": "data/speed/runs/speed-89621979",
+   "before": {
+    "at": "2026-12-27 14:51:02",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 43
+   },
+   "after": {
+    "at": "2026-12-27 14:53:55",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 24
+   }
+  },
+  {
+   "step": "threads",
+   "round": 2,
+   "rate": 8000,
+   "threads": 4,
+   "partitions": 4,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 719999,
+   "sent_per_second": 8000.0,
+   "stored_by_kafka_per_second": 7999.8,
+   "scored_per_second": 8000.0,
+   "delay_seconds": {
+    "median": 0.885,
+    "mean": 0.887,
+    "95th_percentile": 1.348,
+    "largest": 1.863
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 7338.7,
+    "largest": 11690,
+    "growth": -1686.1,
+    "growth_in_seconds_of_traffic": -0.211
+   },
+   "little": {
+    "counted": 7338.7,
+    "calculated": 7094.0,
+    "counted_over_calculated": 1.034
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.1,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 8000.0,
+    "seconds_per_batch": 0.484,
+    "busy_share": 0.484,
+    "tasks_seconds_per_batch": 0.158,
+    "tasks_added_up_seconds_per_batch": 0.506,
+    "tasks_processor_seconds_per_batch": 0.46,
+    "scoring_seconds_per_batch": 0.277,
+    "python_seconds_per_batch": 0.065
+   },
+   "processor_cores_used": {
+    "scorer": 1.07,
+    "sender": 0.28,
+    "kafka": 0.74,
+    "all_of_docker": 2.46
+   },
+   "folder": "data/speed/runs/speed-d55d0827",
+   "before": {
+    "at": "2026-12-27 14:53:57",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 26
+   },
+   "after": {
+    "at": "2026-12-27 14:56:47",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 12
+   }
+  },
+  {
+   "step": "threads",
+   "round": 2,
+   "rate": 8000,
+   "threads": 8,
+   "partitions": 8,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 719998,
+   "sent_per_second": 8000.0,
+   "stored_by_kafka_per_second": 7996.4,
+   "scored_per_second": 8000.0,
+   "delay_seconds": {
+    "median": 0.956,
+    "mean": 0.959,
+    "95th_percentile": 1.457,
+    "largest": 2.004
+   },
+   "waiting": {
+    "counts": 91,
+    "mean": 8100.5,
+    "largest": 13655,
+    "growth": -1664.9,
+    "growth_in_seconds_of_traffic": -0.208
+   },
+   "little": {
+    "counted": 8100.5,
+    "calculated": 7672.3,
+    "counted_over_calculated": 1.056
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.3,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 7999.9,
+    "seconds_per_batch": 0.574,
+    "busy_share": 0.574,
+    "tasks_seconds_per_batch": 0.192,
+    "tasks_added_up_seconds_per_batch": 0.99,
+    "tasks_processor_seconds_per_batch": 0.653,
+    "scoring_seconds_per_batch": 0.335,
+    "python_seconds_per_batch": 0.077
+   },
+   "processor_cores_used": {
+    "scorer": 1.52,
+    "sender": 0.37,
+    "kafka": 0.96,
+    "all_of_docker": 3.2
+   },
+   "folder": "data/speed/runs/speed-0539b9e7",
+   "before": {
+    "at": "2026-12-27 14:56:49",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 12
+   },
+   "after": {
+    "at": "2026-12-27 14:59:39",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 34
+   }
+  },
+  {
+   "step": "threads",
+   "round": 2,
+   "rate": 8000,
+   "threads": 1,
+   "partitions": 1,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 719998,
+   "sent_per_second": 8000.0,
+   "stored_by_kafka_per_second": 7999.9,
+   "scored_per_second": 7911.1,
+   "delay_seconds": {
+    "median": 1.049,
+    "mean": 1.053,
+    "95th_percentile": 1.554,
+    "largest": 2.236
+   },
+   "waiting": {
+    "counts": 89,
+    "mean": 8620.1,
+    "largest": 14652,
+    "growth": -891.3,
+    "growth_in_seconds_of_traffic": -0.111
+   },
+   "little": {
+    "counted": 8620.1,
+    "calculated": 8427.9,
+    "counted_over_calculated": 1.023
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.5,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 7999.9,
+    "seconds_per_batch": 0.645,
+    "busy_share": 0.645,
+    "tasks_seconds_per_batch": 0.318,
+    "tasks_added_up_seconds_per_batch": 0.298,
+    "tasks_processor_seconds_per_batch": 0.281,
+    "scoring_seconds_per_batch": 0.433,
+    "python_seconds_per_batch": 0.063
+   },
+   "processor_cores_used": {
+    "scorer": 0.79,
+    "sender": 0.22,
+    "kafka": 0.58,
+    "all_of_docker": 2.34
+   },
+   "folder": "data/speed/runs/speed-6adcf51b",
+   "before": {
+    "at": "2026-12-27 14:59:41",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 39
+   },
+   "after": {
+    "at": "2026-12-27 15:02:38",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 31
+   }
+  },
+  {
+   "step": "threads",
+   "round": 3,
+   "rate": 8000,
+   "threads": 4,
+   "partitions": 4,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 719992,
+   "sent_per_second": 7999.9,
+   "stored_by_kafka_per_second": 8000.1,
+   "scored_per_second": 7999.9,
+   "delay_seconds": {
+    "median": 0.894,
+    "mean": 0.894,
+    "95th_percentile": 1.352,
+    "largest": 1.718
+   },
+   "waiting": {
+    "counts": 90,
+    "mean": 7488.7,
+    "largest": 11194,
+    "growth": -1582.9,
+    "growth_in_seconds_of_traffic": -0.198
+   },
+   "little": {
+    "counted": 7488.7,
+    "calculated": 7151.3,
+    "counted_over_calculated": 1.047
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.4,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 7999.8,
+    "seconds_per_batch": 0.496,
+    "busy_share": 0.496,
+    "tasks_seconds_per_batch": 0.162,
+    "tasks_added_up_seconds_per_batch": 0.514,
+    "tasks_processor_seconds_per_batch": 0.455,
+    "scoring_seconds_per_batch": 0.281,
+    "python_seconds_per_batch": 0.067
+   },
+   "processor_cores_used": {
+    "scorer": 1.09,
+    "sender": 0.28,
+    "kafka": 0.74,
+    "all_of_docker": 2.86
+   },
+   "folder": "data/speed/runs/speed-5730b46d",
+   "before": {
+    "at": "2026-12-27 15:02:39",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 11
+   },
+   "after": {
+    "at": "2026-12-27 15:05:33",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 15
+   }
+  },
+  {
+   "step": "threads",
+   "round": 3,
+   "rate": 8000,
+   "threads": 8,
+   "partitions": 8,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 719993,
+   "sent_per_second": 7999.9,
+   "stored_by_kafka_per_second": 8000.7,
+   "scored_per_second": 7999.8,
+   "delay_seconds": {
+    "median": 0.974,
+    "mean": 0.975,
+    "95th_percentile": 1.507,
+    "largest": 1.986
+   },
+   "waiting": {
+    "counts": 89,
+    "mean": 7984.7,
+    "largest": 15001,
+    "growth": -1178.0,
+    "growth_in_seconds_of_traffic": -0.147
+   },
+   "little": {
+    "counted": 7984.7,
+    "calculated": 7800.7,
+    "counted_over_calculated": 1.024
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.1,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 7999.8,
+    "seconds_per_batch": 0.594,
+    "busy_share": 0.594,
+    "tasks_seconds_per_batch": 0.207,
+    "tasks_added_up_seconds_per_batch": 1.044,
+    "tasks_processor_seconds_per_batch": 0.68,
+    "scoring_seconds_per_batch": 0.348,
+    "python_seconds_per_batch": 0.078
+   },
+   "processor_cores_used": {
+    "scorer": 1.61,
+    "sender": 0.37,
+    "kafka": 1.01,
+    "all_of_docker": 3.29
+   },
+   "folder": "data/speed/runs/speed-9a1c0a69",
+   "before": {
+    "at": "2026-12-27 15:05:35",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 62
+   },
+   "after": {
+    "at": "2026-12-27 15:08:26",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 26
+   }
+  },
+  {
+   "step": "threads",
+   "round": 3,
+   "rate": 8000,
+   "threads": 1,
+   "partitions": 1,
+   "sent": 960000,
+   "stored": 960000,
+   "scored": 960000,
+   "scored_once": 960000,
+   "different_from_batch": 0,
+   "passed": true,
+   "failed_on": [],
+   "flows_counted": 719993,
+   "sent_per_second": 7999.9,
+   "stored_by_kafka_per_second": 8001.8,
+   "scored_per_second": 7999.7,
+   "delay_seconds": {
+    "median": 1.013,
+    "mean": 1.013,
+    "95th_percentile": 1.467,
+    "largest": 1.988
+   },
+   "waiting": {
+    "counts": 89,
+    "mean": 8111.6,
+    "largest": 12052,
+    "growth": -976.7,
+    "growth_in_seconds_of_traffic": -0.122
+   },
+   "little": {
+    "counted": 8111.6,
+    "calculated": 8105.9,
+    "counted_over_calculated": 1.001
+   },
+   "sender_full_queue_waits": 0,
+   "seconds_to_finish_afterwards": 1.7,
+   "spark": {
+    "batches": 90,
+    "flows_per_batch": 7999.9,
+    "seconds_per_batch": 0.603,
+    "busy_share": 0.603,
+    "tasks_seconds_per_batch": 0.302,
+    "tasks_added_up_seconds_per_batch": 0.283,
+    "tasks_processor_seconds_per_batch": 0.264,
+    "scoring_seconds_per_batch": 0.411,
+    "python_seconds_per_batch": 0.058
+   },
+   "processor_cores_used": {
+    "scorer": 0.75,
+    "sender": 0.22,
+    "kafka": 0.57,
+    "all_of_docker": 1.83
+   },
+   "folder": "data/speed/runs/speed-9da42d19",
+   "before": {
+    "at": "2026-12-27 15:08:28",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 15
+   },
+   "after": {
+    "at": "2026-12-27 15:11:20",
+    "containers": [
+     "ddos-stream-detection-kafka-1"
+    ],
+    "plugged_in": true,
+    "laptop_load_percent": 3
+   }
+  }
+ ],
+ "lowest_failing_rate": 8000,
+ "highest_passing_rate": 4000,
+ "scaling": {
+  "1": {
+   "runs": [
+    14946.4,
+    14480.1,
+    14488.9
+   ],
+   "median": 14488.9,
+   "times_one_thread": 1.0
+  },
+  "4": {
+   "runs": [
+    15544.2,
+    18296.3,
+    18082.7
+   ],
+   "median": 18082.7,
+   "times_one_thread": 1.25
+  },
+  "8": {
+   "runs": [
+    16140.7,
+    17393.8,
+    16345.7
+   ],
+   "median": 16345.7,
+   "times_one_thread": 1.13
+  }
+ }
+}
