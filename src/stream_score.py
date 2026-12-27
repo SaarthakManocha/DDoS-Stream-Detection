@@ -12,6 +12,8 @@ Use a new checkpoint folder for a new Kafka topic. Without --checkpoint a restar
 
 With --response data/models/response each flow also gets a class, a risk level and a simulated response (src/respond.py), shown on
 the page and written to --response-log. That state is in memory: it does not survive a restart, also not with --checkpoint.
+
+The options under "speed test" are for src/speed_test.py (T10). Without them nothing changes for the demo.
 """
 import argparse
 import json
@@ -20,7 +22,7 @@ import statistics
 import tempfile
 import time
 
-from confluent_kafka import KafkaException
+from confluent_kafka import Consumer, KafkaException, TopicPartition
 from confluent_kafka.admin import AdminClient, NewTopic
 from pyspark.ml import PipelineModel
 from pyspark.sql import SparkSession, functions as F
@@ -30,15 +32,59 @@ import dashboard
 import ledger
 
 
-def ensure_topic(broker, topic):
+def ensure_topic(broker, topic, partitions=1):
     """Spark cannot subscribe to a topic that does not exist yet."""
     admin = AdminClient({"bootstrap.servers": broker})
     if topic not in admin.list_topics(timeout=15).topics:
         try:
-            admin.create_topics([NewTopic(topic, num_partitions=1, replication_factor=1)])[topic].result()
+            admin.create_topics([NewTopic(topic, num_partitions=partitions, replication_factor=1)])[topic].result()
         except KafkaException as e:
             if e.args[0].name() != "TOPIC_ALREADY_EXISTS":
                 raise
+
+
+class Speed:
+    """What the speed test needs from the scorer: its place in the topic, told to Kafka after every batch, and the times of every flow.
+
+    Spark keeps its place to itself, so without this Kafka could not say how many flows are waiting.
+    The times stay in memory and are written once, at the end: no file is touched while flows are being scored.
+    """
+
+    def __init__(self, broker, topic, group, partitions):
+        self.topic, self.flows, self.batches = topic, [], []
+        self.kafka = Consumer({"bootstrap.servers": broker, "group.id": group, "enable.auto.commit": False})
+        self.place = {p: 0 for p in range(partitions)}
+        self.commit({})
+
+    def commit(self, highest):
+        self.place.update({p: offset + 1 for p, offset in highest.items()})
+        self.kafka.commit(offsets=[TopicPartition(self.topic, p, o) for p, o in self.place.items()], asynchronous=False)
+
+    def add(self, rows, now):
+        highest = {}
+        for r in rows:
+            highest[r["partition"]] = max(r["offset"], highest.get(r["partition"], -1))
+        self.commit(highest)
+        self.flows.append(([int(r["replay_id"].rsplit("-", 1)[1]) for r in rows], [r["sent"].timestamp() for r in rows],
+                           now, [r["prediction"] for r in rows]))
+
+    def save(self, path, progress, spark):
+        import re
+        import urllib.request
+
+        import numpy as np
+        # Spark's own record of the tasks: how long they ran is not the same as how long a batch took.
+        url = f"{spark.sparkContext.uiWebUrl}/api/v1/applications/{spark.sparkContext.applicationId}/stages"
+        with urllib.request.urlopen(url, timeout=60) as answer:
+            stages = [{"batch": int(found.group(1)), "tasks": s["numTasks"], "task_ms": s["executorRunTime"], "cpu_ms": s["executorCpuTime"] / 1e6,
+                       "from": s["firstTaskLaunchedTime"], "to": s["completionTime"]} for s in json.load(answer)
+                      if (found := re.search(r"batch = (\d+)", s.get("description", ""))) and s["status"] == "COMPLETE"]
+        np.savez(path, number=np.concatenate([np.array(f[0], dtype="int64") for f in self.flows]),
+                 sent=np.concatenate([np.array(f[1]) for f in self.flows]),
+                 scored=np.concatenate([np.full(len(f[0]), f[2]) for f in self.flows]),
+                 prediction=np.concatenate([np.array(f[3], dtype="int8") for f in self.flows]))
+        with open(path.replace(".npz", ".json"), "w") as f:
+            json.dump({"batches": self.batches, "progress": progress, "stages": stages}, f)
 
 
 def main():
@@ -57,10 +103,17 @@ def main():
     ap.add_argument("--response-log", help="append every flow's class, risk and response to this file")
     ap.add_argument("--hold", type=float, default=0,
                     help="crash test only: seconds to wait between saving a batch and letting Spark mark it done")
+    speed_options = ap.add_argument_group("speed test")
+    speed_options.add_argument("--times", help="write send time, score time and prediction of every flow to this .npz file at the end")
+    speed_options.add_argument("--threads", default="*", help="tasks Spark may run at the same time")
+    speed_options.add_argument("--partitions", type=int, default=1, help="of the topic, if it does not exist yet")
+    speed_options.add_argument("--from-start", action="store_true", help="also score flows that were sent before the start")
+    speed_options.add_argument("--max-per-batch", type=int, help="most flows Spark takes at once")
+    speed_options.add_argument("--stop-after", type=int, help="stop once this many flows are scored")
     args = ap.parse_args()
     if not os.path.isdir(args.model):
         raise SystemExit(f"No saved model at {args.model}; run src/train.py first")
-    ensure_topic(args.broker, args.topic)
+    ensure_topic(args.broker, args.topic, args.partitions)
 
     engine = None
     if args.response:
@@ -75,9 +128,11 @@ def main():
         except OSError as e:
             print(f"No live page, scoring goes on without it: {e}", flush=True)
 
-    spark = (SparkSession.builder.appName("stream_score").master("local[*]")
+    spark = (SparkSession.builder.appName("stream_score").master(f"local[{args.threads}]")
              .config("spark.driver.memory", args.driver_memory)
              .config("spark.sql.shuffle.partitions", "2")
+             .config("spark.ui.retainedStages", "10000" if args.times else "1000")
+             .config("spark.sql.streaming.numRecentProgressUpdates", "10000" if args.times else "100")
              .getOrCreate())
     spark.sparkContext.setLogLevel("ERROR")
 
@@ -86,13 +141,16 @@ def main():
     schema = StructType([StructField(c, DoubleType()) for c in features]
                         + [StructField(c, StringType()) for c in ("source_ip", "attack", "replay_id")]
                         + [StructField("is_attack", IntegerType())])
-    flows = (spark.readStream.format("kafka")
-             .option("kafka.bootstrap.servers", args.broker).option("subscribe", args.topic)
-             .option("startingOffsets", "latest").load()
+    source = (spark.readStream.format("kafka")
+              .option("kafka.bootstrap.servers", args.broker).option("subscribe", args.topic)
+              .option("startingOffsets", "earliest" if args.from_start else "latest"))
+    if args.max_per_batch:
+        source = source.option("maxOffsetsPerTrigger", args.max_per_batch)
+    flows = (source.load()
              .select(F.from_json(F.col("value").cast("string"), schema).alias("f"),
-                     F.col("timestamp").alias("sent"), "offset")
-             .select("f.*", "sent", "offset"))
-    keep = ["sent", "offset", "source_ip", "attack", "is_attack", "prediction", "replay_id"]
+                     F.col("timestamp").alias("sent"), "offset", "partition")
+             .select("f.*", "sent", "offset", "partition"))
+    keep = ["sent", "offset", "source_ip", "attack", "is_attack", "prediction", "replay_id"] + (["partition"] if args.times else [])
     if engine:
         type_model, types, _ = train_types.load(args.response)
         scored = train_types.add_scores(flows, model, type_model)
@@ -102,6 +160,7 @@ def main():
         scored = model.transform(flows).select(*keep)
 
     state = {"last": time.time()}
+    speed = Speed(args.broker, args.topic, args.topic, args.partitions) if args.times else None
     seen = ledger.open_for_append(args.ledger) if args.ledger else set()
 
     def respond_to(rows, now):
@@ -119,11 +178,14 @@ def main():
                 f.write("".join(json.dumps(d) + "\n" for d in decided))
 
     def report(batch, batch_id):
+        began = time.time()
         rows = batch.collect()  # one small batch, not the whole stream
         if not rows:
             return
         # From the producer sending a flow to its prediction being available here.
         now = time.time()
+        if speed:
+            speed.add(rows, now)
         if args.ledger:
             ledger.append(args.ledger, [(r["replay_id"], batch_id, r["is_attack"], r["prediction"],
                                          round(now - r["sent"].timestamp(), 3)) for r in rows])
@@ -148,6 +210,8 @@ def main():
               f" | latency median {statistics.median(waits):.2f}s max {waits[-1]:.2f}s"
               f" | last: {r['source_ip']} -> {'ATTACK' if r['prediction'] == 1 else 'benign'}"
               f" (truth: {r['attack']})", flush=True)
+        if speed:
+            speed.batches.append({"batch": batch_id, "flows": len(rows), "began": began, "collected": now, "finished": time.time()})
 
     query = (scored.writeStream.foreachBatch(report)
              .option("checkpointLocation", args.checkpoint or tempfile.mkdtemp())
@@ -160,10 +224,14 @@ def main():
 
     state["last"] = time.time()
     while query.isActive and time.time() - state["last"] < (
-            args.idle if totals.scored else args.wait):
+            args.idle if totals.scored else args.wait) and not (args.stop_after and totals.scored >= args.stop_after):
         time.sleep(1)
     if query.exception():
         raise query.exception()
+    if speed and totals.scored:
+        time.sleep(2)  # the last batch's own times arrive after it
+        speed.save(args.times, [{"batch": p["batchId"], "start": p["timestamp"], "flows": p["numInputRows"], "ms": p["durationMs"]}
+                                for p in query.recentProgress], spark)
     query.stop()
     spark.stop()
     if not totals.scored:

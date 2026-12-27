@@ -2,6 +2,25 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-27: T10, details the rules leave open, fixed before any run on 03-11
+Scripts: src/speed_test.py (runs on Windows, starts every run) and src/speed_tools.py (in the container). Tried only on 50,000 flows of 01-12 so far. stream_score.py got options for this
+test; without them the demo is unchanged.
+1. **Two rules do not work as written.** (a) Drain test: Spark takes everything that is waiting in one batch, so all 200,000 flows would be the first batch, which is left out. Each batch is
+   therefore limited to 20,000 flows in all, for 1, 4 and 8 threads: 10 batches, 9 counted. The next batch starts at once instead of on the next second. (b) "Once a second": Spark's batches
+   start on full seconds and so does the rise and fall of the waiting flows. A count at a fixed moment would always see the same point of it. So the count is taken once in
+   every second, at a random moment in it (seed 42).
+2. **Waiting flows:** Spark does not tell Kafka how far it is. The scorer now reports its place to Kafka after every batch; a separate process subtracts it from the end of the topic. That is
+   the left side of Little's law. The right side comes only from send and score times of single flows. With 90 counts I expect the left side to be off by about 4% by chance in a single run.
+3. "Do not grow": the straight line through the counts of the 90 s rises by less than one second of traffic. A rate fails if one of its three runs fails.
+4. Delays: all flows *sent* between second 30 and second 120, also those scored later. Otherwise an overloaded run would look better than it is.
+5. Times are kept in memory and written after the run; no ledger. Sending time is Kafka's time stamp from the sender, scoring time is when the prediction is available in Python.
+6. Flows: a random sample of 03-11 (seed 42) in time order, as in the demo; above 657,874, all of them in time order and then again from the start. Every message holds all columns of the
+   flow, as in the demo, about 2,100 bytes.
+7. Order: each of the three rounds holds all six rates (or all three thread counts), shuffled with seed 42. Then doubling. "threads" and "drain" use as many partitions as threads.
+8. Who was the limit: the rate sent, stored by Kafka and scored; processor use of each container from second 30 to 116; for each batch the time in Spark's tasks and in plain Python afterwards.
+9. A run counts only if sent = stored = scored once. Each prediction is also compared with the batch answer. A run is disturbed if another container appears or the laptop is on battery: then the script stops.
+10. **To say with every result:** threads limit Spark's tasks only. The sender, Kafka and Spark share the same 4 cores, and Kafka's health check starts a small Java program every 5 s.
+
 ### 2026-12-26: T22 run, the rule is missed by one model, needs your decision
 Numbers are in progress.md, README.md and docs/results/hdfs_storage.json. Code ac80bdd was committed and pushed before the run. Please check:
 1. **By the letter of your rule T22 has not passed.** Logistic Regression: local 503 / 788 twice, HDFS 500 / 796 and 503 / 788. The row order is the same on both sides, so the second way to pass does
