@@ -20,6 +20,8 @@ test; without them the demo is unchanged.
 8. Who was the limit: the rate sent, stored by Kafka and scored; processor use of each container from second 30 to 116; for each batch the time in Spark's tasks and in plain Python afterwards.
 9. A run counts only if sent = stored = scored once. Each prediction is also compared with the batch answer. A run is disturbed if another container appears or the laptop is on battery: then the script stops.
 10. **To say with every result:** threads limit Spark's tasks only. The sender, Kafka and Spark share the same 4 cores, and Kafka's health check starts a small Java program every 5 s.
+11. Added during the measurement: after 10 good runs the script stopped, because the sender needed more than 180 s to read its messages from the slow Windows folder, before sending
+   anything (71 to 125 s in the other runs). The messages are now packed, with the same content (SHA-256 equal), and are read in 9 s. That run measured nothing and was started again; the 10 runs stay.
 
 ### 2026-12-26: T22 run, the rule is missed by one model, needs your decision
 Numbers are in progress.md, README.md and docs/results/hdfs_storage.json. Code ac80bdd was committed and pushed before the run. Please check:

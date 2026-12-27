@@ -8,6 +8,7 @@ Run: docker compose run --rm spark python src/speed_tools.py prepare
 """
 import argparse
 import datetime
+import gzip
 import json
 import multiprocessing
 import os
@@ -122,7 +123,7 @@ def prepare(args):
     ready = flows.withColumn("_message", F.to_json(F.struct(*flows.columns)))
     rows = PipelineModel.load(args.model).transform(ready).orderBy("timestamp").select("_message", "prediction", "is_attack")
     predictions, truths, size = [], [], 0
-    with open(f"{args.data}/messages.jsonl", "wb") as f:
+    with gzip.open(f"{args.data}/messages.jsonl.gz", "wb", compresslevel=1) as f:
         for r in rows.toLocalIterator():
             line = r["_message"].encode()
             f.write(line + b"\n")
@@ -169,7 +170,8 @@ def send(args):
     places = which(total, args.rows, args.seed)
     needed = np.zeros(total, dtype=bool)
     needed[places] = True
-    with open(f"{args.data}/messages.jsonl", "rb") as f:
+    # Packed, because reading 1.4 GB from the Windows folder took a minute and once more than three.
+    with gzip.open(f"{args.data}/messages.jsonl.gz", "rb") as f:
         kept = {i: line[1:-1] for i, line in enumerate(f) if needed[i]}  # without "{" and the line end
     places = places.tolist()
     np.save(f"{args.folder}/places.npy", np.array(places))

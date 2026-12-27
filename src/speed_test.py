@@ -104,7 +104,7 @@ def one_run(args, partitions, threads, rate):
             start_scorer()
             wait_for("the scorer", lambda: said(scorer, "READY"))
             start_sender("--count")
-            wait_for("the sender", lambda: said(sender, "START"), step=0.1)
+            wait_for("the sender", lambda: said(sender, "START"), limit=600, step=0.1)
             started, watched = time.time(), {"scorer": scorer, "sender": sender, "kafka": f"{PROJECT}kafka-1"}
             time.sleep(args.warm_up)
             first = {k: reading(c) for k, c in watched.items()}
