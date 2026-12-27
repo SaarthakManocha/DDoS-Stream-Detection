@@ -20,7 +20,7 @@ Source: docs/reference/base-paper.pdf, read in full on 25 December 2026, figures
 | 13 | Risk low, medium, high, with a response for each | V-F, V-G | Done, simulated | T21 |
 | 14 | Mitigation: rate limiting, filtering, blocking | IV-A5 | Done: rate limit and block, simulated | T21 |
 | 15 | Response time and time to mitigation | IV-A7, V-E | Done: 3.15 s to the block in the replay | T21 |
-| 16 | Hadoop storage between preprocessing and training | Fig. 3 only | Built, waiting for review: works; one model of six just outside the rule for "the same" | T22 |
+| 16 | Hadoop storage between preprocessing and training | Fig. 3 only | Done: works, one node, no gain in speed; Logistic Regression varies with and without it | T22 |
 | 17 | z-score on the traffic rate | Eq. 4 | Done offline | T15 |
 | 18 | Queue length, arrival rate and waiting time (Little's law) | Eq. 3 | Missing | T10 |
 | 19 | High throughput, scaling | III, VI-A | Missing | T10 |

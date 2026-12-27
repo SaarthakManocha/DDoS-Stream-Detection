@@ -20,7 +20,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > The same models give the same answers with and without Kafka, and on this one laptop training without Spark is faster for five of the six.
 > Attack types, risk levels and a simulated response run live. They would stop 95% of this attack, which has a single source address, but the
 > "unknown attack" class fails: the one new attack type is called unknown in only 0.2% of cases.
-> New and waiting for review: the prepared data can be stored in Hadoop (HDFS) and trained from there. Five of the six models come out identical to
+> The prepared data can be stored in Hadoop (HDFS) and trained from there. Five of the six models come out identical to
 > training from local files. Logistic Regression changes slightly from run to run, and one HDFS run fell outside our rule for "the same".
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
@@ -75,7 +75,7 @@ generates or sends attack traffic.
 | The paper's 20 features and six models | Done on real data |
 | With and without Kafka and Spark: six models on the stream, training times | Done on real data |
 | Known or unknown attack, risk levels, simulated response | Runs on real data; "unknown" does not work |
-| Hadoop storage (HDFS) between preprocessing and training | Runs on real data, preliminary; five of six models identical, Logistic Regression just outside the rule |
+| Hadoop storage (HDFS) between preprocessing and training | Runs on real data; five of six models identical, Logistic Regression varies with and without it |
 | Kafka replay and live scoring | Runs on real data from a clean start |
 | Live page with simulated block list | Runs on real data from a clean start |
 | Test on a different network, CSE-CIC-IDS2018 | Done on real data: the models fail there |
@@ -344,7 +344,7 @@ A real attack from thousands of addresses would need thousands of blocks. Live r
 
 Reports: [type model and cut-off](docs/results/attack_types.json), [all of 03-11](docs/results/risk_levels.json), [live replay](docs/results/response_live.json).
 
-## Hadoop storage (preliminary, waiting for review)
+## Hadoop storage (reviewed 27 December 2026)
 
 The paper's Fig. 3 shows Hadoop between preprocessing and training; its text never mentions it. Here it is one name node and one data node (Hadoop 3.3.6) on the
 same laptop, with one copy of each block. That shows the step works. It gives none of what Hadoop is for: no second copy, no second machine.

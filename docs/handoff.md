@@ -246,6 +246,28 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-27: T22 accepted although the rule was missed, T10 is next
+**The decision.** The rule fixed beforehand was missed by Logistic Regression, and that stays in README. It was a weak rule, written by the chat: two runs are too few to
+show how much a model varies. T22 is accepted on evidence that does not involve HDFS (*): Logistic Regression trained six times from local files only, 8 threads, same rows,
+gave 500 / 796 four times and 503 / 788 twice. These are exactly the two results seen from HDFS. T17, also local with 8 threads, is one more 500 / 796.
+Also checked (*): SHA-256 of all 266 Parquet files in HDFS against local: equal. The saved models local_1, hdfs_1 and hdfs_2 (Logistic Regression) and hdfs_1 (Random
+Forest) give the reported counts. fsck: healthy, one copy.
+1. Decided as above. 2. Enough, with the six runs. 3. Leave T20's text; it already says likely. 4. Yes, clear. 5. Leave HDFS out of the live demo; T19 may
+offer it as a separate command.
+Please add a sentence on the six local runs to README once a committed script has repeated them (check_repeat.py or similar).
+
+**T10 changes, fixed before any run:**
+- With one topic partition Spark scores in one task, so 8 threads cannot help. The main sweep uses the demo's setup, one partition, and says so.
+- 03-11 has 657,874 prepared flows. Where a run needs more, repeat them in the same order with new IDs, and say so.
+- Scaling, two measurements: (a) at the lowest failing rate, 1, 4 and 8 threads with as many partitions, 3 runs each; (b) drain test: 200,000 flows are already in
+  Kafka, measure how many a second are scored until none is left, 1, 4 and 8 threads with as many partitions, 3 runs each, start-up and first batch left out. (b) is the scaling
+  chart. The laptop has 4 real cores, so do not expect 8 threads to be twice as fast as 4.
+- Little's law needs two independent measurements, or it is true by construction: count waiting flows from Kafka's offsets once a second, and
+  take the time in the system from send and score times.
+- Keep the ledger file off if it slows scoring, and say how the times were taken. State whether the sender, Kafka or Spark was the limit.
+- Before the runs list all running containers. One of another project (cyclone-db-1) starts with Docker. Do not stop it yourself: ask the owner first.
+- HDFS stopped. Laptop plugged in. If a run is disturbed, repeat it and report both.
+
 ### 2026-12-26: T21 reviewed and accepted, T22 is next
 Checked by the chat with separate code (*): own version of the rules on the batch scores: class, risk, response and its cause equal the live log for all
 20,000 flows, with and without the protected network; 95.11% and 1.87% stopped, 3.151 s, 514 flows, 42 innocent sources. The cut-off from an own split of 01-12: the same

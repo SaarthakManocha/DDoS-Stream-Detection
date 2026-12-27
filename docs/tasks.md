@@ -43,9 +43,9 @@ Order as listed. Rules are in handoff.md (2026-12-25, night). Finished when ever
 - [x] T21 Normal, known or unknown; low, medium or high risk; simulated response.
       Done when: time to block and the shares of attack and benign flows stopped are reported.
       Reviewed and accepted 2026-12-26. "Unknown" does not separate Portmap.
-- [ ] T22 Hadoop storage (HDFS) between preprocessing and training.
+- [x] T22 Hadoop storage (HDFS) between preprocessing and training.
       Done when: training from HDFS gives the same results as from local files.
-      Run 2026-12-26, not ticked: five of six models identical, but one Logistic Regression run from HDFS lies outside the two local runs. The chat decides.
+      Accepted by the chat 2026-12-27, although one Logistic Regression run missed the rule fixed beforehand: local files alone vary in the same way.
 - [ ] T10 Throughput, queue length and scaling with threads.
       Done when: the highest rate that passes, the check of Little's law and the scaling are reported.
 - [ ] T19 The complete system starts with one command. Tag `paper-complete`.
