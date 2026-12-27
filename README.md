@@ -404,7 +404,7 @@ cores. The demo's setup has one topic partition, so Spark scores in one task, wh
 
 ![Delay at each rate](docs/figures/speed_delay.png)
 
-- **By the rule the answer is 4,000.** In the failed run at 8,000 the delay comes from one stretch of about 30 seconds, during which Windows logged an app change and a Chrome process started. The laptop was
+- **By the rule the answer is 4,000.** The failed run at 8,000 was uneven throughout, and one stretch of about 30 seconds pushed it over the limit. During it Windows logged an app change and a Chrome process started. The laptop was
   probably disturbed, but that is not proven, so the verdict stays.
 - **Extra runs, added after seeing this and labelled as such:** 8,000 repeated passes 3 of 3 (95 of 100 within 1.48 s). 16,000 passes 1 of 3 in the demo's setup; in the other two the queue grows and
   95 of 100 flows take up to 11.3 s. With 4 partitions and 4 threads, and with 8 and 8, 16,000 passes 3 of 3 each.
@@ -421,15 +421,17 @@ cores. The demo's setup has one topic partition, so Spark scores in one task, wh
 
 ![Scaling with threads](docs/figures/speed_threads.png)
 
-- Only part of the work can be shared. With one thread a batch takes about 1.36 s, of which 0.85 s are Spark's scoring tasks. The other 0.5 s (planning the batch, handing the results to one Python process) stay the same with
-  any number of threads. So even endless threads could not make this scorer more than about 2.7 times as fast.
-- The tasks do not speed up fully either: the same work costs twice the processor time with 4 threads (1.5 s against 0.7 s a batch) and more with 8. Spark, Kafka and the sender share 4 cores.
+- Only part of the work can be shared. With one thread a batch takes about 1.36 s, of which 0.85 s are Spark's scoring tasks. The rest (planning the batch, handing the results to one Python process) does not shrink:
+  0.51 s with 1 thread, 0.57 s with 4, 0.60 s with 8. As a rough upper estimate, even endless threads could not make this scorer more than 2.6 times as fast.
+- The tasks do not speed up fully either: the same work costs twice the processor time with 4 threads (1.5 s against 0.7 s a batch) and 2.0 s with 8. The cause was not examined.
+- These are averages over 9 uneven batches, not top speeds: the first counted batches are slow, the middle ones faster, the last one slower again, in all nine runs. All thread counts scored the same flows, so the
+  comparison stands.
 - The planned thread test at the lowest failing rate, 8,000, passed 9 of 9 runs, also with one thread. It overloaded nothing, so it shows no scaling.
 
 **The paper's Eq. 3, Little's law, holds:** flows in the system = arrival rate x time in the system. The left side was counted from Kafka once a second, the right side comes from the
 send and score times of single flows. In the 39 runs that passed, counted / calculated lies between 0.93 and 1.06. At 4,000 a second about 3,600 flows are in the system.
 
-These are speeds of one laptop, one broker and one model. The paper gives no comparable number. A real network would also need a program that turns packets into flows, which is not measured here.
+These are speeds of one laptop, one broker and one model. The paper speaks of high throughput but gives no measured rate. A real network would also need a program that turns packets into flows, which is not measured here.
 The time a flow itself lasts is not in the delay either.
 
 Report: [speed test](docs/results/speed_test.json).

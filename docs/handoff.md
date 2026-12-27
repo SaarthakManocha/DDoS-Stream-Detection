@@ -5,8 +5,9 @@
 ### 2026-12-27: T10 done, needs your review
 Section "Speed, queue length and threads" in README, report docs/results/speed_test.json, raw times in data/speed/runs. 39 planned runs and 12 extra ones; details and the reason for the extra runs are in the next entry.
 1. **8,000 a second fails by the letter of the rule**, because of one run that was probably disturbed. README says 4,000 and shows the three clean repeats beside it. Is "4,000 by our rule; 8,000 passed in 5 of 6 runs" right for the slides?
+   With the three one-thread runs, which also score in one task, it is 8 of 9.
 2. The planned thread test (a) ran at 8,000 and overloaded nothing: 9 of 9 pass. The extra runs at 16,000 show what it was meant to show: one partition fails 2 of 3, four and eight pass. May these count as (a)?
-3. Scaling 1.25 and 1.13. About 0.5 s of a batch of 20,000 are the same for any number of threads. That follows from the design: every result goes to one Python process, which the page needs. Is improving it (bigger batches, results
+3. Scaling 1.25 and 1.13. Of a batch of 20,000, 0.5 to 0.6 s are not shared between threads and do not shrink with more of them. That follows from the design: every result goes to one Python process, which the page needs. Is improving it (bigger batches, results
    written by the tasks themselves) a candidate for phase 2, or out of scope?
 4. Two rules had to change before the runs: batches of 20,000 in the drain test, and counting at a random moment of each second. Agreed?
 5. Could you recompute one run from its times.npz and waiting.jsonl with your own code?
@@ -32,8 +33,8 @@ test; without them the demo is unchanged.
 10. **To say with every result:** threads limit Spark's tasks only. The sender, Kafka and Spark share the same 4 cores, and Kafka's health check starts a small Java program every 5 s.
 11. Added during the measurement: after 10 good runs the script stopped, because the sender needed more than 180 s to read its messages from the slow Windows folder, before sending
    anything (71 to 125 s in the other runs). The messages are now packed, with the same content (SHA-256 equal), and are read in 9 s. That run measured nothing and was started again; the 10 runs stay.
-12. **Extra runs, added after seeing the results of the 39 planned runs, noted before running them.** 8,000 a second fails, because one of its three runs has a 95th percentile of 5.56 s. All of the
-   delay comes from second 54 to 85 of that run (14:32:11 to 14:32:42). At 14:32:09 Windows logged an app being changed and at 14:32:21 a Chrome process started, so the laptop was probably in use.
+12. **Extra runs, added after seeing the results of the 39 planned runs, noted before running them.** 8,000 a second fails, because one of its three runs has a 95th percentile of 5.56 s. The long
+   delays come from second 54 to 85 of that run (14:32:11 to 14:32:42); shorter slow spells lie around seconds 23, 39 and 114 (corrected after the extra runs; first written as "all of the delay"). At 14:32:09 Windows logged an app being changed and at 14:32:21 a Chrome process started, so the laptop was probably in use.
    My definition in point 9 does not cover this, so the verdict stays: 8,000 fails. As your rule says for disturbed runs, it is repeated and both are reported (3 runs).
    The thread test at 8,000 then passes nine times out of nine, so it says nothing about overload. Therefore also 16,000 a second: demo setup, 4 threads and 8 threads, 3 runs each.
    Order shuffled per round, seed 44. The same rule for passing. New: Windows' own load every 5 s. These runs do not change any planned result.
