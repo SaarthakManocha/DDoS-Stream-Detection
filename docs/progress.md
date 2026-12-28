@@ -682,7 +682,9 @@ Next: the chat reviews T10. T19 has not been started.
 T19 built and tested, PRELIMINARY until the chat reviews it. **`python demo.py` starts the complete live system; three starts in a row worked without help.** No tag set.
 Code 3eb666e, pushed before the test. `python src/demo_test.py`, sample seed 42.
 - Command to ready page: 197.0 s with Docker closed before (28 s Docker, 24 s Kafka, 145 s scorer), 89.3 s with Docker open, 76.6 s after the crash. Two more starts: 81 s (trial, on battery), 64 s (Kafka running before).
-- The slow start: the demo itself reported 1.1 GB of free Windows memory. Task list during it: 44 Chrome processes with 3.3 GB. Likely the cause, not tested.
+- Why the first start was slow is not known. The demo reported 1.1 GB of free Windows memory, but a later start with the same 1.1 GB was ready after 73 s (data/logs/t19_beside.log, uncommitted helper script).
+  The difference is that Docker had only just opened. Plausible: everything had to be read from disk again. Not tested.
+- Windows went to standby for about a second at 11:04:32 (power button), during the start that took 89 s.
 - Crash: demo.py killed 40 s into the replay. Scorer, replay and Kafka stayed behind, running. The next start removed the first two, used Kafka on, and stopped it at the end.
 - Counts, both full runs: 20,000 sent and scored once, 18,265 flagged, 34 missed, 68 false alarms; class, risk and response equal offline for every flow; stopped 18,202 attack and 44 benign flows, all as in T21.
   Part 2: 72,081 flows, 13,813 counts and 12 alerts equal offline, all as in T16.
@@ -690,6 +692,7 @@ Code 3eb666e, pushed before the test. `python src/demo_test.py`, sample seed 42.
 - Peak memory in Docker 4.2 GB. The limit in the check was 4.0 during the test and is 4.5 now; nothing else in demo.py changed after the test.
 - Branches the test does not reach, tried afterwards: part 2 when it does not fit beside part 1 (1,000 flows, limit forced; ready 22 s after Enter), `--part 2` alone (ready after 26 s, page opened in
   Chrome, the default browser), a missing file and a used port (one plain sentence each), a second start beside a running demo (refused). `--part 1` alone was started, and killed once while it was starting; the next start cleaned up and got ready.
+- Enter came through a pipe in all runs above. So once more in a console window of its own, with real key events: Enter started the replay (2,163 flows scored 12 s later), Ctrl+C ended it in 3.5 s, nothing was left.
 - First trials: one failed on a wrong label option and cleaned up after itself; in one the laptop lid was closed for 7 minutes, so it gave up after its time limit and cleaned up. The demo now keeps Windows awake, but a closed lid still wins.
 - Six runs of Logistic Regression without Hadoop: `python src/check_repeat.py --paper --repeats 6`, seed 42, 8 threads: 500 / 796 three times, 503 / 788 three times. Sentence added to README (open since T22).
 - 7 new unit tests; all 86 pass (17 files).

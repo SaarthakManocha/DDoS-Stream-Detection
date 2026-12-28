@@ -4,7 +4,8 @@
 
 ### 2026-12-28: T19 done, needs your review
 README, "Show it" at the top of "Run it"; report docs/results/demo_test.json; one folder per run in data/demo. Try it with `python demo.py`.
-1. The start with Docker closed took 197 s, the others 89 and 77 s. The laptop was short of memory. Is "start it before the audience is there" enough, or do you want a start with other programs closed measured as well?
+1. The start with Docker closed took 197 s, the others 89 and 77 s. The cause is not known; low memory alone is not it, see progress.md. Is "open Docker several minutes early" enough, or do you want
+   a second start with Docker closed, to see whether it is always slow?
 2. The rule says the demo stops only what it started. If it opened Docker Desktop, it leaves it open: closing it would stop other projects' containers. Agreed?
 3. Part 2 gets ready after replay 1, not during it, because both would share 4 cores. That takes about 25 s, in which the presenter can explain page 1. Fine?
 4. When part 2 begins, the scorer of part 1 stops. Its page keeps the last numbers but must not be reloaded. Fine, or keep it running?

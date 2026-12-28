@@ -689,7 +689,7 @@ The first only checks and names every problem in one sentence. The second starts
 `--part 1` or `--part 2` shows only one. Ctrl+C or the normal end stops what the demo started and nothing else; Docker Desktop stays open. After a crash, just start it again.
 Everything below also works by hand. `python demo.py --help` lists what the command leaves out: training, Hadoop and the speed test.
 
-**Tested (preliminary, 28 December 2026).** `python src/demo_test.py` started it three times in a row and pressed Enter; nobody helped.
+**Tested (preliminary, 28 December 2026).** `python src/demo_test.py` started it three times in a row and sent Enter from a script; nobody helped.
 
 | Start | Command to ready page | Then |
 |---|---|---|
@@ -697,8 +697,9 @@ Everything below also works by hand. `python demo.py --help` lists what the comm
 | Docker open | 89 s | killed 40 s into the first replay, as in a crash |
 | Straight after that crash | 77 s | both parts to the end |
 
-- **Start it before the audience is there, and close other programs first.** In the first start Windows had about 1 GB of memory left, mostly because of a browser. Docker and Kafka took 52 s of the 197 s; the slow
-  rest is probably due to that, but this was not tested.
+- **With Docker closed, start several minutes early**, or open Docker Desktop well before. Only that start was slow: Docker and Kafka took 52 s of the 197 s, and after that the scorer needed 145 s instead of about 70. The cause
+  is not known. The demo warned then that Windows was short of memory, but that alone does not explain it.
+- Closing the lid or pressing the power button still sends the laptop to sleep. Once part 2 has begun, do not reload the page of part 1: its scorer has stopped.
 - In both full runs all 20,000 flows were scored once: 34 missed attacks and 68 false alarms, the same class, risk and simulated response for every flow as offline, and the same totals as in "Risk levels and simulated
   response". Part 2 gave the same 12 alerts as offline, the first 22.7 and 22.6 s after the first attack flow.
 - The first replayed flow was scored 2 to 3 s after Enter. Half of all flows were scored within 1.79 s in the first full run and 1.13 s in the second, the slowest after 5.5 and 3.3 s.
