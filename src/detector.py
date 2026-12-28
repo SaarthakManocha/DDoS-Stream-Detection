@@ -15,6 +15,7 @@ What the rules in docs/handoff.md (2026-12-28, phase 2) leave open was decided h
 - The cut-off for 0.5% false alarms is read off benign flows that the model has not been trained on.
 - "Attack only if both say so" is the smaller of the two scores against one cut-off.
 """
+import time
 import warnings
 
 import numpy as np
@@ -126,14 +127,19 @@ def fit(family, setting, columns, x, y, seed, threads):
     else:
         model = XGBClassifier(n_estimators=setting["trees"], max_depth=setting["depth"], min_child_weight=setting["weight_per_leaf"],
                               n_jobs=threads, random_state=seed)
+    ready = prepare(x)
+    start = time.perf_counter()
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        model.fit(prepare(x), y, sample_weight=weight)
+        model.fit(ready, y, sample_weight=weight)
+    seconds = time.perf_counter() - start
     if family == LR:
         said = " ".join(str(w.message) for w in caught)
         notes = {"newton_steps": int(np.max(model.n_iter_)), "settled": "failed to converge" not in said,
                  "second_method": "lbfgs" in said}  # Newton's method gives up when columns say the same; then L-BFGS takes over
-    return Fitted(family, setting, prepare, model, notes)
+    fitted = Fitted(family, setting, prepare, model, notes)
+    fitted.seconds = seconds  # the training alone, without filling and scaling, as T20 measured it
+    return fitted
 
 
 def middle(family):

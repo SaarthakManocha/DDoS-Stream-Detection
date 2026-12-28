@@ -9,6 +9,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import detector as d
+import final_detector as final
 import search_detector as s
 
 
@@ -139,6 +140,56 @@ class Search(unittest.TestCase):
         self.assertEqual((one["worst_type"], one["worst"]), ("udp", 0.8125))
         better_worst = {**one, "worst": 0.9, "order": 9}
         self.assertEqual([c["order"] for c in s.rank([one, better_worst, {**one, "order": 1}])], [9, 1, 3])
+
+
+class Final(unittest.TestCase):
+    def flows(self, n=3000):
+        x, y = flows(n)
+        table = pd.DataFrame(x, columns=["flow_duration", "flow_bytes_s", "min_packet_length"])
+        table["destination_port"] = np.random.default_rng(3).integers(0, 65536, n).astype(float)
+        table["attack"], table["is_attack"] = np.where(y == 1, "dns", "benign"), y
+        table["timestamp"] = pd.date_range("2018-12-01", periods=n, freq="s").astype(str)
+        return d.add_port_groups(table)
+
+    def test_tuned_cut_off_uses_the_last_tenth_of_the_benign_flows_and_does_not_train_on_it(self):
+        table = self.flows()
+        setting = {"depth": 4, "trees": 100, "weight_per_leaf": 1}
+        winner = {"kind": d.XGB, "cut_off": d.CUTOFFS[1], "members": [(d.XGB, setting, ["flow_duration", "flow_bytes_s"])]}
+        model = final.Detector(winner, table, 42, threads=1)
+        benign = table[table["is_attack"] == 0]
+        last = benign.tail(model.held_back)
+        self.assertAlmostEqual(model.held_back / len(benign), 0.1, delta=0.01)
+        self.assertEqual(model.rows + model.held_back, len(table))
+        self.assertEqual(model.limit, d.cutoff_for(model.score(last)))
+        self.assertEqual(model.flags(last).sum(), int(0.005 * len(last)))
+        at_half = final.Detector({**winner, "cut_off": d.CUTOFFS[0]}, table, 42, threads=1)
+        self.assertEqual((at_half.rows, at_half.held_back, at_half.limit), (len(table), 0, 0.0))
+
+    def test_spark_pipeline_gives_the_same_answers(self):
+        import tempfile
+        from pyspark.ml import PipelineModel
+        table = self.flows()
+        columns = ["flow_duration", "flow_bytes_s", "min_packet_length", *d.PORT_GROUPS]
+        setting = {"depth": 6, "trees": 100, "weight_per_leaf": 1}
+        spark = final.spark_session("test")
+        for cutoff in d.CUTOFFS:
+            model = final.Detector({"kind": d.XGB, "cut_off": cutoff, "members": [(d.XGB, setting, columns)]}, table, 42, threads=1)
+            with tempfile.TemporaryDirectory() as folder:
+                final.to_spark(spark, model).write().overwrite().save(folder + "/pipeline")
+                raw = table[["flow_duration", "flow_bytes_s", "min_packet_length", "destination_port"]].assign(row=range(len(table)))
+                found = PipelineModel.load(folder + "/pipeline").transform(spark.createDataFrame(raw)).select("row", "prediction", "trees_raw", "probability")
+                found = found.toPandas().sort_values("row")
+            np.testing.assert_array_equal(found["prediction"].to_numpy() == 1, model.flags(table))
+            np.testing.assert_array_equal(np.array([v[1] for v in found["trees_raw"]]), model.score(table))
+            np.testing.assert_allclose(np.array([v[1] for v in found["probability"]]), d.sigmoid(model.score(table)))
+        spark.stop()
+
+    def test_winner_is_read_from_the_committed_report(self):
+        winner = final.read_winner()
+        self.assertIn(winner["cut_off"], d.CUTOFFS)
+        for family, setting, columns in winner["members"]:
+            self.assertIn(setting, d.FAMILIES[family])
+            self.assertFalse({"is_attack", "inbound", "flow_id", "source_ip"} & set(columns))
 
 
 if __name__ == "__main__":
