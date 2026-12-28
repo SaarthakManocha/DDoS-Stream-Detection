@@ -1,0 +1,549 @@
+{
+ "command": "python src/search_detector.py",
+ "date": "2026-12-28",
+ "sample_seed": 42,
+ "seeds": [
+  42,
+  43
+ ],
+ "chosen_on": "01-12 only, but the ideas were formed by people who had seen 03-11",
+ "candidates": 224,
+ "table": "docs/results/detector_search.csv",
+ "rows_in_sample": {
+  "benign": {
+   "training": 7165,
+   "cut_off": 796,
+   "test": 3412
+  },
+  "dns": {
+   "training": 13973,
+   "cut_off": 0,
+   "test": 5989
+  },
+  "ldap": {
+   "training": 14067,
+   "cut_off": 0,
+   "test": 6029
+  },
+  "mssql": {
+   "training": 13944,
+   "cut_off": 0,
+   "test": 5976
+  },
+  "netbios": {
+   "training": 13995,
+   "cut_off": 0,
+   "test": 5998
+  },
+  "ntp": {
+   "training": 14115,
+   "cut_off": 0,
+   "test": 6049
+  },
+  "snmp": {
+   "training": 13928,
+   "cut_off": 0,
+   "test": 5969
+  },
+  "ssdp": {
+   "training": 13962,
+   "cut_off": 0,
+   "test": 5984
+  },
+  "syn": {
+   "training": 13913,
+   "cut_off": 0,
+   "test": 5963
+  },
+  "tftp": {
+   "training": 14003,
+   "cut_off": 0,
+   "test": 6001
+  },
+  "udp": {
+   "training": 14042,
+   "cut_off": 0,
+   "test": 6018
+  },
+  "udplag": {
+   "training": 14008,
+   "cut_off": 0,
+   "test": 6004
+  },
+  "webddos": {
+   "training": 307,
+   "cut_off": 0,
+   "test": 132
+  }
+ },
+ "folds": {
+  "dns": 1,
+  "ldap": 2,
+  "mssql": 3,
+  "netbios": 4,
+  "ntp": 1,
+  "snmp": 2,
+  "ssdp": 3,
+  "syn": 4,
+  "tftp": 1,
+  "udp": 2,
+  "udplag": 3,
+  "webddos": 4
+ },
+ "feature_sets": {
+  "F1": [
+   "flow_duration",
+   "flow_bytes_s",
+   "flow_packets_s",
+   "packet_length_mean",
+   "packet_length_std",
+   "fwd_packet_length_max",
+   "fwd_packet_length_min",
+   "fwd_packet_length_mean",
+   "fwd_packet_length_std",
+   "flow_iat_mean",
+   "flow_iat_std",
+   "flow_iat_max",
+   "flow_iat_min",
+   "fwd_iat_total",
+   "fwd_iat_mean",
+   "fwd_iat_std",
+   "fwd_iat_max",
+   "fwd_iat_min",
+   "destination_port",
+   "ack_flag_count"
+  ],
+  "F2": [
+   "flow_duration",
+   "flow_bytes_s",
+   "flow_packets_s",
+   "packet_length_mean",
+   "packet_length_std",
+   "fwd_packet_length_max",
+   "fwd_packet_length_min",
+   "fwd_packet_length_mean",
+   "fwd_packet_length_std",
+   "flow_iat_mean",
+   "flow_iat_std",
+   "flow_iat_max",
+   "flow_iat_min",
+   "fwd_iat_total",
+   "fwd_iat_mean",
+   "fwd_iat_std",
+   "fwd_iat_max",
+   "fwd_iat_min",
+   "ack_flag_count"
+  ],
+  "F3": [
+   "flow_duration",
+   "flow_bytes_s",
+   "flow_packets_s",
+   "packet_length_mean",
+   "packet_length_std",
+   "fwd_packet_length_max",
+   "fwd_packet_length_min",
+   "fwd_packet_length_mean",
+   "fwd_packet_length_std",
+   "flow_iat_mean",
+   "flow_iat_std",
+   "flow_iat_max",
+   "flow_iat_min",
+   "fwd_iat_total",
+   "fwd_iat_mean",
+   "fwd_iat_std",
+   "fwd_iat_max",
+   "fwd_iat_min",
+   "ack_flag_count",
+   "port_0_1023",
+   "port_1024_49151",
+   "port_49152_up"
+  ],
+  "F4": [
+   "protocol",
+   "flow_duration",
+   "total_fwd_packets",
+   "total_backward_packets",
+   "total_length_of_fwd_packets",
+   "total_length_of_bwd_packets",
+   "fwd_packet_length_max",
+   "fwd_packet_length_min",
+   "fwd_packet_length_mean",
+   "fwd_packet_length_std",
+   "bwd_packet_length_max",
+   "bwd_packet_length_min",
+   "bwd_packet_length_mean",
+   "bwd_packet_length_std",
+   "flow_bytes_s",
+   "flow_packets_s",
+   "flow_iat_mean",
+   "flow_iat_std",
+   "flow_iat_max",
+   "flow_iat_min",
+   "fwd_iat_total",
+   "fwd_iat_mean",
+   "fwd_iat_std",
+   "fwd_iat_max",
+   "fwd_iat_min",
+   "bwd_iat_total",
+   "bwd_iat_mean",
+   "bwd_iat_std",
+   "bwd_iat_max",
+   "bwd_iat_min",
+   "fwd_psh_flags",
+   "fwd_header_length",
+   "bwd_header_length",
+   "fwd_packets_s",
+   "bwd_packets_s",
+   "min_packet_length",
+   "max_packet_length",
+   "packet_length_mean",
+   "packet_length_std",
+   "packet_length_variance",
+   "syn_flag_count",
+   "ack_flag_count",
+   "urg_flag_count",
+   "cwe_flag_count",
+   "down_up_ratio",
+   "average_packet_size",
+   "avg_fwd_segment_size",
+   "avg_bwd_segment_size",
+   "init_win_bytes_forward",
+   "init_win_bytes_backward",
+   "act_data_pkt_fwd",
+   "min_seg_size_forward",
+   "active_mean",
+   "active_std",
+   "active_max",
+   "active_min",
+   "idle_mean",
+   "idle_std",
+   "idle_max",
+   "idle_min"
+  ],
+  "F5": [
+   "protocol",
+   "flow_duration",
+   "total_fwd_packets",
+   "total_backward_packets",
+   "total_length_of_fwd_packets",
+   "total_length_of_bwd_packets",
+   "fwd_packet_length_max",
+   "fwd_packet_length_min",
+   "fwd_packet_length_mean",
+   "fwd_packet_length_std",
+   "bwd_packet_length_max",
+   "bwd_packet_length_min",
+   "bwd_packet_length_mean",
+   "bwd_packet_length_std",
+   "flow_bytes_s",
+   "flow_packets_s",
+   "flow_iat_mean",
+   "flow_iat_std",
+   "flow_iat_max",
+   "flow_iat_min",
+   "fwd_iat_total",
+   "fwd_iat_mean",
+   "fwd_iat_std",
+   "fwd_iat_max",
+   "fwd_iat_min",
+   "bwd_iat_total",
+   "bwd_iat_mean",
+   "bwd_iat_std",
+   "bwd_iat_max",
+   "bwd_iat_min",
+   "fwd_psh_flags",
+   "fwd_header_length",
+   "bwd_header_length",
+   "fwd_packets_s",
+   "bwd_packets_s",
+   "min_packet_length",
+   "max_packet_length",
+   "packet_length_mean",
+   "packet_length_std",
+   "packet_length_variance",
+   "syn_flag_count",
+   "ack_flag_count",
+   "urg_flag_count",
+   "cwe_flag_count",
+   "down_up_ratio",
+   "average_packet_size",
+   "avg_fwd_segment_size",
+   "avg_bwd_segment_size",
+   "act_data_pkt_fwd",
+   "active_mean",
+   "active_std",
+   "active_max",
+   "active_min",
+   "idle_mean",
+   "idle_std",
+   "idle_max",
+   "idle_min"
+  ]
+ },
+ "winner": {
+  "features": "F4",
+  "model": "xgboost",
+  "setting": "depth 6, trees 100, weight_per_leaf 1",
+  "cut_off": "0.5% false alarms",
+  "score": 0.9986604018389809,
+  "worst": 0.9973964210861765,
+  "worst_type": "dns",
+  "without_webddos": 0.998658517875286,
+  "webddos": 0.9986811254396248,
+  "false_alarm_rate": 0.0023813012895662366,
+  "seed_42": 0.9986524164230817,
+  "seed_43": 0.99866838725488,
+  "types": {
+   "dns": 0.9973964210861765,
+   "ldap": 0.9994138335287222,
+   "mssql": 0.9988276670574443,
+   "netbios": 0.9986811254396248,
+   "ntp": 0.9975295176341239,
+   "snmp": 0.9993300674037431,
+   "ssdp": 0.9988276670574443,
+   "syn": 0.9986811254396248,
+   "tftp": 0.9983147713950762,
+   "udp": 0.9994138335287222,
+   "udplag": 0.9988276670574443,
+   "webddos": 0.9986811254396248
+  }
+ },
+ "best_logistic_regression": {
+  "features": "F3",
+  "model": "logistic_regression",
+  "setting": "penalty 0.001, log False",
+  "cut_off": "0.5",
+  "score": 0.9582471320402163,
+  "worst": 0.5553527656399871,
+  "worst_type": "webddos",
+  "without_webddos": 0.9948738926220551,
+  "webddos": 0.5553527656399871,
+  "false_alarm_rate": 0.0031506447831184054,
+  "seed_42": 0.9582471320402163,
+  "seed_43": 0.9582471320402163,
+  "types": {
+   "dns": 0.9956125601116701,
+   "ldap": 0.9983880422039859,
+   "mssql": 0.9982415005861665,
+   "netbios": 0.9907819996270738,
+   "ntp": 0.9865491316809556,
+   "snmp": 0.9983042760790068,
+   "ssdp": 0.9980743882867011,
+   "syn": 0.9914072988981093,
+   "tftp": 0.9982013060347699,
+   "udp": 0.9982218740418058,
+   "udplag": 0.9898304412923623,
+   "webddos": 0.5553527656399871
+  }
+ },
+ "best_xgboost": {
+  "features": "F4",
+  "model": "xgboost",
+  "setting": "depth 6, trees 100, weight_per_leaf 1",
+  "cut_off": "0.5% false alarms",
+  "score": 0.9986604018389809,
+  "worst": 0.9973964210861765,
+  "worst_type": "dns",
+  "without_webddos": 0.998658517875286,
+  "webddos": 0.9986811254396248,
+  "false_alarm_rate": 0.0023813012895662366,
+  "seed_42": 0.9986524164230817,
+  "seed_43": 0.99866838725488,
+  "types": {
+   "dns": 0.9973964210861765,
+   "ldap": 0.9994138335287222,
+   "mssql": 0.9988276670574443,
+   "netbios": 0.9986811254396248,
+   "ntp": 0.9975295176341239,
+   "snmp": 0.9993300674037431,
+   "ssdp": 0.9988276670574443,
+   "syn": 0.9986811254396248,
+   "tftp": 0.9983147713950762,
+   "udp": 0.9994138335287222,
+   "udplag": 0.9988276670574443,
+   "webddos": 0.9986811254396248
+  }
+ },
+ "best_without_webddos": {
+  "features": "F3 and F4",
+  "model": "only_if_both",
+  "setting": "penalty 0.001, log False | depth 6, trees 100, weight_per_leaf 1",
+  "cut_off": "0.5% false alarms",
+  "score": 0.9742866792437248,
+  "worst": 0.7000248676684784,
+  "worst_type": "webddos",
+  "without_webddos": 0.9992195712051106,
+  "webddos": 0.7000248676684784,
+  "false_alarm_rate": 0.001172332942555686,
+  "seed_42": 0.9743703284987276,
+  "seed_43": 0.9742030299887219,
+  "types": {
+   "dns": 0.9987152956465517,
+   "ldap": 0.9993405627198124,
+   "mssql": 0.9994138335287222,
+   "netbios": 0.9992672919109027,
+   "ntp": 0.9983937715960531,
+   "snmp": 0.9992986796573229,
+   "ssdp": 0.9994138335287222,
+   "syn": 0.9992672919109027,
+   "tftp": 0.9995503265086925,
+   "udp": 0.9993405627198124,
+   "udplag": 0.9994138335287222,
+   "webddos": 0.7000248676684784
+  }
+ },
+ "logistic_regression_settled": {
+  "F1, penalty 0, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F1, penalty 0.001, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F1, penalty 0.1, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F1, penalty 0, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F1, penalty 0.001, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F1, penalty 0.1, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F2, penalty 0, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F2, penalty 0.001, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F2, penalty 0.1, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F2, penalty 0, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F2, penalty 0.001, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F2, penalty 0.1, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F3, penalty 0, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 8
+  },
+  "F3, penalty 0.001, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F3, penalty 0.1, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F3, penalty 0, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 8
+  },
+  "F3, penalty 0.001, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F3, penalty 0.1, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F4, penalty 0, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 8
+  },
+  "F4, penalty 0.001, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F4, penalty 0.1, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F4, penalty 0, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 8
+  },
+  "F4, penalty 0.001, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F4, penalty 0.1, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F5, penalty 0, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 8
+  },
+  "F5, penalty 0.001, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F5, penalty 0.1, log False": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F5, penalty 0, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 8
+  },
+  "F5, penalty 0.001, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  },
+  "F5, penalty 0.1, log True": {
+   "fits": 8,
+   "settled": 8,
+   "second_method": 0
+  }
+ },
+ "fitting_seconds": 5936,
+ "wall_seconds_of_this_run": 760
+}

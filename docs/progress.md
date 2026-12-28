@@ -703,3 +703,7 @@ Next: the chat reviews T19. Then the tag `paper-complete` and phase 2.
 T23 started. Code for the search committed before any run: `src/detector.py`, `src/search_detector.py`, 12 unit tests. What the rules leave open is decided at the top of both files.
 Timed 6 of 120 jobs with `--time`, which prints no scores: everything takes minutes, far below the limit of 3 hours, so no setting was cut. Logistic Regression without penalty on all columns had not
 settled after 3,000 steps; the limit is now 20,000. Changed before any score was looked at.
+Search done on 01-12 alone, 224 candidates, 760 s: `python src/search_detector.py`, sample seed 42, model seeds 42 and 43. Every Logistic Regression settled. Full table: docs/results/detector_search.csv.
+**Winner: XGBoost, 60 usable columns without ports (F4), depth 6, 100 trees, weight 1 per leaf, cut-off set for 0.5% false alarms; score 0.99866, worst type dns 0.9974.** Committed before 03-11 was opened for T23.
+Honest view: apart from the cut-off and the left-out copies and constants, this is the XGBoost of T9, not a new kind of model. The best Logistic Regression scores 0.958 only because of WebDDoS (0.555);
+without WebDDoS the combination "only if both say so" would have won.
