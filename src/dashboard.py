@@ -30,6 +30,7 @@ class Totals:
         self.classes, self.risks, self.stopped = Counter(), Counter(), Counter()
         self.sources, self.latest, self.clock = {}, deque(maxlen=LISTED), 0
         self.response = response
+        self.warm_up = 0  # flows that only warmed Spark up; counted nowhere
 
     def add(self, rows, waits, now):
         """Add one batch of (source_ip, is_attack, prediction) and return its own counts."""
@@ -88,7 +89,7 @@ class Totals:
 
     def snapshot(self, now):
         with self.lock:
-            out = {"model": self.model, "ready": self.ready, "scored": self.scored,
+            out = {"model": self.model, "ready": self.ready, "warm_up": self.warm_up, "scored": self.scored,
                    "attacks": self.attacks, "flagged": self.flagged, "missed": self.missed,
                    "false_alarms": self.false_alarms, "window": WINDOW, "rate": self.rate(now),
                    "latency_median": None, "latency_max": None, "rates": [], "batches": [],

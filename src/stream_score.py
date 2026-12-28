@@ -13,6 +13,9 @@ Use a new checkpoint folder for a new Kafka topic. Without --checkpoint a restar
 With --response data/models/response each flow also gets a class, a risk level and a simulated response (src/respond.py), shown on
 the page and written to --response-log. That state is in memory: it does not survive a restart, also not with --checkpoint.
 
+With --warm-up FOLDER the scorer first sends itself a few batches of flows from that folder and waits for them, because Spark's first batches
+are slow. They are counted nowhere: not in the totals, not in the ledger and not in the rules. demo.py uses this and --stop-file (T19).
+
 The options under "speed test" are for src/speed_test.py (T10). Without them nothing changes for the demo.
 """
 import argparse
@@ -22,7 +25,7 @@ import statistics
 import tempfile
 import time
 
-from confluent_kafka import Consumer, KafkaException, TopicPartition
+from confluent_kafka import Consumer, KafkaException, Producer, TopicPartition
 from confluent_kafka.admin import AdminClient, NewTopic
 from pyspark.ml import PipelineModel
 from pyspark.sql import SparkSession, functions as F
@@ -41,6 +44,28 @@ def ensure_topic(broker, topic, partitions=1):
         except KafkaException as e:
             if e.args[0].name() != "TOPIC_ALREADY_EXISTS":
                 raise
+
+
+WARM = "warmup-"  # marks the flows that only warm Spark up
+WARM_ROUNDS, WARM_FLOWS = 10, 200  # 200 flows are one second of the demo's traffic
+
+
+def warm_up(spark, args, state):
+    """Send a batch, wait until it is scored, send the next. The flows have another ID than the replayed ones."""
+    values = [r["value"] for r in spark.read.parquet(args.warm_up).limit(WARM_ROUNDS * WARM_FLOWS)
+              .select(F.to_json(F.struct("*")).alias("value")).collect()]
+    producer = Producer({"bootstrap.servers": args.broker})
+    for start in range(0, len(values), WARM_FLOWS):
+        some = values[start:start + WARM_FLOWS]
+        for i, value in enumerate(some, start):
+            producer.produce(args.topic, json.dumps({**json.loads(value), "replay_id": f"{WARM}{i}"}))
+        if producer.flush(30):
+            raise SystemExit("FAIL Kafka did not take the warm-up flows")
+        end = time.time() + 60
+        while state["warm"] < start + len(some):
+            if time.time() > end:
+                raise SystemExit("FAIL the warm-up flows were not scored within 60s")
+            time.sleep(0.05)
 
 
 class Speed:
@@ -103,6 +128,8 @@ def main():
     ap.add_argument("--response-log", help="append every flow's class, risk and response to this file")
     ap.add_argument("--hold", type=float, default=0,
                     help="crash test only: seconds to wait between saving a batch and letting Spark mark it done")
+    ap.add_argument("--warm-up", help="folder with flows to warm Spark up with before READY; they are not counted")
+    ap.add_argument("--stop-file", help="also stop as soon as this file exists")
     speed_options = ap.add_argument_group("speed test")
     speed_options.add_argument("--times", help="write send time, score time and prediction of every flow to this .npz file at the end")
     speed_options.add_argument("--threads", default="*", help="tasks Spark may run at the same time")
@@ -159,7 +186,7 @@ def main():
     else:
         scored = model.transform(flows).select(*keep)
 
-    state = {"last": time.time()}
+    state = {"last": time.time(), "warm": 0}
     speed = Speed(args.broker, args.topic, args.topic, args.partitions) if args.times else None
     seen = ledger.open_for_append(args.ledger) if args.ledger else set()
 
@@ -182,6 +209,11 @@ def main():
         rows = batch.collect()  # one small batch, not the whole stream
         if not rows:
             return
+        if args.warm_up and (warm := sum(r["replay_id"].startswith(WARM) for r in rows)):
+            rows = [r for r in rows if not r["replay_id"].startswith(WARM)]
+            state["warm"] += warm
+            if not rows:
+                return
         # From the producer sending a flow to its prediction being available here.
         now = time.time()
         if speed:
@@ -219,12 +251,17 @@ def main():
     # "latest" is fixed when the first trigger runs; flows sent before that would be missed.
     while query.isActive and query.lastProgress is None:
         time.sleep(0.5)
+    if args.warm_up:
+        warm_up(spark, args, state)
+        totals.warm_up = state["warm"]
+        print(f"Warmed up with {state['warm']:,} flows, which are not counted", flush=True)
     totals.ready = True
     print("READY: start src/replay.py now", flush=True)
 
     state["last"] = time.time()
     while query.isActive and time.time() - state["last"] < (
-            args.idle if totals.scored else args.wait) and not (args.stop_after and totals.scored >= args.stop_after):
+            args.idle if totals.scored else args.wait) and not (args.stop_after and totals.scored >= args.stop_after) \
+            and not (args.stop_file and os.path.exists(args.stop_file)):
         time.sleep(1)
     if query.exception():
         raise query.exception()

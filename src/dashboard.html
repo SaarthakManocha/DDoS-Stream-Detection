@@ -41,7 +41,7 @@ th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, t
   <h1>Live DDoS detection demo</h1>
   <p id="status" role="status">Connecting</p>
   <p class="muted" style="flex-basis:100%">Recorded, labelled flows from the CICDDoS2019 dataset, replayed on one laptop.
-    No attack traffic is sent. <span id="model"></span></p>
+    No attack traffic is sent. <span id="model"></span> <span id="warm"></span></p>
 </header>
 <section class="tiles" aria-label="Totals so far">
   <div class="card"><div class="muted">Flows per second</div><div class="value" id="rate">–</div><div class="muted" id="scored"></div></div>
@@ -52,12 +52,6 @@ th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, t
 </section>
 <p class="muted">Missed attacks and false alarms can be counted only because the recorded flows carry labels.
   The flagged share reflects this sample, where the share of benign flows is far higher than in the full dataset or a real network.</p>
-<section class="two">
-  <div class="card"><h2>Flows scored per second</h2><p class="muted" id="ratenote"></p>
-    <svg id="ratechart" role="img" aria-label="Flows scored per second over time"></svg><p class="muted read" id="rateread"></p></div>
-  <div class="card"><h2>Median latency of each batch, in seconds</h2><p class="muted">From sending a flow to having its prediction</p>
-    <svg id="latchart" role="img" aria-label="Median latency of each batch over time"></svg><p class="muted read" id="latread"></p></div>
-</section>
 <section id="response" hidden>
   <div class="card"><h2>Risk and simulated response</h2>
     <p class="muted">Simulated: nothing is really limited or blocked, and the replayed attacker does not react.
@@ -80,6 +74,12 @@ th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, t
     <div class="card"><h2>Flagged sources <span class="muted" id="sourcesnote"></span></h2>
       <table><thead><tr><th>Source</th><th>Now (simulated)</th><th>Flagged</th><th>False alarms</th><th>Would be stopped</th><th>Of these, benign</th></tr></thead><tbody id="sources"></tbody></table></div>
   </div>
+</section>
+<section class="two">
+  <div class="card"><h2>Flows scored per second</h2><p class="muted" id="ratenote"></p>
+    <svg id="ratechart" role="img" aria-label="Flows scored per second over time"></svg><p class="muted read" id="rateread"></p></div>
+  <div class="card"><h2>Median latency of each batch, in seconds</h2><p class="muted">From sending a flow to having its prediction</p>
+    <svg id="latchart" role="img" aria-label="Median latency of each batch over time"></svg><p class="muted read" id="latread"></p></div>
 </section>
 <section class="card" id="blocklist">
   <h2>Simulated block list <span class="muted" id="listed"></span></h2>
@@ -159,6 +159,7 @@ function show(s) {
   showResponse(s.response, s);
   const has = s.scored > 0, benign = s.scored - s.attacks;
   put("model", "Model: " + s.model.split("/").slice(-2).join(" / ") + ".");
+  put("warm", s.warm_up ? `Spark was warmed up with ${whole(s.warm_up)} recorded flows first; they are not counted here.` : "");
   put("rate", has ? whole(s.rate) : "–");
   put("scored", whole(s.scored) + " scored so far");
   put("share", has ? (100 * s.flagged / s.scored).toFixed(1) + "%" : "–");

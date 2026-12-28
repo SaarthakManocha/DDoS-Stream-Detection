@@ -164,6 +164,7 @@ def main():
     ap.add_argument("--idle", type=int, default=60, help="stop this many seconds after the last flow")
     ap.add_argument("--port", type=int, default=8050, help="port of the live page; 0 turns it off")
     ap.add_argument("--report", help="write the comparison with the offline run to this file")
+    ap.add_argument("--stop-file", help="also stop as soon as this file exists")
     ap.add_argument("--driver-memory", default="2g")
     args = ap.parse_args()
     try:
@@ -225,7 +226,8 @@ def main():
     crowd.ready = True
     print("READY: start src/replay_crowd.py now", flush=True)
     last, started = time.time(), False
-    while query.isActive and time.time() - last < (args.idle if started else args.wait):
+    while query.isActive and time.time() - last < (args.idle if started else args.wait) \
+            and not (args.stop_file and os.path.exists(args.stop_file)):
         if query.lastProgress["numInputRows"]:
             last, started = time.time(), True
         time.sleep(0.5)

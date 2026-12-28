@@ -18,6 +18,13 @@ def with_id(message, new_id):
     return json.dumps({"replay_id": new_id, **json.loads(message)})
 
 
+def wait_for_go(path):
+    """Everything is loaded; start when the file appears. So the first flow follows the presenter's key press at once."""
+    print("LOADED: waiting for the start signal", flush=True)
+    while not os.path.exists(path):
+        time.sleep(0.05)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--broker", default="kafka:9092")
@@ -28,6 +35,7 @@ def main():
     ap.add_argument("--rows", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--sent-log", help="write the ID of every flow Kafka has confirmed to this file")
+    ap.add_argument("--go-file", help="load everything, then wait until this file exists")
     args = ap.parse_args()
     if not os.path.isdir(args.data):
         raise SystemExit(f"No test rows at {args.data}; run src/train.py first")
@@ -53,6 +61,8 @@ def main():
         elif log:
             print(json.loads(message.value())["replay_id"], file=log, flush=True)
 
+    if args.go_file:
+        wait_for_go(args.go_file)
     failed = []
     producer = Producer({"bootstrap.servers": args.broker, "linger.ms": 5})
     start = time.time()

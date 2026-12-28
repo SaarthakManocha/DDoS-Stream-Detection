@@ -14,6 +14,7 @@ import pandas as pd
 from confluent_kafka import Producer
 
 from prepare_alert import seconds
+from replay import wait_for_go
 
 
 def due_times(times, start, speed):
@@ -30,6 +31,7 @@ def main():
     ap.add_argument("--start", default="10:12")
     ap.add_argument("--end", default="10:16")
     ap.add_argument("--speed", type=float, default=1, help="1 is real speed")
+    ap.add_argument("--go-file", help="load everything, then wait until this file exists")
     args = ap.parse_args()
     start, end = seconds(args.start), seconds(args.end)
     flows = pd.read_parquet(f"{args.folder}/flows.parquet")
@@ -40,6 +42,8 @@ def main():
     values = [json.dumps({"time": int(t), "address": a, "is_attack": int(y)})
               for t, a, y in zip(flows["time"], flows["address"], flows["is_attack"])]
 
+    if args.go_file:
+        wait_for_go(args.go_file)
     failed, late = [], 0.0
     producer = Producer({"bootstrap.servers": args.broker, "linger.ms": 5})
     begin = time.time() + 1
