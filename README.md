@@ -26,6 +26,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > for the demo's single queue but passes with four. More threads help little.
 > The complete live system starts with one command, `python demo.py`. Three starts in a row worked, one after a crash. With that, every part of the paper on our list
 > ([coverage](docs/paper-coverage.md)) is built; this state is tagged `paper-complete`.
+> Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (preliminary).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -89,6 +90,7 @@ generates or sends attack traffic.
 | Live per-target alert | Done on real data: same counts and alerts as offline |
 | Speed, queue length and scaling with threads | Measured on real data |
 | The complete live system with one command | Works, reviewed |
+| Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; waiting for review |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -439,6 +441,44 @@ These are speeds of one laptop, one broker and one model. The paper speaks of hi
 The time a flow itself lasts is not in the delay either.
 
 Report: [speed test](docs/results/speed_test.json).
+
+## A better detector? (phase 2, preliminary, 28 December 2026)
+
+**No, a trade, and a poor one.** The detector we chose misses far fewer attacks on the unseen day than the paper's best model, Logistic Regression, but raises about 14 times as many false
+alarms. By the rule we fixed before the first run, that is a trade and not an improvement. Chosen on 01-12, but the ideas were formed by people who had seen 03-11.
+
+Trained on all of 01-12, tested on all of 03-11 (600,909 attack, 56,965 benign flows). Median of 5 seeds (42 to 46), lowest and highest in brackets. A seed shuffles the training rows, so the
+ranges show randomness and row order, not other data.
+
+| Model | False alarms | Missed attacks | Balanced accuracy |
+|---|---|---|---|
+| **New: XGBoost, 60 columns, tuned cut-off** | 6,862 (6,225 to 7,582) | 25 (10 to 26) | 0.9398 |
+| Logistic Regression | 502 (497 to 505) | 793 (694 to 795) | 0.9949 |
+| SVM | 496 (495 to 499) | 1,889 (1,108 to 2,129) | 0.9941 |
+| Random Forest | 2,196 (2,006 to 2,362) | 740 (443 to 879) | 0.9800 |
+| XGBoost, the paper's 20 columns | 2,608 (2,416 to 3,201) | 331 (264 to 458) | 0.9767 |
+| Naive Bayes | 39,875 (all the same) | 11,308 (all the same) | 0.6406 |
+| K-Means | 33 (33 to 50,375) | 491,189 (10,674 to 491,189) | 0.5910 |
+
+![False alarms against missed attacks](docs/figures/detector_errors.png)
+
+- **How it was chosen.** 224 candidates were compared on 01-12 alone: five sets of columns, settings of Logistic Regression, Random Forest and XGBoost, two combinations and two cut-offs. Each was tested on
+  attack types left out of its training, on a 20% sample. The winner and the [full table](docs/results/detector_search.csv) were committed before 03-11 was opened for this task.
+- **The winner is not a new kind of model.** It is XGBoost at its usual size on all usable columns without ports, close to the XGBoost under "Unseen-day results". New is the cut-off, set for 0.5% false
+  alarms on benign flows of 01-12 that were kept out of training.
+- **Why it fails: the cut-off does not carry over.** On the same day it gives 57 false alarms in 17,059 benign flows (0.3%), on 03-11 12%. Benign flows of 01-12 are so easy to
+  tell apart that the search picks a very low cut-off: with seed 42 a flow counts as an attack from a probability of 0.006. The check copied a new attack type, but not a new day of *benign* traffic. 98% of the false alarms are TCP (seed 42).
+- **Diagnosis only, read off 03-11 (seed 42):** at 0.5 the same model gives 1,216 false alarms and 54 missed, still a trade. At 0.979 it would give 277 and 355, better than Logistic Regression in both. So
+  the model ranks flows well, but nothing on 01-12 tells us that cut-off.
+- **The search ranked the wrong things high.** The paper's Logistic Regression setup, best on 03-11, is only number 184 of 224: left out of training, WebDDoS (132 test flows) is missed almost completely. WebDDoS does not occur
+  on 03-11. Without WebDDoS in the score, "attack only if both models say so" would have won. It was not tested on 03-11.
+- **Recall per attack type on 03-11:** Syn 0.9998, all others 1.0000 to four digits, Portmap (new on that day) and UDPLag included. Logistic Regression: Syn 0.9949, UDPLag 0.9434, the others 0.9988 or more.
+- **Same day** (01-12, 70/30 by time): 57 false alarms and 1 missed attack, against 162 and 2,082 for Logistic Regression. Not independent: the search used a sample of the same flows.
+- **Other network, 20-02, unchanged:** fails as before. 50,323 of 100,000 attack flows missed and 125,134 to 155,906 false alarms in 500,000 benign flows, more than twice the 66,458 of the earlier XGBoost.
+- **Cost:** training without Spark takes 12.5 s, against 9.8 s for the paper's XGBoost and 6.5 s for Logistic Regression. As a Spark pipeline it scores about 101,000 flows a second in one batch, against 210,000 and 819,000 (medians of 3).
+- **Spark pipeline:** the same trees were moved to Spark, not trained again. All 657,874 flows of 03-11 get the same answer and score as in the search version.
+
+The live demo keeps the paper's Random Forest. Reports: [search](docs/results/detector_search.json), [final test](docs/results/detector_final.json).
 
 ## A different network (20-02 reviewed 24 December 2026, 21-02 withdrawn)
 
@@ -897,6 +937,9 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/live_alert.py`, `src/alert.html` | Counts flows per target on the stream, raises the alert on its own page and compares with the offline run |
 | `src/replay_crowd.py` | Sends the raw 20-02 flows to Kafka at their recorded times |
 | `src/dashboard.py`, `src/dashboard.html` | Live page and simulated block list, started by the scorer |
+| `src/detector.py` | Phase 2: columns, preparation, models, cut-offs and the verdict, shared by the next two |
+| `src/search_detector.py` | Compares 224 detectors on 01-12 alone and names the winner |
+| `src/final_detector.py` | Tests the winner against the paper's six models, 5 seeds each, and moves it to Spark |
 | `src/check_env.py`, `src/check_kafka.py` | Environment and Kafka checks |
 | `tests/` | Unit tests and a made-up data generator |
 | `docs/results/` | Reports written by the scripts, with command, seed and date |

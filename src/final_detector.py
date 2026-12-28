@@ -6,6 +6,7 @@ Run, in this order, Kafka stopped (docker compose run --rm --no-deps spark pytho
      paper     the paper's six models again (paper_models.run, untouched), the same 5 seeds
      equal     Spark pipeline and search version once more, on 20,000 flows of 03-11 and on all of it
      speed     training time without Spark and scoring speed as Spark pipelines, all seven, one after the other, 3 rounds
+     diagnose  why: the same model (seed 42) at other cut-offs. Reads 03-11, so it explains the result and is none itself
      summary   medians, ranges, the verdict by the rule in handoff.md, and the figure
 The winner is read from the search report. There is no option to try another one here.
 A seed shuffles the training rows and is given to the model. So a range over 5 seeds shows randomness and row order, not other data.
@@ -265,6 +266,23 @@ def speed(report, args):
     spark.stop()
 
 
+def diagnose(report, args):
+    import joblib
+    detector = joblib.load(os.path.join(OWN_FOLDER, "search_version.joblib"))
+    table = read(OURS, "03-11", read_winner())
+    scores, attack = detector.score(table), table["is_attack"].to_numpy() == 1
+    at = lambda limit: {"cut_off_as_probability": float(d.sigmoid(limit)), "false_alarms": int((scores[~attack] > limit).sum()),
+                        "missed": int((scores[attack] <= limit).sum())}
+    alarms = table[~attack & (scores > detector.limit)]
+    report["diagnosis_on_03-11_seed_42"] = {
+        "note": "found after the result, by looking at 03-11; not a result and not used to choose anything",
+        "as_tested": at(detector.limit), "at_0.5": at(0.0), "at_0.5%_false_alarms_read_off_03-11": at(d.cutoff_for(scores[~attack])),
+        "false_alarms_by_protocol": {str(int(k)): int(v) for k, v in alarms["protocol"].value_counts().items()},
+        "benign_flows_by_protocol": {str(int(k)): int(v) for k, v in table["protocol"][~attack].value_counts().items()},
+        "false_alarms_median": {c: float(alarms[c].median()) for c in ("flow_duration", "total_fwd_packets", "total_backward_packets")}}
+    print(json.dumps(report["diagnosis_on_03-11_seed_42"], indent=1))
+
+
 def middle_and_range(runs, *names):
     return {n: {"median": statistics.median(r[n] for r in runs), "lowest": min(r[n] for r in runs), "highest": max(r[n] for r in runs)}
             for n in names}
@@ -296,14 +314,19 @@ def figure(report, path):
     import matplotlib.pyplot as plt
     from paper_figures import GRID, INK, NAMES, SOFT
     fig, ax = plt.subplots(figsize=(8.6, 5.8), layout="constrained")
+    # Marker, and where each label goes: beside which seed's point (0 = fewest false alarms, -1 = most), and on which side of it.
+    places = {"xgboost": ("s", [(-1, "right")]), "random_forest": ("^", [(0, "above")]), "svm": ("D", [(0, "left")]),
+              "k_means": ("P", [(0, "right"), (-1, "above")]), "naive_bayes": ("v", [(0, "left")]), "logistic_regression": ("X", [(0, "left")]),
+              "winner": ("o", [(-1, "right")])}
+    sides = {"right": ((11, 0), "left", "center"), "left": ((-11, 0), "right", "center"), "above": ((0, 14), "center", "bottom")}
     for name, runs in {**report["paper"]["unseen_day"], "winner": report["winner"]["unseen_day"]}.items():
-        new = name == "winner"
-        x, y = [r["fp"] for r in runs.values()], [r["fn"] for r in runs.values()]
-        ax.plot(x, y, "o", color="#257de0" if new else "#8a8a8a", markersize=9, alpha=0.75, markeredgecolor="white", markeredgewidth=1.2)
-        right = statistics.median(x) > 20000
-        ax.annotate("New: XGBoost, 60 columns" if new else NAMES[name], (min(x) if right else max(x), statistics.median(y)), (-10 if right else 10, 0),
-                    textcoords="offset points", va="center", ha="right" if right else "left", color=INK, fontsize=10,
-                    fontweight="bold" if new else "normal")
+        new, (marker, labels) = name == "winner", places[name]
+        points = sorted((r["fp"], r["fn"]) for r in runs.values())
+        ax.plot(*zip(*points), marker, color="#257de0" if new else "#8a8a8a", markersize=9, alpha=0.75, markeredgecolor="white", markeredgewidth=1.2)
+        for which, side in labels:
+            offset, ha, va = sides[side]
+            ax.annotate("New: XGBoost, 60 columns" if new else NAMES[name], points[which], offset, textcoords="offset points", ha=ha, va=va,
+                        color=INK, fontsize=10, fontweight="bold" if new else "normal")
     ax.set(xscale="log", yscale="log")
     ax.set_xlabel("False alarms, of 56,965 benign flows", color=SOFT)
     ax.set_ylabel("Missed attacks, of 600,909 attack flows", color=SOFT)
@@ -317,7 +340,7 @@ def figure(report, path):
     fig.savefig(path, dpi=200, facecolor="white")
 
 
-STEPS = {"export": export, "test": test, "paper": paper, "equal": equal, "speed": speed, "summary": summary}
+STEPS = {"export": export, "test": test, "paper": paper, "equal": equal, "speed": speed, "diagnose": diagnose, "summary": summary}
 
 
 def main():

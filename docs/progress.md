@@ -707,3 +707,12 @@ Search done on 01-12 alone, 224 candidates, 760 s: `python src/search_detector.p
 **Winner: XGBoost, 60 usable columns without ports (F4), depth 6, 100 trees, weight 1 per leaf, cut-off set for 0.5% false alarms; score 0.99866, worst type dns 0.9974.** Committed before 03-11 was opened for T23.
 Honest view: apart from the cut-off and the left-out copies and constants, this is the XGBoost of T9, not a new kind of model. The best Logistic Regression scores 0.958 only because of WebDDoS (0.555);
 without WebDDoS the combination "only if both say so" would have won.
+**Result, PRELIMINARY: a trade, not an improvement.** `python src/final_detector.py` export, test, paper, equal, speed, diagnose, summary; seeds 42 to 46; code 0c71106, the diagnosis step was added after the winner's scores were seen.
+- 03-11, medians: winner 6,862 false alarms and 25 missed, Logistic Regression 502 and 793. Neither range overlaps. Balanced accuracy 0.9398 against 0.9949.
+- Cause: the cut-off set on 01-12 (probability 0.006 for seed 42) does not hold for the benign flows of 03-11. T14 had seen the same: 0.0014 on the one day, 0.9539 on the other. The rule for the cut-off repeated a known weakness.
+- Same day 57 and 1 (not independent of the search). 20-02: 50,323 missed, 125,134 to 155,906 false alarms.
+- Spark pipeline and search version: 0 of 20,000 flows of 01-12 and 0 of 657,874 of 03-11 differ, scores identical.
+- Logistic Regression with shuffled rows gives a third result besides the two known ones: about 497 and 694.
+- 15 new unit tests; all 101 pass (18 files).
+
+Next: the chat reviews T23. T24 not started.

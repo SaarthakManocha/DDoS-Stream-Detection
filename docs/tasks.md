@@ -57,6 +57,7 @@ Order as listed. Rules are in handoff.md (2026-12-25, night). Finished when ever
 Order as listed. Rules are in handoff.md (2026-12-28, phase 2). Measured against the tag `paper-complete`.
 - [ ] T23 A better detector: features, settings and combined models, chosen on 01-12 only.
       Done when: the chosen model and the paper's six stand in one table with 5 seeds each, on the unseen day.
+      Run 2026-12-28, table in README. Result by the rule: a trade. Left open until the chat has reviewed it.
 - [ ] T24 Recognise unknown attacks. Rules follow after T23.
 - [ ] T18 Count packets as well as flows per target (a repair on a known case). Rules follow after T23.
 - [ ] T25 A faster scorer. Rules follow after T23.

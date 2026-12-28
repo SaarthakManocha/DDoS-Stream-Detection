@@ -1,0 +1,2752 @@
+{
+ "same_answers": {
+  "01-12, 20,000 flows": {
+   "flows": 20000,
+   "different_answers": 0,
+   "largest_difference_of_a_score": 0.0,
+   "fn": 0,
+   "fp": 1
+  },
+  "03-11, 20,000 flows": {
+   "flows": 20000,
+   "different_answers": 0,
+   "largest_difference_of_a_score": 0.0,
+   "fn": 4,
+   "fp": 206
+  },
+  "03-11, all flows": {
+   "flows": 657874,
+   "different_answers": 0,
+   "largest_difference_of_a_score": 0.0,
+   "fn": 26,
+   "fp": 6225
+  }
+ },
+ "command_last_step": "python src/final_detector.py summary",
+ "date": "2026-12-28",
+ "seeds": [
+  42,
+  43,
+  44,
+  45,
+  46
+ ],
+ "caveat": "chosen on 01-12, but the ideas were formed by people who had seen 03-11",
+ "winner": {
+  "unseen_day": {
+   "42": {
+    "tp": 600883,
+    "fn": 26,
+    "fp": 6225,
+    "tn": 50740,
+    "accuracy": 0.9905,
+    "balanced_accuracy": 0.9453,
+    "precision": 0.9897,
+    "recall": 1.0,
+    "specificity": 0.8907,
+    "f1": 0.9948,
+    "false_positive_rate": 0.1093,
+    "false_negative_rate": 0.0,
+    "recall_by_attack": {
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "portmap": 1.0,
+     "syn": 0.9998,
+     "udp": 1.0,
+     "udplag": 1.0
+    },
+    "cut_off_score": -5.162525177001953,
+    "training_rows": 1151266,
+    "benign_held_back": 5687,
+    "training_seconds": 7.14,
+    "notes": [
+     {}
+    ]
+   },
+   "43": {
+    "tp": 600884,
+    "fn": 25,
+    "fp": 6969,
+    "tn": 49996,
+    "accuracy": 0.9894,
+    "balanced_accuracy": 0.9388,
+    "precision": 0.9885,
+    "recall": 1.0,
+    "specificity": 0.8777,
+    "f1": 0.9942,
+    "false_positive_rate": 0.1223,
+    "false_negative_rate": 0.0,
+    "recall_by_attack": {
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "portmap": 0.9999,
+     "syn": 0.9998,
+     "udp": 1.0,
+     "udplag": 1.0
+    },
+    "cut_off_score": -5.379953384399414,
+    "training_rows": 1151266,
+    "benign_held_back": 5687,
+    "training_seconds": 10.18,
+    "notes": [
+     {}
+    ]
+   },
+   "44": {
+    "tp": 600895,
+    "fn": 14,
+    "fp": 6862,
+    "tn": 50103,
+    "accuracy": 0.9895,
+    "balanced_accuracy": 0.9398,
+    "precision": 0.9887,
+    "recall": 1.0,
+    "specificity": 0.8795,
+    "f1": 0.9943,
+    "false_positive_rate": 0.1205,
+    "false_negative_rate": 0.0,
+    "recall_by_attack": {
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "portmap": 1.0,
+     "syn": 1.0,
+     "udp": 1.0,
+     "udplag": 1.0
+    },
+    "cut_off_score": -5.512588024139404,
+    "training_rows": 1151266,
+    "benign_held_back": 5687,
+    "training_seconds": 9.67,
+    "notes": [
+     {}
+    ]
+   },
+   "45": {
+    "tp": 600899,
+    "fn": 10,
+    "fp": 7582,
+    "tn": 49383,
+    "accuracy": 0.9885,
+    "balanced_accuracy": 0.9334,
+    "precision": 0.9875,
+    "recall": 1.0,
+    "specificity": 0.8669,
+    "f1": 0.9937,
+    "false_positive_rate": 0.1331,
+    "false_negative_rate": 0.0,
+    "recall_by_attack": {
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "portmap": 1.0,
+     "syn": 1.0,
+     "udp": 1.0,
+     "udplag": 1.0
+    },
+    "cut_off_score": -6.046004295349121,
+    "training_rows": 1151266,
+    "benign_held_back": 5687,
+    "training_seconds": 9.95,
+    "notes": [
+     {}
+    ]
+   },
+   "46": {
+    "tp": 600884,
+    "fn": 25,
+    "fp": 6629,
+    "tn": 50336,
+    "accuracy": 0.9899,
+    "balanced_accuracy": 0.9418,
+    "precision": 0.9891,
+    "recall": 1.0,
+    "specificity": 0.8836,
+    "f1": 0.9945,
+    "false_positive_rate": 0.1164,
+    "false_negative_rate": 0.0,
+    "recall_by_attack": {
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "portmap": 1.0,
+     "syn": 0.9998,
+     "udp": 1.0,
+     "udplag": 1.0
+    },
+    "cut_off_score": -5.390693664550781,
+    "training_rows": 1151266,
+    "benign_held_back": 5687,
+    "training_seconds": 11.35,
+    "notes": [
+     {}
+    ]
+   }
+  },
+  "same_day": {
+   "42": {
+    "tp": 330029,
+    "fn": 1,
+    "fp": 64,
+    "tn": 16995,
+    "accuracy": 0.9998,
+    "balanced_accuracy": 0.9981,
+    "precision": 0.9998,
+    "recall": 1.0,
+    "specificity": 0.9962,
+    "f1": 0.9999,
+    "false_positive_rate": 0.0038,
+    "false_negative_rate": 0.0,
+    "recall_by_attack": {
+     "dns": 1.0,
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "ntp": 1.0,
+     "snmp": 1.0,
+     "ssdp": 1.0,
+     "syn": 1.0,
+     "tftp": 1.0,
+     "udp": 1.0,
+     "udplag": 1.0,
+     "webddos": 1.0
+    },
+    "cut_off_score": -6.186242580413818,
+    "training_rows": 805883,
+    "benign_held_back": 3981,
+    "training_seconds": 8.74,
+    "notes": [
+     {}
+    ]
+   },
+   "43": {
+    "tp": 330029,
+    "fn": 1,
+    "fp": 53,
+    "tn": 17006,
+    "accuracy": 0.9998,
+    "balanced_accuracy": 0.9984,
+    "precision": 0.9998,
+    "recall": 1.0,
+    "specificity": 0.9969,
+    "f1": 0.9999,
+    "false_positive_rate": 0.0031,
+    "false_negative_rate": 0.0,
+    "recall_by_attack": {
+     "dns": 1.0,
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "ntp": 1.0,
+     "snmp": 1.0,
+     "ssdp": 1.0,
+     "syn": 1.0,
+     "tftp": 1.0,
+     "udp": 1.0,
+     "udplag": 1.0,
+     "webddos": 1.0
+    },
+    "cut_off_score": -6.030255317687988,
+    "training_rows": 805883,
+    "benign_held_back": 3981,
+    "training_seconds": 7.44,
+    "notes": [
+     {}
+    ]
+   },
+   "44": {
+    "tp": 330029,
+    "fn": 1,
+    "fp": 51,
+    "tn": 17008,
+    "accuracy": 0.9999,
+    "balanced_accuracy": 0.9985,
+    "precision": 0.9998,
+    "recall": 1.0,
+    "specificity": 0.997,
+    "f1": 0.9999,
+    "false_positive_rate": 0.003,
+    "false_negative_rate": 0.0,
+    "recall_by_attack": {
+     "dns": 1.0,
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "ntp": 1.0,
+     "snmp": 1.0,
+     "ssdp": 1.0,
+     "syn": 1.0,
+     "tftp": 1.0,
+     "udp": 1.0,
+     "udplag": 1.0,
+     "webddos": 1.0
+    },
+    "cut_off_score": -6.009197235107422,
+    "training_rows": 805883,
+    "benign_held_back": 3981,
+    "training_seconds": 7.96,
+    "notes": [
+     {}
+    ]
+   },
+   "45": {
+    "tp": 330029,
+    "fn": 1,
+    "fp": 77,
+    "tn": 16982,
+    "accuracy": 0.9998,
+    "balanced_accuracy": 0.9977,
+    "precision": 0.9998,
+    "recall": 1.0,
+    "specificity": 0.9955,
+    "f1": 0.9999,
+    "false_positive_rate": 0.0045,
+    "false_negative_rate": 0.0,
+    "recall_by_attack": {
+     "dns": 1.0,
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "ntp": 1.0,
+     "snmp": 1.0,
+     "ssdp": 1.0,
+     "syn": 1.0,
+     "tftp": 1.0,
+     "udp": 1.0,
+     "udplag": 1.0,
+     "webddos": 1.0
+    },
+    "cut_off_score": -5.95741605758667,
+    "training_rows": 805883,
+    "benign_held_back": 3981,
+    "training_seconds": 9.39,
+    "notes": [
+     {}
+    ]
+   },
+   "46": {
+    "tp": 330029,
+    "fn": 1,
+    "fp": 57,
+    "tn": 17002,
+    "accuracy": 0.9998,
+    "balanced_accuracy": 0.9983,
+    "precision": 0.9998,
+    "recall": 1.0,
+    "specificity": 0.9967,
+    "f1": 0.9999,
+    "false_positive_rate": 0.0033,
+    "false_negative_rate": 0.0,
+    "recall_by_attack": {
+     "dns": 1.0,
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "ntp": 1.0,
+     "snmp": 1.0,
+     "ssdp": 1.0,
+     "syn": 1.0,
+     "tftp": 1.0,
+     "udp": 1.0,
+     "udplag": 1.0,
+     "webddos": 1.0
+    },
+    "cut_off_score": -5.902469635009766,
+    "training_rows": 805883,
+    "benign_held_back": 3981,
+    "training_seconds": 8.42,
+    "notes": [
+     {}
+    ]
+   }
+  },
+  "other_network_20-02": {
+   "42": {
+    "tp": 49677,
+    "fn": 50323,
+    "fp": 155906,
+    "tn": 344094,
+    "accuracy": 0.6563,
+    "balanced_accuracy": 0.5925,
+    "precision": 0.2416,
+    "recall": 0.4968,
+    "specificity": 0.6882,
+    "f1": 0.3251,
+    "false_positive_rate": 0.3118,
+    "false_negative_rate": 0.5032,
+    "recall_by_attack": {
+     "loichttp": 0.4968
+    },
+    "cut_off_score": -5.162525177001953,
+    "training_rows": 1151266,
+    "benign_held_back": 5687,
+    "training_seconds": 7.14,
+    "notes": [
+     {}
+    ]
+   },
+   "43": {
+    "tp": 49677,
+    "fn": 50323,
+    "fp": 128113,
+    "tn": 371887,
+    "accuracy": 0.7026,
+    "balanced_accuracy": 0.6203,
+    "precision": 0.2794,
+    "recall": 0.4968,
+    "specificity": 0.7438,
+    "f1": 0.3577,
+    "false_positive_rate": 0.2562,
+    "false_negative_rate": 0.5032,
+    "recall_by_attack": {
+     "loichttp": 0.4968
+    },
+    "cut_off_score": -5.379953384399414,
+    "training_rows": 1151266,
+    "benign_held_back": 5687,
+    "training_seconds": 10.18,
+    "notes": [
+     {}
+    ]
+   },
+   "44": {
+    "tp": 49677,
+    "fn": 50323,
+    "fp": 137898,
+    "tn": 362102,
+    "accuracy": 0.6863,
+    "balanced_accuracy": 0.6105,
+    "precision": 0.2648,
+    "recall": 0.4968,
+    "specificity": 0.7242,
+    "f1": 0.3455,
+    "false_positive_rate": 0.2758,
+    "false_negative_rate": 0.5032,
+    "recall_by_attack": {
+     "loichttp": 0.4968
+    },
+    "cut_off_score": -5.512588024139404,
+    "training_rows": 1151266,
+    "benign_held_back": 5687,
+    "training_seconds": 9.67,
+    "notes": [
+     {}
+    ]
+   },
+   "45": {
+    "tp": 49677,
+    "fn": 50323,
+    "fp": 125134,
+    "tn": 374866,
+    "accuracy": 0.7076,
+    "balanced_accuracy": 0.6233,
+    "precision": 0.2842,
+    "recall": 0.4968,
+    "specificity": 0.7497,
+    "f1": 0.3615,
+    "false_positive_rate": 0.2503,
+    "false_negative_rate": 0.5032,
+    "recall_by_attack": {
+     "loichttp": 0.4968
+    },
+    "cut_off_score": -6.046004295349121,
+    "training_rows": 1151266,
+    "benign_held_back": 5687,
+    "training_seconds": 9.95,
+    "notes": [
+     {}
+    ]
+   },
+   "46": {
+    "tp": 49677,
+    "fn": 50323,
+    "fp": 141178,
+    "tn": 358822,
+    "accuracy": 0.6808,
+    "balanced_accuracy": 0.6072,
+    "precision": 0.2603,
+    "recall": 0.4968,
+    "specificity": 0.7176,
+    "f1": 0.3416,
+    "false_positive_rate": 0.2824,
+    "false_negative_rate": 0.5032,
+    "recall_by_attack": {
+     "loichttp": 0.4968
+    },
+    "cut_off_score": -5.390693664550781,
+    "training_rows": 1151266,
+    "benign_held_back": 5687,
+    "training_seconds": 11.35,
+    "notes": [
+     {}
+    ]
+   }
+  }
+ },
+ "paper": {
+  "unseen_day": {
+   "xgboost": {
+    "42": {
+     "tp": 600578,
+     "fn": 331,
+     "fp": 2424,
+     "tn": 54541,
+     "accuracy": 0.9958,
+     "balanced_accuracy": 0.9784,
+     "precision": 0.996,
+     "recall": 0.9994,
+     "specificity": 0.9574,
+     "f1": 0.9977,
+     "false_positive_rate": 0.0426,
+     "false_negative_rate": 0.0006,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "portmap": 0.9996,
+      "syn": 0.9974,
+      "udp": 1.0,
+      "udplag": 0.9877
+     }
+    },
+    "43": {
+     "tp": 600645,
+     "fn": 264,
+     "fp": 3127,
+     "tn": 53838,
+     "accuracy": 0.9948,
+     "balanced_accuracy": 0.9723,
+     "precision": 0.9948,
+     "recall": 0.9996,
+     "specificity": 0.9451,
+     "f1": 0.9972,
+     "false_positive_rate": 0.0549,
+     "false_negative_rate": 0.0004,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "portmap": 0.9997,
+      "syn": 0.9981,
+      "udp": 1.0,
+      "udplag": 0.9883
+     }
+    },
+    "44": {
+     "tp": 600578,
+     "fn": 331,
+     "fp": 2416,
+     "tn": 54549,
+     "accuracy": 0.9958,
+     "balanced_accuracy": 0.9785,
+     "precision": 0.996,
+     "recall": 0.9994,
+     "specificity": 0.9576,
+     "f1": 0.9977,
+     "false_positive_rate": 0.0424,
+     "false_negative_rate": 0.0006,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "portmap": 0.9996,
+      "syn": 0.9974,
+      "udp": 1.0,
+      "udplag": 0.9883
+     }
+    },
+    "45": {
+     "tp": 600451,
+     "fn": 458,
+     "fp": 2608,
+     "tn": 54357,
+     "accuracy": 0.9953,
+     "balanced_accuracy": 0.9767,
+     "precision": 0.9957,
+     "recall": 0.9992,
+     "specificity": 0.9542,
+     "f1": 0.9975,
+     "false_positive_rate": 0.0458,
+     "false_negative_rate": 0.0008,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 0.9999,
+      "netbios": 0.9999,
+      "portmap": 0.9997,
+      "syn": 0.9962,
+      "udp": 1.0,
+      "udplag": 0.9877
+     }
+    },
+    "46": {
+     "tp": 600600,
+     "fn": 309,
+     "fp": 3201,
+     "tn": 53764,
+     "accuracy": 0.9947,
+     "balanced_accuracy": 0.9716,
+     "precision": 0.9947,
+     "recall": 0.9995,
+     "specificity": 0.9438,
+     "f1": 0.9971,
+     "false_positive_rate": 0.0562,
+     "false_negative_rate": 0.0005,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "portmap": 0.9997,
+      "syn": 0.9976,
+      "udp": 1.0,
+      "udplag": 0.9867
+     }
+    }
+   },
+   "random_forest": {
+    "42": {
+     "tp": 600089,
+     "fn": 820,
+     "fp": 2362,
+     "tn": 54603,
+     "accuracy": 0.9952,
+     "balanced_accuracy": 0.9786,
+     "precision": 0.9961,
+     "recall": 0.9986,
+     "specificity": 0.9585,
+     "f1": 0.9974,
+     "false_positive_rate": 0.0415,
+     "false_negative_rate": 0.0014,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 0.9999,
+      "netbios": 0.9999,
+      "portmap": 0.9986,
+      "syn": 0.9945,
+      "udp": 1.0,
+      "udplag": 0.9466
+     }
+    },
+    "43": {
+     "tp": 600399,
+     "fn": 510,
+     "fp": 2016,
+     "tn": 54949,
+     "accuracy": 0.9962,
+     "balanced_accuracy": 0.9819,
+     "precision": 0.9967,
+     "recall": 0.9992,
+     "specificity": 0.9646,
+     "f1": 0.9979,
+     "false_positive_rate": 0.0354,
+     "false_negative_rate": 0.0008,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 0.9999,
+      "netbios": 0.9999,
+      "portmap": 0.9994,
+      "syn": 0.9963,
+      "udp": 1.0,
+      "udplag": 0.968
+     }
+    },
+    "44": {
+     "tp": 600030,
+     "fn": 879,
+     "fp": 2196,
+     "tn": 54769,
+     "accuracy": 0.9953,
+     "balanced_accuracy": 0.98,
+     "precision": 0.9964,
+     "recall": 0.9985,
+     "specificity": 0.9615,
+     "f1": 0.9974,
+     "false_positive_rate": 0.0385,
+     "false_negative_rate": 0.0015,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 0.9999,
+      "netbios": 0.9999,
+      "portmap": 0.9988,
+      "syn": 0.9935,
+      "udp": 1.0,
+      "udplag": 0.9514
+     }
+    },
+    "45": {
+     "tp": 600169,
+     "fn": 740,
+     "fp": 2006,
+     "tn": 54959,
+     "accuracy": 0.9958,
+     "balanced_accuracy": 0.9818,
+     "precision": 0.9967,
+     "recall": 0.9988,
+     "specificity": 0.9648,
+     "f1": 0.9977,
+     "false_positive_rate": 0.0352,
+     "false_negative_rate": 0.0012,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 0.9999,
+      "netbios": 1.0,
+      "portmap": 0.9987,
+      "syn": 0.9952,
+      "udp": 1.0,
+      "udplag": 0.9413
+     }
+    },
+    "46": {
+     "tp": 600466,
+     "fn": 443,
+     "fp": 2291,
+     "tn": 54674,
+     "accuracy": 0.9958,
+     "balanced_accuracy": 0.9795,
+     "precision": 0.9962,
+     "recall": 0.9993,
+     "specificity": 0.9598,
+     "f1": 0.9977,
+     "false_positive_rate": 0.0402,
+     "false_negative_rate": 0.0007,
+     "recall_by_attack": {
+      "ldap": 0.9999,
+      "mssql": 0.9999,
+      "netbios": 0.9999,
+      "portmap": 0.9996,
+      "syn": 0.9966,
+      "udp": 1.0,
+      "udplag": 0.9792
+     }
+    }
+   },
+   "svm": {
+    "42": {
+     "tp": 599020,
+     "fn": 1889,
+     "fp": 496,
+     "tn": 56469,
+     "accuracy": 0.9964,
+     "balanced_accuracy": 0.9941,
+     "precision": 0.9992,
+     "recall": 0.9969,
+     "specificity": 0.9913,
+     "f1": 0.998,
+     "false_positive_rate": 0.0087,
+     "false_negative_rate": 0.0031,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9986,
+      "syn": 0.9843,
+      "udp": 1.0,
+      "udplag": 0.9391
+     }
+    },
+    "43": {
+     "tp": 599801,
+     "fn": 1108,
+     "fp": 495,
+     "tn": 56470,
+     "accuracy": 0.9976,
+     "balanced_accuracy": 0.9947,
+     "precision": 0.9992,
+     "recall": 0.9982,
+     "specificity": 0.9913,
+     "f1": 0.9987,
+     "false_positive_rate": 0.0087,
+     "false_negative_rate": 0.0018,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9918,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    },
+    "44": {
+     "tp": 599653,
+     "fn": 1256,
+     "fp": 498,
+     "tn": 56467,
+     "accuracy": 0.9973,
+     "balanced_accuracy": 0.9946,
+     "precision": 0.9992,
+     "recall": 0.9979,
+     "specificity": 0.9913,
+     "f1": 0.9985,
+     "false_positive_rate": 0.0087,
+     "false_negative_rate": 0.0021,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9903,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    },
+    "45": {
+     "tp": 599020,
+     "fn": 1889,
+     "fp": 496,
+     "tn": 56469,
+     "accuracy": 0.9964,
+     "balanced_accuracy": 0.9941,
+     "precision": 0.9992,
+     "recall": 0.9969,
+     "specificity": 0.9913,
+     "f1": 0.998,
+     "false_positive_rate": 0.0087,
+     "false_negative_rate": 0.0031,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9986,
+      "syn": 0.9843,
+      "udp": 1.0,
+      "udplag": 0.9391
+     }
+    },
+    "46": {
+     "tp": 598780,
+     "fn": 2129,
+     "fp": 499,
+     "tn": 56466,
+     "accuracy": 0.996,
+     "balanced_accuracy": 0.9938,
+     "precision": 0.9992,
+     "recall": 0.9965,
+     "specificity": 0.9912,
+     "f1": 0.9978,
+     "false_positive_rate": 0.0088,
+     "false_negative_rate": 0.0035,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9816,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    }
+   },
+   "k_means": {
+    "42": {
+     "tp": 590235,
+     "fn": 10674,
+     "fp": 50375,
+     "tn": 6590,
+     "accuracy": 0.9072,
+     "balanced_accuracy": 0.549,
+     "precision": 0.9214,
+     "recall": 0.9822,
+     "specificity": 0.1157,
+     "f1": 0.9508,
+     "false_positive_rate": 0.8843,
+     "false_negative_rate": 0.0178,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 52229,
+       "attack_rows": 1075578,
+       "weighted_attack_share": 0.5156,
+       "name": "attack"
+      },
+      "1": {
+       "benign_rows": 4634,
+       "attack_rows": 24512,
+       "weighted_attack_share": 0.2147,
+       "name": "benign"
+      }
+     },
+     "iterations": 7,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 0.9989,
+      "portmap": 0.9998,
+      "syn": 0.8948,
+      "udp": 1.0,
+      "udplag": 0.9963
+     }
+    },
+    "43": {
+     "tp": 109720,
+     "fn": 491189,
+     "fp": 33,
+     "tn": 56932,
+     "accuracy": 0.2533,
+     "balanced_accuracy": 0.591,
+     "precision": 0.9997,
+     "recall": 0.1826,
+     "specificity": 0.9994,
+     "f1": 0.3088,
+     "false_positive_rate": 0.0006,
+     "false_negative_rate": 0.8174,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 28,
+       "attack_rows": 302593,
+       "weighted_attack_share": 0.9982,
+       "name": "attack"
+      },
+      "1": {
+       "benign_rows": 56835,
+       "attack_rows": 797497,
+       "weighted_attack_share": 0.4204,
+       "name": "benign"
+      }
+     },
+     "iterations": 4,
+     "recall_by_attack": {
+      "ldap": 0.9982,
+      "mssql": 0.1001,
+      "netbios": 0.0,
+      "portmap": 0.0006,
+      "syn": 0.0,
+      "udp": 0.0,
+      "udplag": 0.0
+     }
+    },
+    "44": {
+     "tp": 109720,
+     "fn": 491189,
+     "fp": 33,
+     "tn": 56932,
+     "accuracy": 0.2533,
+     "balanced_accuracy": 0.591,
+     "precision": 0.9997,
+     "recall": 0.1826,
+     "specificity": 0.9994,
+     "f1": 0.3088,
+     "false_positive_rate": 0.0006,
+     "false_negative_rate": 0.8174,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 28,
+       "attack_rows": 302593,
+       "weighted_attack_share": 0.9982,
+       "name": "attack"
+      },
+      "1": {
+       "benign_rows": 56835,
+       "attack_rows": 797497,
+       "weighted_attack_share": 0.4204,
+       "name": "benign"
+      }
+     },
+     "iterations": 4,
+     "recall_by_attack": {
+      "ldap": 0.9982,
+      "mssql": 0.1001,
+      "netbios": 0.0,
+      "portmap": 0.0006,
+      "syn": 0.0,
+      "udp": 0.0,
+      "udplag": 0.0
+     }
+    },
+    "45": {
+     "tp": 109720,
+     "fn": 491189,
+     "fp": 33,
+     "tn": 56932,
+     "accuracy": 0.2533,
+     "balanced_accuracy": 0.591,
+     "precision": 0.9997,
+     "recall": 0.1826,
+     "specificity": 0.9994,
+     "f1": 0.3088,
+     "false_positive_rate": 0.0006,
+     "false_negative_rate": 0.8174,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 28,
+       "attack_rows": 302593,
+       "weighted_attack_share": 0.9982,
+       "name": "attack"
+      },
+      "1": {
+       "benign_rows": 56835,
+       "attack_rows": 797497,
+       "weighted_attack_share": 0.4204,
+       "name": "benign"
+      }
+     },
+     "iterations": 4,
+     "recall_by_attack": {
+      "ldap": 0.9982,
+      "mssql": 0.1001,
+      "netbios": 0.0,
+      "portmap": 0.0006,
+      "syn": 0.0,
+      "udp": 0.0,
+      "udplag": 0.0
+     }
+    },
+    "46": {
+     "tp": 109720,
+     "fn": 491189,
+     "fp": 33,
+     "tn": 56932,
+     "accuracy": 0.2533,
+     "balanced_accuracy": 0.591,
+     "precision": 0.9997,
+     "recall": 0.1826,
+     "specificity": 0.9994,
+     "f1": 0.3088,
+     "false_positive_rate": 0.0006,
+     "false_negative_rate": 0.8174,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 28,
+       "attack_rows": 302593,
+       "weighted_attack_share": 0.9982,
+       "name": "attack"
+      },
+      "1": {
+       "benign_rows": 56835,
+       "attack_rows": 797497,
+       "weighted_attack_share": 0.4204,
+       "name": "benign"
+      }
+     },
+     "iterations": 4,
+     "recall_by_attack": {
+      "ldap": 0.9982,
+      "mssql": 0.1001,
+      "netbios": 0.0,
+      "portmap": 0.0006,
+      "syn": 0.0,
+      "udp": 0.0,
+      "udplag": 0.0
+     }
+    }
+   },
+   "naive_bayes": {
+    "42": {
+     "tp": 589601,
+     "fn": 11308,
+     "fp": 39875,
+     "tn": 17090,
+     "accuracy": 0.9222,
+     "balanced_accuracy": 0.6406,
+     "precision": 0.9367,
+     "recall": 0.9812,
+     "specificity": 0.3,
+     "f1": 0.9584,
+     "false_positive_rate": 0.7,
+     "false_negative_rate": 0.0188,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9989,
+      "portmap": 0.9996,
+      "syn": 0.8891,
+      "udp": 1.0,
+      "udplag": 0.9776
+     }
+    },
+    "43": {
+     "tp": 589601,
+     "fn": 11308,
+     "fp": 39875,
+     "tn": 17090,
+     "accuracy": 0.9222,
+     "balanced_accuracy": 0.6406,
+     "precision": 0.9367,
+     "recall": 0.9812,
+     "specificity": 0.3,
+     "f1": 0.9584,
+     "false_positive_rate": 0.7,
+     "false_negative_rate": 0.0188,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9989,
+      "portmap": 0.9996,
+      "syn": 0.8891,
+      "udp": 1.0,
+      "udplag": 0.9776
+     }
+    },
+    "44": {
+     "tp": 589601,
+     "fn": 11308,
+     "fp": 39875,
+     "tn": 17090,
+     "accuracy": 0.9222,
+     "balanced_accuracy": 0.6406,
+     "precision": 0.9367,
+     "recall": 0.9812,
+     "specificity": 0.3,
+     "f1": 0.9584,
+     "false_positive_rate": 0.7,
+     "false_negative_rate": 0.0188,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9989,
+      "portmap": 0.9996,
+      "syn": 0.8891,
+      "udp": 1.0,
+      "udplag": 0.9776
+     }
+    },
+    "45": {
+     "tp": 589601,
+     "fn": 11308,
+     "fp": 39875,
+     "tn": 17090,
+     "accuracy": 0.9222,
+     "balanced_accuracy": 0.6406,
+     "precision": 0.9367,
+     "recall": 0.9812,
+     "specificity": 0.3,
+     "f1": 0.9584,
+     "false_positive_rate": 0.7,
+     "false_negative_rate": 0.0188,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9989,
+      "portmap": 0.9996,
+      "syn": 0.8891,
+      "udp": 1.0,
+      "udplag": 0.9776
+     }
+    },
+    "46": {
+     "tp": 589601,
+     "fn": 11308,
+     "fp": 39875,
+     "tn": 17090,
+     "accuracy": 0.9222,
+     "balanced_accuracy": 0.6406,
+     "precision": 0.9367,
+     "recall": 0.9812,
+     "specificity": 0.3,
+     "f1": 0.9584,
+     "false_positive_rate": 0.7,
+     "false_negative_rate": 0.0188,
+     "recall_by_attack": {
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9989,
+      "portmap": 0.9996,
+      "syn": 0.8891,
+      "udp": 1.0,
+      "udplag": 0.9776
+     }
+    }
+   },
+   "logistic_regression": {
+    "42": {
+     "tp": 600114,
+     "fn": 795,
+     "fp": 502,
+     "tn": 56463,
+     "accuracy": 0.998,
+     "balanced_accuracy": 0.9949,
+     "precision": 0.9992,
+     "recall": 0.9987,
+     "specificity": 0.9912,
+     "f1": 0.9989,
+     "false_positive_rate": 0.0088,
+     "false_negative_rate": 0.0013,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9949,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    },
+    "43": {
+     "tp": 600215,
+     "fn": 694,
+     "fp": 497,
+     "tn": 56468,
+     "accuracy": 0.9982,
+     "balanced_accuracy": 0.9951,
+     "precision": 0.9992,
+     "recall": 0.9988,
+     "specificity": 0.9913,
+     "f1": 0.999,
+     "false_positive_rate": 0.0087,
+     "false_negative_rate": 0.0012,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9959,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    },
+    "44": {
+     "tp": 600116,
+     "fn": 793,
+     "fp": 505,
+     "tn": 56460,
+     "accuracy": 0.998,
+     "balanced_accuracy": 0.9949,
+     "precision": 0.9992,
+     "recall": 0.9987,
+     "specificity": 0.9911,
+     "f1": 0.9989,
+     "false_positive_rate": 0.0089,
+     "false_negative_rate": 0.0013,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9949,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    },
+    "45": {
+     "tp": 600114,
+     "fn": 795,
+     "fp": 502,
+     "tn": 56463,
+     "accuracy": 0.998,
+     "balanced_accuracy": 0.9949,
+     "precision": 0.9992,
+     "recall": 0.9987,
+     "specificity": 0.9912,
+     "f1": 0.9989,
+     "false_positive_rate": 0.0088,
+     "false_negative_rate": 0.0013,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9949,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    },
+    "46": {
+     "tp": 600215,
+     "fn": 694,
+     "fp": 497,
+     "tn": 56468,
+     "accuracy": 0.9982,
+     "balanced_accuracy": 0.9951,
+     "precision": 0.9992,
+     "recall": 0.9988,
+     "specificity": 0.9913,
+     "f1": 0.999,
+     "false_positive_rate": 0.0087,
+     "false_negative_rate": 0.0012,
+     "iterations": 100,
+     "recall_by_attack": {
+      "ldap": 0.9998,
+      "mssql": 0.9998,
+      "netbios": 0.9998,
+      "portmap": 0.9988,
+      "syn": 0.9959,
+      "udp": 1.0,
+      "udplag": 0.9434
+     }
+    }
+   }
+  },
+  "same_day": {
+   "xgboost": {
+    "42": {
+     "tp": 329757,
+     "fn": 273,
+     "fp": 625,
+     "tn": 16434,
+     "accuracy": 0.9974,
+     "balanced_accuracy": 0.9813,
+     "precision": 0.9981,
+     "recall": 0.9992,
+     "specificity": 0.9634,
+     "f1": 0.9986,
+     "false_positive_rate": 0.0366,
+     "false_negative_rate": 0.0008,
+     "recall_by_attack": {
+      "dns": 0.9994,
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 1.0,
+      "ntp": 0.9997,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.9963,
+      "tftp": 0.9999,
+      "udp": 1.0,
+      "udplag": 0.9962,
+      "webddos": 0.9015
+     }
+    },
+    "43": {
+     "tp": 329766,
+     "fn": 264,
+     "fp": 556,
+     "tn": 16503,
+     "accuracy": 0.9976,
+     "balanced_accuracy": 0.9833,
+     "precision": 0.9983,
+     "recall": 0.9992,
+     "specificity": 0.9674,
+     "f1": 0.9988,
+     "false_positive_rate": 0.0326,
+     "false_negative_rate": 0.0008,
+     "recall_by_attack": {
+      "dns": 0.9995,
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 1.0,
+      "ntp": 0.9997,
+      "snmp": 1.0,
+      "ssdp": 0.9999,
+      "syn": 0.9965,
+      "tftp": 0.9999,
+      "udp": 1.0,
+      "udplag": 0.9962,
+      "webddos": 0.8864
+     }
+    },
+    "44": {
+     "tp": 329760,
+     "fn": 270,
+     "fp": 567,
+     "tn": 16492,
+     "accuracy": 0.9976,
+     "balanced_accuracy": 0.983,
+     "precision": 0.9983,
+     "recall": 0.9992,
+     "specificity": 0.9668,
+     "f1": 0.9987,
+     "false_positive_rate": 0.0332,
+     "false_negative_rate": 0.0008,
+     "recall_by_attack": {
+      "dns": 0.9995,
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 1.0,
+      "ntp": 0.9996,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.9964,
+      "tftp": 0.9999,
+      "udp": 1.0,
+      "udplag": 0.9961,
+      "webddos": 0.9015
+     }
+    },
+    "45": {
+     "tp": 329759,
+     "fn": 271,
+     "fp": 591,
+     "tn": 16468,
+     "accuracy": 0.9975,
+     "balanced_accuracy": 0.9823,
+     "precision": 0.9982,
+     "recall": 0.9992,
+     "specificity": 0.9654,
+     "f1": 0.9987,
+     "false_positive_rate": 0.0346,
+     "false_negative_rate": 0.0008,
+     "recall_by_attack": {
+      "dns": 0.9996,
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 1.0,
+      "ntp": 0.9995,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.9964,
+      "tftp": 0.9999,
+      "udp": 1.0,
+      "udplag": 0.9961,
+      "webddos": 0.9015
+     }
+    },
+    "46": {
+     "tp": 329751,
+     "fn": 279,
+     "fp": 581,
+     "tn": 16478,
+     "accuracy": 0.9975,
+     "balanced_accuracy": 0.9825,
+     "precision": 0.9982,
+     "recall": 0.9992,
+     "specificity": 0.9659,
+     "f1": 0.9987,
+     "false_positive_rate": 0.0341,
+     "false_negative_rate": 0.0008,
+     "recall_by_attack": {
+      "dns": 0.9996,
+      "ldap": 1.0,
+      "mssql": 1.0,
+      "netbios": 1.0,
+      "ntp": 0.9996,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.9962,
+      "tftp": 0.9999,
+      "udp": 1.0,
+      "udplag": 0.9961,
+      "webddos": 0.8939
+     }
+    }
+   },
+   "random_forest": {
+    "42": {
+     "tp": 329361,
+     "fn": 669,
+     "fp": 2,
+     "tn": 17057,
+     "accuracy": 0.9981,
+     "balanced_accuracy": 0.9989,
+     "precision": 1.0,
+     "recall": 0.998,
+     "specificity": 0.9999,
+     "f1": 0.999,
+     "false_positive_rate": 0.0001,
+     "false_negative_rate": 0.002,
+     "recall_by_attack": {
+      "dns": 0.9996,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9987,
+      "snmp": 0.9998,
+      "ssdp": 0.9999,
+      "syn": 0.9922,
+      "tftp": 0.9992,
+      "udp": 0.9999,
+      "udplag": 0.991,
+      "webddos": 0.447
+     }
+    },
+    "43": {
+     "tp": 329253,
+     "fn": 777,
+     "fp": 2,
+     "tn": 17057,
+     "accuracy": 0.9978,
+     "balanced_accuracy": 0.9988,
+     "precision": 1.0,
+     "recall": 0.9976,
+     "specificity": 0.9999,
+     "f1": 0.9988,
+     "false_positive_rate": 0.0001,
+     "false_negative_rate": 0.0024,
+     "recall_by_attack": {
+      "dns": 0.9996,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 1.0,
+      "ntp": 0.9989,
+      "snmp": 0.9998,
+      "ssdp": 0.9999,
+      "syn": 0.9909,
+      "tftp": 0.999,
+      "udp": 0.9999,
+      "udplag": 0.9899,
+      "webddos": 0.1742
+     }
+    },
+    "44": {
+     "tp": 329350,
+     "fn": 680,
+     "fp": 10,
+     "tn": 17049,
+     "accuracy": 0.998,
+     "balanced_accuracy": 0.9987,
+     "precision": 1.0,
+     "recall": 0.9979,
+     "specificity": 0.9994,
+     "f1": 0.999,
+     "false_positive_rate": 0.0006,
+     "false_negative_rate": 0.0021,
+     "recall_by_attack": {
+      "dns": 0.9994,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 1.0,
+      "ntp": 0.9989,
+      "snmp": 0.9998,
+      "ssdp": 0.9999,
+      "syn": 0.9924,
+      "tftp": 0.999,
+      "udp": 0.9999,
+      "udplag": 0.9916,
+      "webddos": 0.2045
+     }
+    },
+    "45": {
+     "tp": 329295,
+     "fn": 735,
+     "fp": 357,
+     "tn": 16702,
+     "accuracy": 0.9969,
+     "balanced_accuracy": 0.9884,
+     "precision": 0.9989,
+     "recall": 0.9978,
+     "specificity": 0.9791,
+     "f1": 0.9983,
+     "false_positive_rate": 0.0209,
+     "false_negative_rate": 0.0022,
+     "recall_by_attack": {
+      "dns": 0.9996,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.999,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.9905,
+      "tftp": 0.9994,
+      "udp": 0.9999,
+      "udplag": 0.9899,
+      "webddos": 0.4318
+     }
+    },
+    "46": {
+     "tp": 329508,
+     "fn": 522,
+     "fp": 37,
+     "tn": 17022,
+     "accuracy": 0.9984,
+     "balanced_accuracy": 0.9981,
+     "precision": 0.9999,
+     "recall": 0.9984,
+     "specificity": 0.9978,
+     "f1": 0.9992,
+     "false_positive_rate": 0.0022,
+     "false_negative_rate": 0.0016,
+     "recall_by_attack": {
+      "dns": 0.9996,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 1.0,
+      "ntp": 0.999,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.994,
+      "tftp": 0.9995,
+      "udp": 0.9999,
+      "udplag": 0.9933,
+      "webddos": 0.4697
+     }
+    }
+   },
+   "svm": {
+    "42": {
+     "tp": 328789,
+     "fn": 1241,
+     "fp": 171,
+     "tn": 16888,
+     "accuracy": 0.9959,
+     "balanced_accuracy": 0.9931,
+     "precision": 0.9995,
+     "recall": 0.9962,
+     "specificity": 0.99,
+     "f1": 0.9979,
+     "false_positive_rate": 0.01,
+     "false_negative_rate": 0.0038,
+     "iterations": 100,
+     "recall_by_attack": {
+      "dns": 0.9849,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9812,
+      "snmp": 0.9996,
+      "ssdp": 0.9999,
+      "syn": 0.9991,
+      "tftp": 0.9987,
+      "udp": 0.9999,
+      "udplag": 1.0,
+      "webddos": 0.0076
+     }
+    },
+    "43": {
+     "tp": 328748,
+     "fn": 1282,
+     "fp": 166,
+     "tn": 16893,
+     "accuracy": 0.9958,
+     "balanced_accuracy": 0.9932,
+     "precision": 0.9995,
+     "recall": 0.9961,
+     "specificity": 0.9903,
+     "f1": 0.9978,
+     "false_positive_rate": 0.0097,
+     "false_negative_rate": 0.0039,
+     "iterations": 100,
+     "recall_by_attack": {
+      "dns": 0.985,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9798,
+      "snmp": 0.9996,
+      "ssdp": 0.9999,
+      "syn": 0.9991,
+      "tftp": 0.9987,
+      "udp": 0.9999,
+      "udplag": 1.0,
+      "webddos": 0.0076
+     }
+    },
+    "44": {
+     "tp": 328748,
+     "fn": 1282,
+     "fp": 166,
+     "tn": 16893,
+     "accuracy": 0.9958,
+     "balanced_accuracy": 0.9932,
+     "precision": 0.9995,
+     "recall": 0.9961,
+     "specificity": 0.9903,
+     "f1": 0.9978,
+     "false_positive_rate": 0.0097,
+     "false_negative_rate": 0.0039,
+     "iterations": 100,
+     "recall_by_attack": {
+      "dns": 0.985,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9798,
+      "snmp": 0.9996,
+      "ssdp": 0.9999,
+      "syn": 0.9991,
+      "tftp": 0.9987,
+      "udp": 0.9999,
+      "udplag": 1.0,
+      "webddos": 0.0076
+     }
+    },
+    "45": {
+     "tp": 328789,
+     "fn": 1241,
+     "fp": 171,
+     "tn": 16888,
+     "accuracy": 0.9959,
+     "balanced_accuracy": 0.9931,
+     "precision": 0.9995,
+     "recall": 0.9962,
+     "specificity": 0.99,
+     "f1": 0.9979,
+     "false_positive_rate": 0.01,
+     "false_negative_rate": 0.0038,
+     "iterations": 100,
+     "recall_by_attack": {
+      "dns": 0.9849,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9812,
+      "snmp": 0.9996,
+      "ssdp": 0.9999,
+      "syn": 0.9991,
+      "tftp": 0.9987,
+      "udp": 0.9999,
+      "udplag": 1.0,
+      "webddos": 0.0076
+     }
+    },
+    "46": {
+     "tp": 328748,
+     "fn": 1282,
+     "fp": 166,
+     "tn": 16893,
+     "accuracy": 0.9958,
+     "balanced_accuracy": 0.9932,
+     "precision": 0.9995,
+     "recall": 0.9961,
+     "specificity": 0.9903,
+     "f1": 0.9978,
+     "false_positive_rate": 0.0097,
+     "false_negative_rate": 0.0039,
+     "iterations": 100,
+     "recall_by_attack": {
+      "dns": 0.985,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9798,
+      "snmp": 0.9996,
+      "ssdp": 0.9999,
+      "syn": 0.9991,
+      "tftp": 0.9987,
+      "udp": 0.9999,
+      "udplag": 1.0,
+      "webddos": 0.0076
+     }
+    }
+   },
+   "k_means": {
+    "42": {
+     "tp": 90954,
+     "fn": 239076,
+     "fp": 7,
+     "tn": 17052,
+     "accuracy": 0.3112,
+     "balanced_accuracy": 0.6376,
+     "precision": 0.9999,
+     "recall": 0.2756,
+     "specificity": 0.9996,
+     "f1": 0.4321,
+     "false_positive_rate": 0.0004,
+     "false_negative_rate": 0.7244,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 39783,
+       "attack_rows": 558402,
+       "weighted_attack_share": 0.4205,
+       "name": "benign"
+      },
+      "1": {
+       "benign_rows": 21,
+       "attack_rows": 211658,
+       "weighted_attack_share": 0.9981,
+       "name": "attack"
+      }
+     },
+     "iterations": 4,
+     "recall_by_attack": {
+      "dns": 0.9252,
+      "ldap": 0.9982,
+      "mssql": 0.1116,
+      "netbios": 0.0,
+      "ntp": 0.0,
+      "snmp": 0.9986,
+      "ssdp": 0.0006,
+      "syn": 0.0,
+      "tftp": 0.0001,
+      "udp": 0.0,
+      "udplag": 0.0,
+      "webddos": 0.0
+     }
+    },
+    "43": {
+     "tp": 329833,
+     "fn": 197,
+     "fp": 15189,
+     "tn": 1870,
+     "accuracy": 0.9557,
+     "balanced_accuracy": 0.5545,
+     "precision": 0.956,
+     "recall": 0.9994,
+     "specificity": 0.1096,
+     "f1": 0.9772,
+     "false_positive_rate": 0.8904,
+     "false_negative_rate": 0.0006,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 37040,
+       "attack_rows": 745616,
+       "weighted_attack_share": 0.5099,
+       "name": "attack"
+      },
+      "1": {
+       "benign_rows": 2764,
+       "attack_rows": 24444,
+       "weighted_attack_share": 0.3137,
+       "name": "benign"
+      }
+     },
+     "iterations": 6,
+     "recall_by_attack": {
+      "dns": 1.0,
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9991,
+      "ntp": 1.0,
+      "snmp": 1.0,
+      "ssdp": 1.0,
+      "syn": 0.9992,
+      "tftp": 0.9999,
+      "udp": 1.0,
+      "udplag": 0.9955,
+      "webddos": 0.9697
+     }
+    },
+    "44": {
+     "tp": 90954,
+     "fn": 239076,
+     "fp": 7,
+     "tn": 17052,
+     "accuracy": 0.3112,
+     "balanced_accuracy": 0.6376,
+     "precision": 0.9999,
+     "recall": 0.2756,
+     "specificity": 0.9996,
+     "f1": 0.4321,
+     "false_positive_rate": 0.0004,
+     "false_negative_rate": 0.7244,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 21,
+       "attack_rows": 211658,
+       "weighted_attack_share": 0.9981,
+       "name": "attack"
+      },
+      "1": {
+       "benign_rows": 39783,
+       "attack_rows": 558402,
+       "weighted_attack_share": 0.4205,
+       "name": "benign"
+      }
+     },
+     "iterations": 3,
+     "recall_by_attack": {
+      "dns": 0.9252,
+      "ldap": 0.9982,
+      "mssql": 0.1116,
+      "netbios": 0.0,
+      "ntp": 0.0,
+      "snmp": 0.9986,
+      "ssdp": 0.0006,
+      "syn": 0.0,
+      "tftp": 0.0001,
+      "udp": 0.0,
+      "udplag": 0.0,
+      "webddos": 0.0
+     }
+    },
+    "45": {
+     "tp": 329833,
+     "fn": 197,
+     "fp": 15189,
+     "tn": 1870,
+     "accuracy": 0.9557,
+     "balanced_accuracy": 0.5545,
+     "precision": 0.956,
+     "recall": 0.9994,
+     "specificity": 0.1096,
+     "f1": 0.9772,
+     "false_positive_rate": 0.8904,
+     "false_negative_rate": 0.0006,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 37040,
+       "attack_rows": 745616,
+       "weighted_attack_share": 0.5099,
+       "name": "attack"
+      },
+      "1": {
+       "benign_rows": 2764,
+       "attack_rows": 24444,
+       "weighted_attack_share": 0.3137,
+       "name": "benign"
+      }
+     },
+     "iterations": 5,
+     "recall_by_attack": {
+      "dns": 1.0,
+      "ldap": 1.0,
+      "mssql": 0.9999,
+      "netbios": 0.9991,
+      "ntp": 1.0,
+      "snmp": 1.0,
+      "ssdp": 1.0,
+      "syn": 0.9992,
+      "tftp": 0.9999,
+      "udp": 1.0,
+      "udplag": 0.9955,
+      "webddos": 0.9697
+     }
+    },
+    "46": {
+     "tp": 90954,
+     "fn": 239076,
+     "fp": 7,
+     "tn": 17052,
+     "accuracy": 0.3112,
+     "balanced_accuracy": 0.6376,
+     "precision": 0.9999,
+     "recall": 0.2756,
+     "specificity": 0.9996,
+     "f1": 0.4321,
+     "false_positive_rate": 0.0004,
+     "false_negative_rate": 0.7244,
+     "clusters_in_training": {
+      "0": {
+       "benign_rows": 21,
+       "attack_rows": 211658,
+       "weighted_attack_share": 0.9981,
+       "name": "attack"
+      },
+      "1": {
+       "benign_rows": 39783,
+       "attack_rows": 558402,
+       "weighted_attack_share": 0.4205,
+       "name": "benign"
+      }
+     },
+     "iterations": 4,
+     "recall_by_attack": {
+      "dns": 0.9252,
+      "ldap": 0.9982,
+      "mssql": 0.1116,
+      "netbios": 0.0,
+      "ntp": 0.0,
+      "snmp": 0.9986,
+      "ssdp": 0.0006,
+      "syn": 0.0,
+      "tftp": 0.0001,
+      "udp": 0.0,
+      "udplag": 0.0,
+      "webddos": 0.0
+     }
+    }
+   },
+   "naive_bayes": {
+    "42": {
+     "tp": 325737,
+     "fn": 4293,
+     "fp": 5122,
+     "tn": 11937,
+     "accuracy": 0.9729,
+     "balanced_accuracy": 0.8434,
+     "precision": 0.9845,
+     "recall": 0.987,
+     "specificity": 0.6997,
+     "f1": 0.9858,
+     "false_positive_rate": 0.3003,
+     "false_negative_rate": 0.013,
+     "recall_by_attack": {
+      "dns": 0.9998,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.999,
+      "ntp": 0.8974,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.9849,
+      "tftp": 0.9992,
+      "udp": 1.0,
+      "udplag": 0.9805,
+      "webddos": 0.3333
+     }
+    },
+    "43": {
+     "tp": 325737,
+     "fn": 4293,
+     "fp": 5122,
+     "tn": 11937,
+     "accuracy": 0.9729,
+     "balanced_accuracy": 0.8434,
+     "precision": 0.9845,
+     "recall": 0.987,
+     "specificity": 0.6997,
+     "f1": 0.9858,
+     "false_positive_rate": 0.3003,
+     "false_negative_rate": 0.013,
+     "recall_by_attack": {
+      "dns": 0.9998,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.999,
+      "ntp": 0.8974,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.9849,
+      "tftp": 0.9992,
+      "udp": 1.0,
+      "udplag": 0.9805,
+      "webddos": 0.3333
+     }
+    },
+    "44": {
+     "tp": 325737,
+     "fn": 4293,
+     "fp": 5122,
+     "tn": 11937,
+     "accuracy": 0.9729,
+     "balanced_accuracy": 0.8434,
+     "precision": 0.9845,
+     "recall": 0.987,
+     "specificity": 0.6997,
+     "f1": 0.9858,
+     "false_positive_rate": 0.3003,
+     "false_negative_rate": 0.013,
+     "recall_by_attack": {
+      "dns": 0.9998,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.999,
+      "ntp": 0.8974,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.9849,
+      "tftp": 0.9992,
+      "udp": 1.0,
+      "udplag": 0.9805,
+      "webddos": 0.3333
+     }
+    },
+    "45": {
+     "tp": 325737,
+     "fn": 4293,
+     "fp": 5122,
+     "tn": 11937,
+     "accuracy": 0.9729,
+     "balanced_accuracy": 0.8434,
+     "precision": 0.9845,
+     "recall": 0.987,
+     "specificity": 0.6997,
+     "f1": 0.9858,
+     "false_positive_rate": 0.3003,
+     "false_negative_rate": 0.013,
+     "recall_by_attack": {
+      "dns": 0.9998,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.999,
+      "ntp": 0.8974,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.9849,
+      "tftp": 0.9992,
+      "udp": 1.0,
+      "udplag": 0.9805,
+      "webddos": 0.3333
+     }
+    },
+    "46": {
+     "tp": 325737,
+     "fn": 4293,
+     "fp": 5122,
+     "tn": 11937,
+     "accuracy": 0.9729,
+     "balanced_accuracy": 0.8434,
+     "precision": 0.9845,
+     "recall": 0.987,
+     "specificity": 0.6997,
+     "f1": 0.9858,
+     "false_positive_rate": 0.3003,
+     "false_negative_rate": 0.013,
+     "recall_by_attack": {
+      "dns": 0.9998,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.999,
+      "ntp": 0.8974,
+      "snmp": 0.9999,
+      "ssdp": 0.9999,
+      "syn": 0.9849,
+      "tftp": 0.9992,
+      "udp": 1.0,
+      "udplag": 0.9805,
+      "webddos": 0.3333
+     }
+    }
+   },
+   "logistic_regression": {
+    "42": {
+     "tp": 327948,
+     "fn": 2082,
+     "fp": 162,
+     "tn": 16897,
+     "accuracy": 0.9935,
+     "balanced_accuracy": 0.9921,
+     "precision": 0.9995,
+     "recall": 0.9937,
+     "specificity": 0.9905,
+     "f1": 0.9966,
+     "false_positive_rate": 0.0095,
+     "false_negative_rate": 0.0063,
+     "iterations": 100,
+     "recall_by_attack": {
+      "dns": 0.9846,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9843,
+      "snmp": 0.9996,
+      "ssdp": 0.9999,
+      "syn": 0.9837,
+      "tftp": 0.9987,
+      "udp": 0.9999,
+      "udplag": 0.9846,
+      "webddos": 0.0
+     }
+    },
+    "43": {
+     "tp": 327948,
+     "fn": 2082,
+     "fp": 162,
+     "tn": 16897,
+     "accuracy": 0.9935,
+     "balanced_accuracy": 0.9921,
+     "precision": 0.9995,
+     "recall": 0.9937,
+     "specificity": 0.9905,
+     "f1": 0.9966,
+     "false_positive_rate": 0.0095,
+     "false_negative_rate": 0.0063,
+     "iterations": 100,
+     "recall_by_attack": {
+      "dns": 0.9846,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9843,
+      "snmp": 0.9996,
+      "ssdp": 0.9999,
+      "syn": 0.9837,
+      "tftp": 0.9987,
+      "udp": 0.9999,
+      "udplag": 0.9846,
+      "webddos": 0.0
+     }
+    },
+    "44": {
+     "tp": 327948,
+     "fn": 2082,
+     "fp": 162,
+     "tn": 16897,
+     "accuracy": 0.9935,
+     "balanced_accuracy": 0.9921,
+     "precision": 0.9995,
+     "recall": 0.9937,
+     "specificity": 0.9905,
+     "f1": 0.9966,
+     "false_positive_rate": 0.0095,
+     "false_negative_rate": 0.0063,
+     "iterations": 100,
+     "recall_by_attack": {
+      "dns": 0.9846,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9843,
+      "snmp": 0.9996,
+      "ssdp": 0.9999,
+      "syn": 0.9837,
+      "tftp": 0.9987,
+      "udp": 0.9999,
+      "udplag": 0.9846,
+      "webddos": 0.0
+     }
+    },
+    "45": {
+     "tp": 327948,
+     "fn": 2082,
+     "fp": 162,
+     "tn": 16897,
+     "accuracy": 0.9935,
+     "balanced_accuracy": 0.9921,
+     "precision": 0.9995,
+     "recall": 0.9937,
+     "specificity": 0.9905,
+     "f1": 0.9966,
+     "false_positive_rate": 0.0095,
+     "false_negative_rate": 0.0063,
+     "iterations": 100,
+     "recall_by_attack": {
+      "dns": 0.9846,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9843,
+      "snmp": 0.9996,
+      "ssdp": 0.9999,
+      "syn": 0.9837,
+      "tftp": 0.9987,
+      "udp": 0.9999,
+      "udplag": 0.9846,
+      "webddos": 0.0
+     }
+    },
+    "46": {
+     "tp": 327948,
+     "fn": 2082,
+     "fp": 162,
+     "tn": 16897,
+     "accuracy": 0.9935,
+     "balanced_accuracy": 0.9921,
+     "precision": 0.9995,
+     "recall": 0.9937,
+     "specificity": 0.9905,
+     "f1": 0.9966,
+     "false_positive_rate": 0.0095,
+     "false_negative_rate": 0.0063,
+     "iterations": 100,
+     "recall_by_attack": {
+      "dns": 0.9846,
+      "ldap": 0.9999,
+      "mssql": 1.0,
+      "netbios": 0.9999,
+      "ntp": 0.9843,
+      "snmp": 0.9996,
+      "ssdp": 0.9999,
+      "syn": 0.9837,
+      "tftp": 0.9987,
+      "udp": 0.9999,
+      "udplag": 0.9846,
+      "webddos": 0.0
+     }
+    }
+   }
+  }
+ },
+ "speed": {
+  "threads": 8,
+  "rounds": 3,
+  "training_seconds_without_spark": {
+   "winner": [
+    14.59,
+    12.52,
+    11.25
+   ],
+   "xgboost": [
+    10.87,
+    9.32,
+    9.84
+   ],
+   "random_forest": [
+    17.14,
+    16.51,
+    16.83
+   ],
+   "svm": [
+    38.1,
+    41.61,
+    37.63
+   ],
+   "k_means": [
+    0.6,
+    0.63,
+    0.58
+   ],
+   "naive_bayes": [
+    0.44,
+    0.47,
+    0.42
+   ],
+   "logistic_regression": [
+    6.54,
+    6.73,
+    6.4
+   ]
+  },
+  "spark_flows_per_second": {
+   "winner": [
+    96848,
+    112402,
+    100531
+   ],
+   "xgboost": [
+    207344,
+    209809,
+    219016
+   ],
+   "random_forest": [
+    299700,
+    305447,
+    351357
+   ],
+   "svm": [
+    659773,
+    758898,
+    674491
+   ],
+   "k_means": [
+    945171,
+    1082054,
+    886057
+   ],
+   "naive_bayes": [
+    851752,
+    952342,
+    966660
+   ],
+   "logistic_regression": [
+    818839,
+    812363,
+    859051
+   ]
+  },
+  "note": "training: fit() alone, rows filled and scaled before; the winner has 60 columns, the paper's models 20. Scoring: saved pipelines on all 03-11 flows in memory, a warm-up round not counted."
+ },
+ "summary": {
+  "unseen_day": {
+   "winner": {
+    "fp": {
+     "median": 6862,
+     "lowest": 6225,
+     "highest": 7582
+    },
+    "fn": {
+     "median": 25,
+     "lowest": 10,
+     "highest": 26
+    },
+    "balanced_accuracy": {
+     "median": 0.9398,
+     "lowest": 0.9334,
+     "highest": 0.9453
+    },
+    "median_recall_by_attack": {
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "portmap": 1.0,
+     "syn": 0.9998,
+     "udp": 1.0,
+     "udplag": 1.0
+    }
+   },
+   "xgboost": {
+    "fp": {
+     "median": 2608,
+     "lowest": 2416,
+     "highest": 3201
+    },
+    "fn": {
+     "median": 331,
+     "lowest": 264,
+     "highest": 458
+    },
+    "balanced_accuracy": {
+     "median": 0.9767,
+     "lowest": 0.9716,
+     "highest": 0.9785
+    },
+    "median_recall_by_attack": {
+     "ldap": 0.9999,
+     "mssql": 1.0,
+     "netbios": 0.9999,
+     "portmap": 0.9997,
+     "syn": 0.9974,
+     "udp": 1.0,
+     "udplag": 0.9877
+    }
+   },
+   "random_forest": {
+    "fp": {
+     "median": 2196,
+     "lowest": 2006,
+     "highest": 2362
+    },
+    "fn": {
+     "median": 740,
+     "lowest": 443,
+     "highest": 879
+    },
+    "balanced_accuracy": {
+     "median": 0.98,
+     "lowest": 0.9786,
+     "highest": 0.9819
+    },
+    "median_recall_by_attack": {
+     "ldap": 0.9999,
+     "mssql": 0.9999,
+     "netbios": 0.9999,
+     "portmap": 0.9988,
+     "syn": 0.9952,
+     "udp": 1.0,
+     "udplag": 0.9514
+    }
+   },
+   "svm": {
+    "fp": {
+     "median": 496,
+     "lowest": 495,
+     "highest": 499
+    },
+    "fn": {
+     "median": 1889,
+     "lowest": 1108,
+     "highest": 2129
+    },
+    "balanced_accuracy": {
+     "median": 0.9941,
+     "lowest": 0.9938,
+     "highest": 0.9947
+    },
+    "median_recall_by_attack": {
+     "ldap": 0.9998,
+     "mssql": 0.9998,
+     "netbios": 0.9998,
+     "portmap": 0.9988,
+     "syn": 0.9843,
+     "udp": 1.0,
+     "udplag": 0.9434
+    }
+   },
+   "k_means": {
+    "fp": {
+     "median": 33,
+     "lowest": 33,
+     "highest": 50375
+    },
+    "fn": {
+     "median": 491189,
+     "lowest": 10674,
+     "highest": 491189
+    },
+    "balanced_accuracy": {
+     "median": 0.591,
+     "lowest": 0.549,
+     "highest": 0.591
+    },
+    "median_recall_by_attack": {
+     "ldap": 0.9982,
+     "mssql": 0.1001,
+     "netbios": 0.0,
+     "portmap": 0.0006,
+     "syn": 0.0,
+     "udp": 0.0,
+     "udplag": 0.0
+    }
+   },
+   "naive_bayes": {
+    "fp": {
+     "median": 39875,
+     "lowest": 39875,
+     "highest": 39875
+    },
+    "fn": {
+     "median": 11308,
+     "lowest": 11308,
+     "highest": 11308
+    },
+    "balanced_accuracy": {
+     "median": 0.6406,
+     "lowest": 0.6406,
+     "highest": 0.6406
+    },
+    "median_recall_by_attack": {
+     "ldap": 1.0,
+     "mssql": 0.9999,
+     "netbios": 0.9989,
+     "portmap": 0.9996,
+     "syn": 0.8891,
+     "udp": 1.0,
+     "udplag": 0.9776
+    }
+   },
+   "logistic_regression": {
+    "fp": {
+     "median": 502,
+     "lowest": 497,
+     "highest": 505
+    },
+    "fn": {
+     "median": 793,
+     "lowest": 694,
+     "highest": 795
+    },
+    "balanced_accuracy": {
+     "median": 0.9949,
+     "lowest": 0.9949,
+     "highest": 0.9951
+    },
+    "median_recall_by_attack": {
+     "ldap": 0.9998,
+     "mssql": 0.9998,
+     "netbios": 0.9998,
+     "portmap": 0.9988,
+     "syn": 0.9949,
+     "udp": 1.0,
+     "udplag": 0.9434
+    }
+   }
+  },
+  "same_day": {
+   "winner": {
+    "fp": {
+     "median": 57,
+     "lowest": 51,
+     "highest": 77
+    },
+    "fn": {
+     "median": 1,
+     "lowest": 1,
+     "highest": 1
+    },
+    "balanced_accuracy": {
+     "median": 0.9983,
+     "lowest": 0.9977,
+     "highest": 0.9985
+    },
+    "median_recall_by_attack": {
+     "dns": 1.0,
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "ntp": 1.0,
+     "snmp": 1.0,
+     "ssdp": 1.0,
+     "syn": 1.0,
+     "tftp": 1.0,
+     "udp": 1.0,
+     "udplag": 1.0,
+     "webddos": 1.0
+    }
+   },
+   "xgboost": {
+    "fp": {
+     "median": 581,
+     "lowest": 556,
+     "highest": 625
+    },
+    "fn": {
+     "median": 271,
+     "lowest": 264,
+     "highest": 279
+    },
+    "balanced_accuracy": {
+     "median": 0.9825,
+     "lowest": 0.9813,
+     "highest": 0.9833
+    },
+    "median_recall_by_attack": {
+     "dns": 0.9995,
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "ntp": 0.9996,
+     "snmp": 0.9999,
+     "ssdp": 0.9999,
+     "syn": 0.9964,
+     "tftp": 0.9999,
+     "udp": 1.0,
+     "udplag": 0.9961,
+     "webddos": 0.9015
+    }
+   },
+   "random_forest": {
+    "fp": {
+     "median": 10,
+     "lowest": 2,
+     "highest": 357
+    },
+    "fn": {
+     "median": 680,
+     "lowest": 522,
+     "highest": 777
+    },
+    "balanced_accuracy": {
+     "median": 0.9987,
+     "lowest": 0.9884,
+     "highest": 0.9989
+    },
+    "median_recall_by_attack": {
+     "dns": 0.9996,
+     "ldap": 0.9999,
+     "mssql": 1.0,
+     "netbios": 1.0,
+     "ntp": 0.9989,
+     "snmp": 0.9998,
+     "ssdp": 0.9999,
+     "syn": 0.9922,
+     "tftp": 0.9992,
+     "udp": 0.9999,
+     "udplag": 0.991,
+     "webddos": 0.4318
+    }
+   },
+   "svm": {
+    "fp": {
+     "median": 166,
+     "lowest": 166,
+     "highest": 171
+    },
+    "fn": {
+     "median": 1282,
+     "lowest": 1241,
+     "highest": 1282
+    },
+    "balanced_accuracy": {
+     "median": 0.9932,
+     "lowest": 0.9931,
+     "highest": 0.9932
+    },
+    "median_recall_by_attack": {
+     "dns": 0.985,
+     "ldap": 0.9999,
+     "mssql": 1.0,
+     "netbios": 0.9999,
+     "ntp": 0.9798,
+     "snmp": 0.9996,
+     "ssdp": 0.9999,
+     "syn": 0.9991,
+     "tftp": 0.9987,
+     "udp": 0.9999,
+     "udplag": 1.0,
+     "webddos": 0.0076
+    }
+   },
+   "k_means": {
+    "fp": {
+     "median": 7,
+     "lowest": 7,
+     "highest": 15189
+    },
+    "fn": {
+     "median": 239076,
+     "lowest": 197,
+     "highest": 239076
+    },
+    "balanced_accuracy": {
+     "median": 0.6376,
+     "lowest": 0.5545,
+     "highest": 0.6376
+    },
+    "median_recall_by_attack": {
+     "dns": 0.9252,
+     "ldap": 0.9982,
+     "mssql": 0.1116,
+     "netbios": 0.0,
+     "ntp": 0.0,
+     "snmp": 0.9986,
+     "ssdp": 0.0006,
+     "syn": 0.0,
+     "tftp": 0.0001,
+     "udp": 0.0,
+     "udplag": 0.0,
+     "webddos": 0.0
+    }
+   },
+   "naive_bayes": {
+    "fp": {
+     "median": 5122,
+     "lowest": 5122,
+     "highest": 5122
+    },
+    "fn": {
+     "median": 4293,
+     "lowest": 4293,
+     "highest": 4293
+    },
+    "balanced_accuracy": {
+     "median": 0.8434,
+     "lowest": 0.8434,
+     "highest": 0.8434
+    },
+    "median_recall_by_attack": {
+     "dns": 0.9998,
+     "ldap": 0.9999,
+     "mssql": 1.0,
+     "netbios": 0.999,
+     "ntp": 0.8974,
+     "snmp": 0.9999,
+     "ssdp": 0.9999,
+     "syn": 0.9849,
+     "tftp": 0.9992,
+     "udp": 1.0,
+     "udplag": 0.9805,
+     "webddos": 0.3333
+    }
+   },
+   "logistic_regression": {
+    "fp": {
+     "median": 162,
+     "lowest": 162,
+     "highest": 162
+    },
+    "fn": {
+     "median": 2082,
+     "lowest": 2082,
+     "highest": 2082
+    },
+    "balanced_accuracy": {
+     "median": 0.9921,
+     "lowest": 0.9921,
+     "highest": 0.9921
+    },
+    "median_recall_by_attack": {
+     "dns": 0.9846,
+     "ldap": 0.9999,
+     "mssql": 1.0,
+     "netbios": 0.9999,
+     "ntp": 0.9843,
+     "snmp": 0.9996,
+     "ssdp": 0.9999,
+     "syn": 0.9837,
+     "tftp": 0.9987,
+     "udp": 0.9999,
+     "udplag": 0.9846,
+     "webddos": 0.0
+    }
+   }
+  },
+  "verdict_against_logistic_regression_on_03-11": "trade",
+  "other_network_20-02": {
+   "fp": {
+    "median": 137898,
+    "lowest": 125134,
+    "highest": 155906
+   },
+   "fn": {
+    "median": 50323,
+    "lowest": 50323,
+    "highest": 50323
+   },
+   "balanced_accuracy": {
+    "median": 0.6105,
+    "lowest": 0.5925,
+    "highest": 0.6233
+   }
+  }
+ },
+ "diagnosis_on_03-11_seed_42": {
+  "note": "found after the result, by looking at 03-11; not a result and not used to choose anything",
+  "as_tested": {
+   "cut_off_as_probability": 0.005694604917843907,
+   "false_alarms": 6225,
+   "missed": 26
+  },
+  "at_0.5": {
+   "cut_off_as_probability": 0.5,
+   "false_alarms": 1216,
+   "missed": 54
+  },
+  "at_0.5%_false_alarms_read_off_03-11": {
+   "cut_off_as_probability": 0.979228007539565,
+   "false_alarms": 277,
+   "missed": 355
+  },
+  "false_alarms_by_protocol": {
+   "6": 6078,
+   "17": 147
+  },
+  "benign_flows_by_protocol": {
+   "6": 39691,
+   "17": 16213,
+   "0": 1061
+  },
+  "false_alarms_median": {
+   "flow_duration": 274.0,
+   "total_fwd_packets": 2.0,
+   "total_backward_packets": 2.0
+  }
+ }
+}

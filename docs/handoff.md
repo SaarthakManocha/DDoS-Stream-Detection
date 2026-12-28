@@ -2,6 +2,17 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-28: T23 done, needs your review. A trade, not an improvement
+README, "A better detector?"; docs/results/detector_search.json and .csv, detector_final.json. Winner committed in ae5a1b5, before 03-11 was opened. Decisions the rules left open: top of src/detector.py and src/search_detector.py.
+1. Is "trade, and a poor one" the right wording? 768 more attacks caught for 6,360 more false alarms.
+2. One fit served both cut-offs, so the candidates judged at 0.5 were also trained without the last tenth of the benign training flows. Acceptable?
+3. **The check cannot see the real problem.** Its benign test flows come from the same day as the training. T14 had already shown that cut-offs do not carry over. A better check needs another day of benign traffic. On which data? 03-11 is used up for
+   choosing; the other network's days are a possibility, but they were looked at too.
+4. In the 20% sample 796 benign flows set the cut-off, so about 4 of them.
+5. WebDDoS decided the search: 132 test flows, one twelfth of the score. Without it "only if both say so" wins. I did not test that on 03-11: it would be a second try. Agreed?
+6. The paper's Logistic Regression setup is number 184 of 224 in the search and best on 03-11. What may the report conclude about choosing models on one day?
+7. Which baseline should T24 and T25 use: the paper's models or this winner? I would keep the paper's; the demo is unchanged.
+
 ### 2026-12-28: T19 done, needs your review
 README, "Show it" at the top of "Run it"; report docs/results/demo_test.json; one folder per run in data/demo. Try it with `python demo.py`.
 1. The start with Docker closed took 197 s, the others 89 and 77 s. The cause is not known; low memory alone is not it, see progress.md. Is "open Docker several minutes early" enough, or do you want
