@@ -718,3 +718,15 @@ without WebDDoS the combination "only if both say so" would have won.
 - 15 new unit tests; all 101 pass (18 files).
 
 Next: the chat reviews T23. T24 not started.
+
+## 2026-12-28 (Claude Code, twenty-second session)
+T23 was accepted as a trade. **T26 done, PRELIMINARY: setting the cut-off from local normal traffic fails on 20-02 and is a trade on 03-11** (the idea comes from a diagnosis that read 03-11, so 03-11 is a repair on a known case).
+`python src/local_cutoff.py` winner, paper, evaluate; model seeds 42 to 46, mixed-in flows seed 42; code 6d3bf42, committed before the run. Afterwards only the drawing of the figure was changed. What the rules left open is decided at the top of the script.
+- Before evaluating: the winner's five models were built again (T23 had saved only seed 42) and the paper's 25 loaded. All 35 counts of T23 reproduced exactly, cut-offs too.
+- 20-02: with the new cut-off all six models miss 99,999 or 100,000 of 100,000 attack flows. The normal traffic there contains flows with higher scores than the attack.
+- 03-11, medians, same test flows: winner 6,484 / 19 with the old cut-off, 585 / 88 with the new one; Logistic Regression 467 / 661 and 353 / 1,476. Trade in both comparisons.
+- 03-11 loses all of Portmap and 81,505 NetBIOS flows, because they fall into the 50 minutes of calibration.
+- 1% attack flows in the calibration set are enough to ruin the cut-off.
+- 12 new unit tests; all 113 pass (19 files).
+
+Next: the chat reviews T26. T24 not started.

@@ -2,6 +2,15 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-28: T26 done, needs your review. Fails on 20-02, a trade on 03-11
+README, "Setting the cut-off from local normal traffic"; report docs/results/local_cutoff.json. Code committed in 6d3bf42 before the run. 03-11 is a repair on a known case: the idea comes from a diagnosis that read it.
+1. **"The paper's best model" was not defined for 20-02.** I took the highest median balanced accuracy, picked for each day and each cut-off anew. The verdicts against all five are in the report. Agreed?
+2. **On 03-11 the calibration time swallows all of Portmap**, the only type not seen in training, and 81,505 NetBIOS flows. So this test says nothing about new attack types. Enough to say so?
+3. On 20-02 the first 500 to 2,000 flows look better than the whole calm period (9,410 / 54,446 against 873 / 100,000 with 500). I report it and call it no recommendation. Agreed?
+4. The 1% and 5% are shares of the finished calibration set. On 20-02 the mixed-in flows are taken out of the test in all three cases; the comparison shows nothing there, because the clean cut-off already misses everything.
+5. 585 / 88 against 467 / 661 is a trade by the rule. I did not invent a price for a missed attack to turn it into a win. Should the report name one?
+6. Conclusion I would draw: on the other network the problem is the scores, not only the cut-off: the most suspicious normal flows score higher than every attack flow, and about half of the attack is out of reach at all cut-offs tried. T24 should not build on these scores there. Which baseline for T24 and T25? I would keep the paper's models and leave the demo as it is.
+
 ### 2026-12-28: T23 done, needs your review. A trade, not an improvement
 README, "A better detector?"; docs/results/detector_search.json and .csv, detector_final.json. Winner committed in ae5a1b5, before 03-11 was opened; chosen on 01-12, but the ideas were formed by people who had seen 03-11. Decisions the rules left open: top of src/detector.py and src/search_detector.py.
 1. Is "trade, and a poor one" the right wording? 768 more attacks caught for 6,360 more false alarms.

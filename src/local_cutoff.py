@@ -282,12 +282,16 @@ def figure(args):
             ax.plot([x0, x1], [y0, y1], "-", color=colour, linewidth=2, alpha=0.6, zorder=2)
             ax.plot(x0, y0, markers[model], color="white", markeredgecolor=colour, markeredgewidth=1.8, markersize=9, zorder=3)
             ax.plot(x1, y1, markers[model], color=colour, markeredgecolor="white", markeredgewidth=1.2, markersize=10, zorder=4)
-            offset, ha = LABELS.get((day, model), ((11, 0), "left"))
-            ax.annotate("T23 winner" if new else NAMES[model], (x1, y1), offset, textcoords="offset points", ha=ha, va="center", color=INK,
+            end, offset, ha, text = LABELS.get((day, model), ("new", (11, 0), "left", NAMES.get(model, "T23 winner")))
+            ax.annotate(text, (x1, y1) if end == "new" else (x0, y0), offset, textcoords="offset points", ha=ha, va="center", color=INK,
                         fontsize=10, fontweight="bold" if new else "normal")
         attacks = sum(n for a, n in r["test"]["by_type"].items() if a != "benign")
         ax.set_xscale("symlog", linthresh=1)  # a count of 0 has a place on this axis
-        ax.set_yscale("symlog", linthresh=1)
+        if day == "20-02":  # nothing below half of the attacks here, so a logarithmic axis would hide the differences
+            ax.set_ylim(0, 1.12 * attacks)
+            ax.yaxis.set_major_formatter(lambda y, _: f"{y:,.0f}")
+        else:
+            ax.set_yscale("symlog", linthresh=1)
         ax.set_xlabel(f"False alarms, of {r['test']['by_type']['benign']:,} benign test flows", color=SOFT)
         ax.set_ylabel(f"Missed attacks, of {attacks:,} attack test flows", color=SOFT)
         ax.set_title(titles[day], color=INK, fontsize=11, loc="left")
@@ -295,14 +299,18 @@ def figure(args):
         ax.set_axisbelow(True)
         ax.spines[:].set_visible(False)
         ax.tick_params(length=0, which="both", colors=SOFT)
-        ax.margins(x=0.2, y=0.12)
+        ax.margins(x=0.2 if day == "20-02" else 0.32, **({} if day == "20-02" else {"y": 0.12}))
     fig.suptitle("Old cut-off (hollow) and new cut-off from local normal traffic (filled), median of 5 seeds\n"
-                 "Both axes are logarithmic; nearer to the lower left corner is better", color=INK, fontsize=12, x=0.01, ha="left")
+                 "All axes are logarithmic except the missed attacks on the right; nearer to the lower left corner is better", color=INK, fontsize=12, x=0.01, ha="left")
     os.makedirs(os.path.dirname(args.figure), exist_ok=True)
     fig.savefig(args.figure, dpi=200, facecolor="white")
 
 
-LABELS = {}  # (day, model): where the name stands beside the filled marker, only to keep names apart
+# (day, model): beside which marker the name stands and where, only to keep names apart. On 20-02 the filled markers share one line.
+LABELS = {("03-11", "svm"): ("new", (-11, 3), "right", "SVM"), ("03-11", "logistic_regression"): ("new", (-11, -3), "right", "Logistic Regression"),
+          ("20-02", "winner"): ("old", (4, -17), "center", "T23 winner"), ("20-02", "xgboost"): ("old", (-11, -8), "right", "XGBoost"),
+          ("20-02", "random_forest"): ("old", (11, 9), "left", "Random Forest"), ("20-02", "naive_bayes"): ("old", (0, 16), "center", "Naive Bayes"),
+          ("20-02", "logistic_regression"): ("old", (0, -17), "center", "Logistic Regression, SVM"), ("20-02", "svm"): ("old", (0, 0), "center", "")}
 
 
 def main():

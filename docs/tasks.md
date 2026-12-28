@@ -60,6 +60,7 @@ Order as listed. Rules are in handoff.md (2026-12-28, phase 2). Measured against
       Reviewed and accepted 2026-12-28. Result by the rule: a trade, not an improvement.
 - [ ] T26 Set the cut-off from normal traffic of the network being watched. Rules in handoff.md (2026-12-28, T26).
       Done when: all models stand in one table with their old and their new cut-off, on 03-11 and on 20-02.
+      Run 2026-12-28, tables in README. Fails on 20-02, a trade on 03-11. Left open until the chat has reviewed it.
 - [ ] T24 Recognise unknown attacks. Rules follow after T26.
 - [ ] T18 Count packets as well as flows per target (a repair on a known case). Rules follow after T26.
 - [ ] T25 A faster scorer. Rules follow after T26.

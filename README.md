@@ -27,6 +27,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > The complete live system starts with one command, `python demo.py`. Three starts in a row worked, one after a crash. With that, every part of the paper on our list
 > ([coverage](docs/paper-coverage.md)) is built; this state is tagged `paper-complete`.
 > Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (chosen on 01-12, but the ideas were formed by people who had seen 03-11).
+> Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack. On the unseen day it is a trade, and a repair on a known case (preliminary).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -91,6 +92,7 @@ generates or sends attack traffic.
 | Speed, queue length and scaling with threads | Measured on real data |
 | The complete live system with one command | Works, reviewed |
 | Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; chosen on 01-12, but the ideas were formed by people who had seen 03-11 |
+| Phase 2: cut-off set from local normal traffic | Done on real data: on the other network every model then misses practically every attack; on the unseen day a trade, and a repair on a known case; waiting for review |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -481,6 +483,55 @@ ranges show randomness and row order, not other data.
 - **Spark pipeline:** the same trees were moved to Spark, not trained again. All 657,874 flows of 03-11 get the same answer and score as in the search version.
 
 The live demo keeps the paper's Random Forest. Reports: [search](docs/results/detector_search.json), [final test](docs/results/detector_final.json).
+
+## Setting the cut-off from local normal traffic (phase 2, preliminary, 28 December 2026)
+
+**It fails on the other network and is a trade on the unseen day.** The idea: watch a network's normal traffic for a while, keep the trained model, and set only the cut-off so that 0.5% of those
+flows are flagged. Nothing is trained again. The models are the ones of the section above, 5 seeds each; every count of theirs that had been reported was reproduced exactly first.
+
+**20-02, the other network, the harder test.** The cut-off comes from the 103,937 prepared flows of the calm period before the attack (08:28 to 10:13). No labels are needed, except to know when that period ends.
+Tested on the rest: 396,063 benign and 100,000 attack flows. Medians of 5 seeds, lowest and highest in brackets.
+
+| Model | False alarms, old cut-off | Missed, old | False alarms, new cut-off | Missed, new |
+|---|---|---|---|---|
+| Winner of the search (XGBoost, 60 columns) | 108,708 (98,684 to 122,641) | 50,323 (all the same) | 873 (154 to 1,318) | 100,000 (99,999 to 100,000) |
+| Logistic Regression | 51,149 (50,881 to 51,157) | 99,999 (all the same) | 2,951 (2,937 to 4,792) | 100,000 (all the same) |
+| SVM | 51,982 (51,765 to 52,103) | 99,999 (99,999 to 100,000) | 5,320 (3,136 to 5,730) | 100,000 (all the same) |
+| Random Forest | 68,819 (64,440 to 82,564) | 55,338 (54,727 to 65,848) | 761 (486 to 1,534) | 100,000 (all the same) |
+| XGBoost, the paper's 20 columns | 67,328 (65,762 to 69,651) | 53,865 (53,864 to 59,883) | 972 (388 to 1,201) | 100,000 (99,999 to 100,000) |
+| Naive Bayes | 172,960 (172,960 to 172,969) | 99,905 (all the same) | 2,450 (all the same) | 100,000 (all the same) |
+
+- **The false alarms go away, and so does the detection.** Some normal flows of that network look more like an attack to the models than the attack itself does. So at 0.5% false
+  alarms nothing is caught, and a lower cut-off catches about half of the attack at best in our runs. The earlier statement "the model ranks flows well" holds for 03-11, not here.
+- **By our rule:** against the paper's best model with its old cut-off (XGBoost) a trade, against the best with the new one (Random Forest) not better. "Best" is the highest median balanced accuracy, picked for each day and cut-off.
+
+**03-11, the unseen day: a repair on a known case.** The idea comes from a diagnosis that had read 03-11. The cut-off comes from the earliest 10% of the benign flows (5,696, 09:18 to 10:08). Attacks run at the
+same time, so somebody has to know which flows are normal. 181,104 attack flows of those 50 minutes are left out: **all of Portmap, the only attack type not seen in training,** and 81,505 of NetBIOS. So
+these counts do not compare with the section above. Tested on 51,269 benign and 419,805 attack flows, for both cut-offs.
+
+| Model | False alarms, old cut-off | Missed, old | False alarms, new cut-off | Missed, new | Balanced accuracy, old and new |
+|---|---|---|---|---|---|
+| Winner of the search | 6,484 (5,899 to 7,171) | 19 (6 to 21) | 585 (528 to 635) | 88 (80 to 108) | 0.9368, 0.9942 |
+| Logistic Regression | 467 (462 to 470) | 661 (564 to 664) | 353 (all the same) | 1,476 (1,079 to 1,697) | 0.9947, 0.9948 |
+| SVM | 464 (463 to 467) | 1,734 (973 to 1,994) | 427 (421 to 430) | 2,212 (1,627 to 2,805) | 0.9934, 0.9932 |
+| Random Forest | 2,010 (1,839 to 2,187) | 612 (397 to 755) | 215 (93 to 315) | 28,721 (21,813 to 61,828) | 0.9795, 0.9627 |
+| XGBoost, the paper's 20 columns | 2,412 (2,194 to 2,908) | 289 (225 to 420) | 775 (627 to 821) | 2,201 (1,245 to 3,318) | 0.9760, 0.9899 |
+| Naive Bayes | 35,943 (all the same) | 11,166 (all the same) | 160 (all the same) | 96,835 (96,835 to 96,842) | 0.6362, 0.8831 |
+
+![Old and new cut-off](docs/figures/local_cutoff.png)
+
+- **By our rule a trade** against Logistic Regression, the paper's best with either cut-off. It is a far better trade than before: against its old cut-off 118 more false alarms and 573 fewer missed attacks. Balanced
+  accuracy still puts Logistic Regression a hair ahead (0.9947 and 0.9948 against 0.9942).
+- **It is no cure for every model.** With the new cut-off every one of the six gives fewer false alarms and misses more attacks than before. Random Forest goes from 612 missed to 28,721.
+- **Recall per attack type, winner, new cut-off:** UDPLag 0.9899, NetBIOS 0.9993, Syn 0.9997, the others 0.9999 or more. Logistic Regression with its old one: UDPLag 0.9434, Syn 0.9949, the others 0.9997 or more.
+- **How much is needed?** On 03-11 the winner needs all 50 minutes: 2,777, 3,995, 3,877 and 2,760 false alarms with the first 100, 500, 1,000 and 2,000 flows, 585 with all 5,696. On 20-02 the first 500 flows (36 seconds)
+  give 9,410 false alarms and 54,446 missed, which looks better than the whole calm period. That is no recommendation: such a small set has not yet seen the odd normal flows, and with 100 flows one seed missed 99,999.
+- **A calm period with attack flows in it ruins the cut-off.** With 1% attack flows mixed in (58), the winner misses 29,578 attacks on 03-11 instead of 88, Logistic Regression 148,007 instead of 1,476. With 5%: 30,253 and 167,927.
+  The reason is simple: with more than 0.5% attack flows in it, the cut-off lands among the attacks. On 20-02 nothing is left to ruin.
+- **It lasts only roughly.** Asked for 0.5%, the winner gives 1.1% false alarms over the rest of 03-11. By tenths of the later benign flows: 2.9, 0.8, 1.0, 0.6, 1.3, 3.3, 1.2, 0.5, 0.0 and 0.0%. It jumps with the traffic
+  and does not simply get worse with time. With the old cut-off it was up to 29%.
+
+Repeat it with `src/local_cutoff.py winner`, `paper`, `evaluate`, in this order. The live demo is unchanged. Report: [local cut-off](docs/results/local_cutoff.json).
 
 ## A different network (20-02 reviewed 24 December 2026, 21-02 withdrawn)
 
@@ -942,6 +993,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/detector.py` | Phase 2: columns, preparation, models, cut-offs and the verdict, shared by the next two |
 | `src/search_detector.py` | Compares 224 detectors on 01-12 alone and names the winner |
 | `src/final_detector.py` | Tests the winner against the paper's six models, 5 seeds each, and moves it to Spark |
+| `src/local_cutoff.py` | Sets the cut-off of the same models again from local normal traffic, on 03-11 and on the other network |
 | `src/check_env.py`, `src/check_kafka.py` | Environment and Kafka checks |
 | `tests/` | Unit tests and a made-up data generator |
 | `docs/results/` | Reports written by the scripts, with command, seed and date |
