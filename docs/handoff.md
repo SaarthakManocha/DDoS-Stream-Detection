@@ -294,6 +294,43 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-28, phase 2: T19 accepted, phase 1 is finished, T23 is next
+Checked by the chat (*): the code of demo.py; `--check`; one full run of `python demo.py --no-browser` with Enter from a script: page 1 ready after 67 s, 20,000 scored, 34 missed,
+68 false alarms, part 2 ready 23 s after it was asked for, alert after 22.6 s, 12 alerts equal offline, exit code 0, no container left. Both pages drawn at 1366 x 768 from
+what they showed in that run: fine.
+1. Enough. The advice is to open Docker early. 2. Agreed. 3. Fine. 4. Fine. 5. Agreed. 6. Yours stays; both say the same. 7. The chat sets it with this commit.
+
+**Phase 2: improve the algorithms.** Baseline: T17, tag `paper-complete`. Order: T23, T24, T18, T25. One at a time, stop for review after each. Phase 1 code, models and
+reports stay as they are: new scripts, new folders, new reports.
+
+**T23 A better detector. Rules, fixed before any run:**
+- **Question:** can a model trained on 01-12 make fewer errors on 03-11 than the paper's six models? Best of them now: Logistic Regression, 500 false alarms and 796
+  missed; XGBoost misses fewest, 351, with 2,627 false alarms.
+- **03-11 is not used to choose anything.** It has been looked at many times (T9, T17, T20 to T22), and we know which columns helped there. So say with every
+  result: "chosen on 01-12, but the ideas were formed by people who had seen 03-11".
+- **How to choose, 01-12 only.** The danger is an attack that was not in training, so the check copies that: 4 folds of 3 attack types each (the 12 types in alphabetical order, dealt out
+  one by one to folds 1 to 4). For each fold train on the earliest 70% of the benign flows and of the 9 other types, and test on the latest 30% of the benign flows and the latest 30%
+  of the 3 types left out. Benign flows are never in training and test at once.
+- **Score of a candidate:** balanced accuracy at its cut-off, as the mean over the 12 left-out types (each type against the benign test flows), then the mean over 2 seeds. Also
+  report the worst type. WebDDoS has 439 flows: report it apart as well.
+- **Candidates, all of them listed before the first run, no additions afterwards:**
+  - Features: (F1) the paper's 20; (F2) F1 without the port; (F3) F2 plus the port as three groups (0-1023, 1024-49151, 49152 up); (F4) all usable columns
+    without ports; (F5) F4 without the tool fingerprints (FINGERPRINTS in train.py).
+  - Models: Logistic Regression (penalty 0, 0.001, 0.1; run until it has settled), Random Forest (depth 10, 20; at least 1 or 50 rows per leaf), XGBoost (depth 4, 6, 8; 100 or 300 trees;
+    at least 1 or 50 weight per leaf), and two combinations of the best Logistic Regression and the best XGBoost: mean of probabilities, and attack only if both say so.
+  - Log scale for the skewed columns (sizes, times, rates) for Logistic Regression: with and without.
+  - Cut-off: 0.5, or the one that gives 0.5% false alarms on the benign flows of the last 10% of the training part. Never set on test flows.
+- The search runs without Spark (scikit-learn and XGBoost; T20 shows that it is faster here), on a 20% sample per class and type (WebDDoS whole), seed 42. A limit of 3 hours: if it is not
+  enough, reduce the settings, not the folds, and say so before looking at scores.
+- **Then commit the winner and the full table of the search. Only after that commit** train it on all of 01-12, 5 seeds, and test on 03-11 and on the same day (70/30 by time).
+  Train the paper's six again with the same 5 seeds. For models without randomness, change the order of the rows with the seed.
+- **What counts as better:** on 03-11 the median of both error counts is lower than for the paper's best model, Logistic Regression, and the ranges over 5 seeds do not
+  overlap in at least one of them. If one falls and the other rises, that is a trade, and is called one. If nothing is better, that is the result.
+- Final model as a Spark pipeline, so that the demo can use it later; its answers must equal the search version's on 20,000 flows, or the difference is explained.
+- Report false alarms, missed attacks, balanced accuracy, recall per attack type, training time and scoring speed. One figure: false alarms against missed attacks, all
+  models, 5 seeds each.
+- Also test the winner once on the other network's 20-02 day, unchanged. Expect it to fail there as before; report it either way.
+
 ### 2026-12-28: T10 reviewed and accepted, all 20 parts of the paper are built, T19 is next
 Checked by the chat with separate code (*): all 51 runs from times.npz, places.npy, waiting.jsonl and sent.json: 36,306,000 flows, each scored once, no prediction different from
 the batch; medians, 95th percentiles, growth, verdicts and Little's ratio (0.932 to 1.062) as reported; the nine drain speeds and 1.25 / 1.13 too. Both charts looked at: fine.

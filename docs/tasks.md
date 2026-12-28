@@ -49,12 +49,17 @@ Order as listed. Rules are in handoff.md (2026-12-25, night). Finished when ever
 - [x] T10 Throughput, queue length and scaling with threads.
       Done when: the highest rate that passes, the check of Little's law and the scaling are reported.
       Reviewed and accepted 2026-12-28. 12 extra runs were added after the planned 39.
-- [ ] T19 The complete system starts with one command. Rules in handoff.md (2026-12-28).
+- [x] T19 The complete system starts with one command. Rules in handoff.md (2026-12-28).
       Done when: three starts in a row work without help, and the chat has reviewed it. Then tag `paper-complete`.
-      Built and tested 2026-12-28: three starts in a row work. Left open until the chat has reviewed it; no tag set.
+      Reviewed and accepted 2026-12-28. Tag `paper-complete` set.
 
 ## Phase 2: improve the algorithms (after phase 1)
-- [ ] Choose the improvements and fix their rules. T18, packets per target, is one candidate.
+Order as listed. Rules are in handoff.md (2026-12-28, phase 2). Measured against the tag `paper-complete`.
+- [ ] T23 A better detector: features, settings and combined models, chosen on 01-12 only.
+      Done when: the chosen model and the paper's six stand in one table with 5 seeds each, on the unseen day.
+- [ ] T24 Recognise unknown attacks. Rules follow after T23.
+- [ ] T18 Count packets as well as flows per target (a repair on a known case). Rules follow after T23.
+- [ ] T25 A faster scorer. Rules follow after T23.
 
 ## Phase 3: the owner's research paper
 - [ ] T11 Paper for the faculty: setup, system configuration, results tables, inferences, improvements over the original. The chat writes it.

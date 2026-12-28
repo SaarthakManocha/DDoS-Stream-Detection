@@ -24,7 +24,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > training from local files. Logistic Regression changes slightly from run to run, and one HDFS run fell outside our rule for "the same".
 > The live pipeline passes our speed rule at 4,000 flows a second on this laptop. 8,000 fails it because of one probably disturbed run of three; 16,000 is too much
 > for the demo's single queue but passes with four. More threads help little.
-> The complete live system starts with one command, `python demo.py`. Three starts in a row worked, one after a crash (preliminary).
+> The complete live system starts with one command, `python demo.py`. Three starts in a row worked, one after a crash. With that, every part of the paper on our list
+> ([coverage](docs/paper-coverage.md)) is built; this state is tagged `paper-complete`.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -87,7 +88,7 @@ generates or sends attack traffic.
 | Crash test: the scorer is killed three times during a replay | Done on real data |
 | Live per-target alert | Done on real data: same counts and alerts as offline |
 | Speed, queue length and scaling with threads | Measured on real data |
-| The complete live system with one command | Works three times in a row; waiting for review |
+| The complete live system with one command | Works, reviewed |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -689,7 +690,7 @@ The first only checks and names every problem in one sentence. The second starts
 `--part 1` or `--part 2` shows only one. Ctrl+C or the normal end stops what the demo started and nothing else; Docker Desktop stays open. After a crash, just start it again.
 Everything below also works by hand. `python demo.py --help` lists what the command leaves out: training, Hadoop and the speed test.
 
-**Tested (preliminary, 28 December 2026).** `python src/demo_test.py` started it three times in a row and sent Enter from a script; nobody helped.
+**Tested (28 December 2026).** `python src/demo_test.py` started it three times in a row and sent Enter from a script; nobody helped.
 
 | Start | Command to ready page | Then |
 |---|---|---|
