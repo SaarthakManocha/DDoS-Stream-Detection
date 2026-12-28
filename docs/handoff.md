@@ -283,6 +283,29 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-28: T10 reviewed and accepted, all 20 parts of the paper are built, T19 is next
+Checked by the chat with separate code (*): all 51 runs from times.npz, places.npy, waiting.jsonl and sent.json: 36,306,000 flows, each scored once, no prediction different from
+the batch; medians, 95th percentiles, growth, verdicts and Little's ratio (0.932 to 1.062) as reported; the nine drain speeds and 1.25 / 1.13 too. Both charts looked at: fine.
+1. Yes: "4,000 by our rule; 8,000 passed in 5 of 6 runs". In the failed run sender, Kafka and scorer all used more processor time for the same work,
+   which fits a disturbed laptop. It does not prove it.
+2. Report them as extra runs, not as (a). 3. Yes, a candidate for phase 2: "algorithmic performance" may mean speed too. 4. Agreed. 5. Done, all 51. 6. With T19, see below.
+
+**T19 One command for the complete live system. Rules, fixed before building:**
+- `python demo.py` in the project folder, on Windows, standard library only. `python demo.py --check` only checks and starts nothing.
+- It checks first, with one plain sentence for each problem: Docker running, image built, models and replay files there, ports 8050 and 8051 free, memory left. It may
+  start Docker Desktop if it is closed. It never stops containers of other projects; it names them.
+- Part 1, detection and response: Kafka, scorer with the paper's Random Forest and --response, live page opens in the browser, then on Enter the replay of 20,000
+  03-11 flows at 200 a second. Warm Spark up first with a few flows that are not counted on the page, so that the slow first seconds are not the first thing seen; say so on the page.
+- Part 2, per-target alert: on Enter, the alert page and the replay of 10:12 to 10:16 of 20-02. One part at a time. If both fit in memory, part 2 may start in the background during part 1.
+- `--part 1` or `--part 2` starts only that one. Ctrl+C at any moment, and the normal end, stop only what the demo started. A second start after a crash must work.
+- Page, part 1: move "Risk and simulated response" above the two charts, so that it is visible at 1366 x 768 without scrolling. Change nothing else on it.
+- Hadoop, training and the speed test stay separate commands, listed by `python demo.py --help`.
+- Test: three starts in a row, one of them with Docker closed before and one after a kill in the middle. Report the time from the command to a ready page for each. Compare counts
+  with T21 (live equals offline) and T16 (alerts). Nothing may be committed that needs this laptop's user name or path.
+- The page must be tested in a real browser at 1366 x 768, both parts, start to end.
+- Also: a committed script for six Logistic Regression runs from local files (extend check_repeat.py), run it, add the sentence to README.
+- Do not set the tag yourself before the review. Docs: README gets a short "Show it" section at the top of "Run it".
+
 ### 2026-12-27: T22 accepted although the rule was missed, T10 is next
 **The decision.** The rule fixed beforehand was missed by Logistic Regression, and that stays in README. It was a weak rule, written by the chat: two runs are too few to
 show how much a model varies. T22 is accepted on evidence that does not involve HDFS (*): Logistic Regression trained six times from local files only, 8 threads, same rows,

@@ -23,7 +23,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > The prepared data can be stored in Hadoop (HDFS) and trained from there. Five of the six models come out identical to
 > training from local files. Logistic Regression changes slightly from run to run, and one HDFS run fell outside our rule for "the same".
 > The live pipeline passes our speed rule at 4,000 flows a second on this laptop. 8,000 fails it because of one probably disturbed run of three; 16,000 is too much
-> for the demo's single queue but passes with four. More threads help little (preliminary).
+> for the demo's single queue but passes with four. More threads help little.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -85,7 +85,7 @@ generates or sends attack traffic.
 | Counting flows per target address over time | Done on real data: one day of three could be scored |
 | Crash test: the scorer is killed three times during a replay | Done on real data |
 | Live per-target alert | Done on real data: same counts and alerts as offline |
-| Speed, queue length and scaling with threads | Measured on real data; preliminary, waiting for review |
+| Speed, queue length and scaling with threads | Measured on real data |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -384,7 +384,7 @@ not disk speed. Our largest file is 4.8 MB and an HDFS block 128 MB, so no file 
 
 Report: [HDFS](docs/results/hdfs_storage.json).
 
-## Speed, queue length and threads (preliminary, 27 December 2026)
+## Speed, queue length and threads (reviewed 28 December 2026)
 
 How many flows a second can the live pipeline score? The Random Forest of the paper's experiment scores recorded 03-11 flows from Kafka, live page off, everything on one laptop with 4 real
 cores. The demo's setup has one topic partition, so Spark scores in one task, whatever the number of threads. A rate passes only if in all 3 runs the sender reached

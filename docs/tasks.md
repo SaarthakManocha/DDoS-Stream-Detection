@@ -48,8 +48,9 @@ Order as listed. Rules are in handoff.md (2026-12-25, night). Finished when ever
       Accepted by the chat 2026-12-27, although one Logistic Regression run missed the rule fixed beforehand: local files alone vary in the same way.
 - [x] T10 Throughput, queue length and scaling with threads.
       Done when: the highest rate that passes, the check of Little's law and the scaling are reported.
-      Reported 2026-12-27, waiting for the chat's review. 12 extra runs were added after the planned 39.
-- [ ] T19 The complete system starts with one command. Tag `paper-complete`.
+      Reviewed and accepted 2026-12-28. 12 extra runs were added after the planned 39.
+- [ ] T19 The complete system starts with one command. Rules in handoff.md (2026-12-28).
+      Done when: three starts in a row work without help, and the chat has reviewed it. Then tag `paper-complete`.
 
 ## Phase 2: improve the algorithms (after phase 1)
 - [ ] Choose the improvements and fix their rules. T18, packets per target, is one candidate.
