@@ -698,3 +698,6 @@ Code 3eb666e, pushed before the test. `python src/demo_test.py`, sample seed 42.
 - 7 new unit tests; all 86 pass (17 files).
 
 Next: the chat reviews T19. Then the tag `paper-complete` and phase 2.
+
+## 2026-12-28 (Claude Code, twenty-first session)
+T23 started. Code for the search committed before any run: `src/detector.py`, `src/search_detector.py`, 12 unit tests. What the rules leave open is decided at the top of both files.
