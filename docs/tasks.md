@@ -58,12 +58,13 @@ Order as listed. Rules are in handoff.md (2026-12-28, phase 2). Measured against
 - [x] T23 A better detector: features, settings and combined models, chosen on 01-12 only.
       Done when: the chosen model and the paper's six stand in one table with 5 seeds each, on the unseen day.
       Reviewed and accepted 2026-12-28. Result by the rule: a trade, not an improvement.
-- [ ] T26 Set the cut-off from normal traffic of the network being watched. Rules in handoff.md (2026-12-28, T26).
+- [x] T26 Set the cut-off from normal traffic of the network being watched. Rules in handoff.md (2026-12-28, T26).
       Done when: all models stand in one table with their old and their new cut-off, on 03-11 and on 20-02.
-      Run 2026-12-28, tables in README. Fails on 20-02, a trade on 03-11. Left open until the chat has reviewed it.
-- [ ] T24 Recognise unknown attacks. Rules follow after T26.
-- [ ] T18 Count packets as well as flows per target (a repair on a known case). Rules follow after T26.
-- [ ] T25 A faster scorer. Rules follow after T26.
+      Reviewed and accepted 2026-12-28. Fails on 20-02, a trade on 03-11.
+- [ ] T18 Count packets as well as flows per target, on 20-02 (a repair on a known case). Rules in handoff.md (2026-12-28, T18).
+      Done when: flows, packets and either one are compared, false alarms included, for both ways of dating a flow.
+- [ ] T25 A faster scorer. Rules follow after T18.
+- [ ] T24 Recognise unknown attacks. Last, and only if it can be finished by 30 December. Rules follow after T25.
 
 ## Phase 3: the owner's research paper
 - [ ] T11 Paper for the faculty: setup, system configuration, results tables, inferences, improvements over the original. The chat writes it.

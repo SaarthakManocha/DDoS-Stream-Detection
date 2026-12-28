@@ -27,7 +27,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > The complete live system starts with one command, `python demo.py`. Three starts in a row worked, one after a crash. With that, every part of the paper on our list
 > ([coverage](docs/paper-coverage.md)) is built; this state is tagged `paper-complete`.
 > Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (chosen on 01-12, but the ideas were formed by people who had seen 03-11).
-> Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack; three of them did so before. On the unseen day it is a trade, and a repair on a known case (preliminary).
+> Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack; three of them did so before. On the unseen day it is a trade, and a repair on a known case.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -92,7 +92,7 @@ generates or sends attack traffic.
 | Speed, queue length and scaling with threads | Measured on real data |
 | The complete live system with one command | Works, reviewed |
 | Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; chosen on 01-12, but the ideas were formed by people who had seen 03-11 |
-| Phase 2: cut-off set from local normal traffic | Done on real data: on the other network every model then misses practically every attack, as three of the six did before; on the unseen day a trade, and a repair on a known case; waiting for review |
+| Phase 2: cut-off set from local normal traffic | Done on real data: on the other network every model then misses practically every attack, as three of the six did before; on the unseen day a trade, and a repair on a known case |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -484,7 +484,7 @@ ranges show randomness and row order, not other data.
 
 The live demo keeps the paper's Random Forest. Reports: [search](docs/results/detector_search.json), [final test](docs/results/detector_final.json).
 
-## Setting the cut-off from local normal traffic (phase 2, preliminary, 28 December 2026)
+## Setting the cut-off from local normal traffic (phase 2, reviewed 28 December 2026)
 
 **It fails on the other network and is a trade on the unseen day.** The idea: watch a network's normal traffic for a while, keep the trained model, and set only the cut-off so that at most 0.5% of those
 flows are flagged. Nothing is trained again. The models are the ones of the section above, 5 seeds each; every count of theirs that had been reported was reproduced exactly first.

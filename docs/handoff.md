@@ -315,6 +315,39 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-28, T18: T26 reviewed and accepted, packets per target is next
+Checked by the chat with separate code (*): all 120 pairs of counts (6 models, 5 seeds, 2 cut-offs, 2 days) from the saved scores, with an own split: all equal. No Portmap flow is in the 03-11 test. Figure: fine.
+One addition, also (*): how well the scores rank attack above normal flows, whatever the cut-off (area under the ROC curve, test flows of T26, median of 5 seeds; 0.5 is guessing):
+
+| Model | 03-11 | 20-02 |
+|---|---|---|
+| T23 winner | 1.0000 | 0.7718 |
+| XGBoost, the paper's columns | 0.9996 | 0.5463 |
+| Random Forest | 0.9989 | 0.5462 |
+| Logistic Regression | 0.9992 | 0.0823 |
+| SVM | 0.9989 | 0.0821 |
+| Naive Bayes | 0.9472 | 0.1823 |
+
+So on 20-02 the linear models rank attack flows *below* most normal ones. That confirms your point 6: there the scores are the problem. The winner ranks best on both days, but not well enough to be useful on
+20-02. Please add this table to local_cutoff.py's report and to README in T18's session (small, no new training).
+1. Agreed. 2. Yes, enough. 3. Agreed. 4. Fine. 5. No price; keep "trade", and give the plain difference: 118 more false alarms, 573 fewer missed. 6. Agreed. The demo and the baseline for later tasks stay with the paper's
+models. 7. Acceptable, and well reported.
+
+**T18 Packets per target. Rules, fixed before any run (the ones of 25 December were lost when the plan changed):**
+- **Why now:** on 20-02 no flow model catches the flood, but counting per target does (T15: 376 of 378 windows). What counting missed is the UDP flood: few flows, many packets.
+- **Honest status:** 20-02 has been seen and this idea comes from its miss. A success is a repair on a known case. There is no other day with addresses and a calm period to test it on: say so.
+- Same raw 20-02 file, corrected clock, 10-second windows, calm period, two conditions and attack windows as T15 (src/watch_crowd.py). Do not change watch_crowd.py's results.
+- Count forward packets per target address (Tot Fwd Pkts). Conditions on packets: above the address's own calm mean + 3 standard deviations, and above the 99.9th percentile of all calm
+  address-windows, exactly as for flows. One packet limit, set once from the calm period, not changed afterwards.
+- **Two ways to date a flow's packets:** (A) all in the window of its start, as in T15; (B) all in the window of its end (start plus duration), because a real recorder reports a flow only then. Calm level
+  and limit are computed for each way with that way. For (B) the calm period uses only flows that end before the first attack. Attack windows for (B): windows in which an attack flow ends.
+- **Three rules side by side, for A and B:** flows alone, packets alone, either one. Per flood: windows caught, first alert after the first attack flow. False alarms: number, per hour, by address, and how many
+  addresses. "Either one" adds up both kinds of false alarm: do not hide that.
+- Also count bytes? No. One new quantity only.
+- Compare with the flow models in one table: which method catches which attack (reflection attacks on 03-11, HTTP flood and UDP flood on 20-02), from existing reports. Leave cells empty where nothing was
+  measured. This table is the point of phase 2: the two methods miss different things.
+- If "either one" catches at least half of the UDP flood's windows and at most doubles the 37 false alarms, the chat will consider it for the live page. Otherwise it stays offline.
+
 ### 2026-12-28, T26: T23 reviewed and accepted as a trade, one follow-up before T24
 Checked by the chat with separate code (*): the winner trained again with own preparation, split and cut-off: seeds 42, 43 and 7 give 6,708 / 10, 6,190 / 26 and 6,412 / 23, inside or
 close to the reported ranges; at 0.5 about 1,100 to 1,300 / 55 to 65. The search table is sorted, its scores are the means of its types, the paper's Logistic Regression is number 184. The winner was committed
