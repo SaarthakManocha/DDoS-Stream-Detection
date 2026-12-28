@@ -26,7 +26,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > for the demo's single queue but passes with four. More threads help little.
 > The complete live system starts with one command, `python demo.py`. Three starts in a row worked, one after a crash. With that, every part of the paper on our list
 > ([coverage](docs/paper-coverage.md)) is built; this state is tagged `paper-complete`.
-> Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (preliminary).
+> Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (preliminary; chosen on 01-12, but the ideas were formed by people who had seen 03-11).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -90,7 +90,7 @@ generates or sends attack traffic.
 | Live per-target alert | Done on real data: same counts and alerts as offline |
 | Speed, queue length and scaling with threads | Measured on real data |
 | The complete live system with one command | Works, reviewed |
-| Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; waiting for review |
+| Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; chosen on 01-12, but the ideas were formed by people who had seen 03-11; waiting for review |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -466,15 +466,17 @@ ranges show randomness and row order, not other data.
   attack types left out of its training, on a 20% sample. The winner and the [full table](docs/results/detector_search.csv) were committed before 03-11 was opened for this task.
 - **The winner is not a new kind of model.** It is XGBoost at its usual size on all usable columns without ports, close to the XGBoost under "Unseen-day results". New is the cut-off, set for 0.5% false
   alarms on benign flows of 01-12 that were kept out of training.
-- **Why it fails: the cut-off does not carry over.** On the same day it gives 57 false alarms in 17,059 benign flows (0.3%), on 03-11 12%. Benign flows of 01-12 are so easy to
+- **Why it fails: the cut-off does not carry over.** On the same day the same procedure gives 57 false alarms in 17,059 benign flows (0.3%), on 03-11 12%. Benign flows of 01-12 are so easy to
   tell apart that the search picks a very low cut-off: with seed 42 a flow counts as an attack from a probability of 0.006. The check copied a new attack type, but not a new day of *benign* traffic. 98% of the false alarms are TCP (seed 42).
 - **Diagnosis only, read off 03-11 (seed 42):** at 0.5 the same model gives 1,216 false alarms and 54 missed, still a trade. At 0.979 it would give 277 and 355, better than Logistic Regression in both. So
   the model ranks flows well, but nothing on 01-12 tells us that cut-off.
-- **The search ranked the wrong things high.** The paper's Logistic Regression setup, best on 03-11, is only number 184 of 224: left out of training, WebDDoS (132 test flows) is missed almost completely. WebDDoS does not occur
-  on 03-11. Without WebDDoS in the score, "attack only if both models say so" would have won. It was not tested on 03-11.
+- **The search did not predict the ranking on 03-11.** The paper's Logistic Regression setup, best there, is only number 184 of 224, and number 173 if WebDDoS (132 test flows, not present on 03-11) is taken out of the
+  score. So WebDDoS does not explain it. That setup misses WebDDoS even when it was trained on it: recall 0.0 on the same day.
+- **WebDDoS did decide the winner.** Without it, "attack only if both models say so" leads the 224 candidates. But its Logistic Regression was picked with WebDDoS in the score; a search without WebDDoS would have
+  built another combination. It was not tested on 03-11.
 - **Recall per attack type on 03-11:** Syn 0.9998, all others 1.0000 to four digits, Portmap (new on that day) and UDPLag included. Logistic Regression: Syn 0.9949, UDPLag 0.9434, the others 0.9988 or more.
 - **Same day** (01-12, 70/30 by time): 57 false alarms and 1 missed attack, against 162 and 2,082 for Logistic Regression. Not independent: the search used a sample of the same flows.
-- **Other network, 20-02, unchanged:** fails as before. 50,323 of 100,000 attack flows missed and 125,134 to 155,906 false alarms in 500,000 benign flows, more than twice the 66,458 of the earlier XGBoost.
+- **Other network, 20-02, unchanged:** fails as before. 50,323 of 100,000 attack flows missed and 125,134 to 155,906 false alarms in 500,000 benign flows, 1.9 to 2.3 times the 66,458 of the earlier XGBoost.
 - **Cost:** training without Spark takes 12.5 s, against 9.8 s for the paper's XGBoost and 6.5 s for Logistic Regression. As a Spark pipeline it scores about 101,000 flows a second in one batch, against 210,000 and 819,000 (medians of 3).
 - **Spark pipeline:** the same trees were moved to Spark, not trained again. All 657,874 flows of 03-11 get the same answer and score as in the search version.
 
