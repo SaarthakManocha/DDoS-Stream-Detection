@@ -177,10 +177,10 @@ def settled(notes):
     count = {}
     for note in notes:
         if note["model"] == LR:
-            entry = count.setdefault(f"{note['features']}, {note['setting']}", {"fits": 0, "settled": 0, "most_steps": 0})
+            entry = count.setdefault(f"{note['features']}, {note['setting']}", {"fits": 0, "settled": 0, "second_method": 0})
             entry["fits"] += 1
             entry["settled"] += note["settled"]
-            entry["most_steps"] = max(entry["most_steps"], note["steps"])
+            entry["second_method"] += note["second_method"]
     return count
 
 
@@ -225,7 +225,7 @@ def main():
         first = notes[0]
         print(f"{time.monotonic() - start:7.0f} s | {i}/{len(waiting)} | {first['features']} {first['model']} fold {first['fold']} seed {first['seed']} | "
               + (" ".join(f"[{n['setting']}: {n['seconds']} s{'' if n.get('settled', True) else ', NOT settled'}"
-                          f"{', ' + str(n['steps']) + ' steps' if 'steps' in n else ''}]" for n in notes) if args.time
+                          f"{', ' + str(n['newton_steps']) + ' Newton steps' if 'newton_steps' in n else ''}]" for n in notes) if args.time
                  else f"{sum(n['seconds'] for n in notes):.0f} s"), flush=True)
     if args.time:
         return shutil.rmtree(folder)

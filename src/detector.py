@@ -9,6 +9,8 @@ What the rules in docs/handoff.md (2026-12-28, phase 2) leave open was decided h
   groups, protocol, flags and down_up_ratio.
 - Missing values become the median. Median, mean and standard deviation come from the rows the model is fitted on.
 - Random Forest has 50 trees and XGBoost learns at its default rate, as in T17.
+- Logistic Regression runs until no slope is above 0.00001, 20,000 steps at most. (3,000 were too few for one of 12 timed fits; changed before any
+  score was looked at.)
 - A flow is an attack if its score is above the cut-off, not equal to it.
 - The cut-off for 0.5% false alarms is read off benign flows that the model has not been trained on.
 - "Attack only if both say so" is the smaller of the two scores against one cut-off.
@@ -31,7 +33,7 @@ FAMILIES = {LR: [{"penalty": p, "log": log} for log in (False, True) for p in (0
             RF: [{"depth": d, "rows_per_leaf": r} for d in (10, 20) for r in (1, 50)],
             XGB: [{"depth": d, "trees": t, "weight_per_leaf": w} for d in (4, 6, 8) for w in (1, 50) for t in (100, 300)]}
 TREES = 50                     # Random Forest
-MAX_STEPS, TOLERANCE = 3000, 1e-5  # Logistic Regression: settled when no slope is larger than the tolerance
+MAX_STEPS, TOLERANCE = 20000, 1e-5  # Logistic Regression: settled when no slope is larger than the tolerance
 
 
 def usable_columns(table):
@@ -129,7 +131,7 @@ def fit(family, setting, columns, x, y, seed, threads):
         model.fit(prepare(x), y, sample_weight=weight)
     if family == LR:
         said = " ".join(str(w.message) for w in caught)
-        notes = {"steps": int(np.max(model.n_iter_)), "settled": "failed to converge" not in said,
+        notes = {"newton_steps": int(np.max(model.n_iter_)), "settled": "failed to converge" not in said,
                  "second_method": "lbfgs" in said}  # Newton's method gives up when columns say the same; then L-BFGS takes over
     return Fitted(family, setting, prepare, model, notes)
 
