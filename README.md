@@ -26,7 +26,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > for the demo's single queue but passes with four. More threads help little.
 > The complete live system starts with one command, `python demo.py`. Three starts in a row worked, one after a crash. With that, every part of the paper on our list
 > ([coverage](docs/paper-coverage.md)) is built; this state is tagged `paper-complete`.
-> Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (preliminary; chosen on 01-12, but the ideas were formed by people who had seen 03-11).
+> Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (chosen on 01-12, but the ideas were formed by people who had seen 03-11).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -90,7 +90,7 @@ generates or sends attack traffic.
 | Live per-target alert | Done on real data: same counts and alerts as offline |
 | Speed, queue length and scaling with threads | Measured on real data |
 | The complete live system with one command | Works, reviewed |
-| Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; chosen on 01-12, but the ideas were formed by people who had seen 03-11; waiting for review |
+| Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; chosen on 01-12, but the ideas were formed by people who had seen 03-11 |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -442,7 +442,7 @@ The time a flow itself lasts is not in the delay either.
 
 Report: [speed test](docs/results/speed_test.json).
 
-## A better detector? (phase 2, preliminary, 28 December 2026)
+## A better detector? (phase 2, reviewed 28 December 2026)
 
 **No, a trade, and a poor one.** The detector we chose misses far fewer attacks on the unseen day than the paper's best model, Logistic Regression, but raises about 14 times as many false
 alarms. By the rule we fixed before the first run, that is a trade and not an improvement. Chosen on 01-12, but the ideas were formed by people who had seen 03-11.

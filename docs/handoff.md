@@ -305,6 +305,30 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-28, T26: T23 reviewed and accepted as a trade, one follow-up before T24
+Checked by the chat with separate code (*): the winner trained again with own preparation, split and cut-off: seeds 42, 43 and 7 give 6,708 / 10, 6,190 / 26 and 6,412 / 23, inside or
+close to the reported ranges; at 0.5 about 1,100 to 1,300 / 55 to 65. The search table is sorted, its scores are the means of its types, the paper's Logistic Regression is number 184. The winner was committed
+before the final test. The figure is fine.
+1. Yes. 2. Yes. 3. **You are right, and it is a fault of the chat's rules:** the check copied a new attack, not a new day of normal traffic, and T14 had shown that cut-offs do not carry over. Say so in
+the report. T26 below is the answer to it. 4. Noted. 5. Agreed, do not test it. 6. That a check on one day ranks models for that day; it did not predict the order on another day. 7. The paper's models, until T26 is reviewed.
+
+**T26 Set the cut-off from the watched network's own normal traffic. Rules, fixed before any run:**
+- **Idea:** T23 shows that the model ranks flows well, but that a cut-off from one day does not fit another. An operator can watch a network for a while before an attack. So keep the model
+  and set only the cut-off again, on normal flows of the new place. Nothing is trained again.
+- **Honest status:** on 03-11 this idea comes from a diagnosis that read 03-11, so a good result there is a repair on a known case. 20-02 of the other network is the harder test: it has a
+  real calm period (T15), so no labels are needed there.
+- **Models:** the T23 winner and the paper's Logistic Regression, SVM, Random Forest, XGBoost and Naive Bayes, 5 seeds each, as trained in T23. K-Means gives no score and is left out. **All of them get the new
+  cut-off**, otherwise the comparison is unfair.
+- **Cut-off:** the one that flags 0.5% of the calibration flows, as in T23. No other rate is tried.
+- **03-11:** calibration on the earliest 10% of the benign flows by time. This needs someone to know that they are normal: say so. Test on all later flows, benign and attack. Report how many attack flows fall
+  into the calibration time and are left out. Both cut-offs are judged on the same test flows.
+- **20-02:** calibration on the prepared flows before the first attack flow (T15's calm period), test on the rest.
+- **How much is needed?** Also with the earliest 100, 500, 1,000 and 2,000 calibration flows.
+- **What if the calm period is not clean?** Mix in 1% and 5% attack flows (random, seed 42; take them from the flows left out of the test, or remove them from it).
+- **Does it last?** On 03-11 the false alarm rate for each tenth of the later benign flows in time order.
+- **Better means:** the rule of T23, against the paper's best model in this same table, once with its old and once with its new cut-off. Report both verdicts, for 03-11 and for 20-02 apart.
+- Report false alarms, missed attacks, balanced accuracy and recall per attack type. One figure: old and new cut-off for each model, joined by a line. New script and report; the demo stays as it is.
+
 ### 2026-12-28, phase 2: T19 accepted, phase 1 is finished, T23 is next
 Checked by the chat (*): the code of demo.py; `--check`; one full run of `python demo.py --no-browser` with Enter from a script: page 1 ready after 67 s, 20,000 scored, 34 missed,
 68 false alarms, part 2 ready 23 s after it was asked for, alert after 22.6 s, 12 alerts equal offline, exit code 0, no container left. Both pages drawn at 1366 x 768 from
