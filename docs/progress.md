@@ -726,6 +726,8 @@ T23 was accepted as a trade. **T26 done, PRELIMINARY: setting the cut-off from l
 - 20-02: with the new cut-off all six models miss 99,999 or 100,000 of 100,000 attack flows. The normal traffic there contains flows with higher scores than the attack.
 - 03-11, medians, same test flows: winner 6,484 / 19 with the old cut-off, 585 / 88 with the new one; Logistic Regression 467 / 661 and 353 / 1,476. Trade in both comparisons.
 - 03-11 loses all of Portmap and 81,505 NetBIOS flows, because they fall into the 50 minutes of calibration.
+- Logistic Regression, SVM and Naive Bayes missed 99.9% or more on 20-02 with the old cut-off already; only the tree models lost detection.
+- Equal scores make the new cut-off stricter than the 0.5% asked for, most of all for Random Forest on 03-11 (0.00 to 0.19%).
 - 1% attack flows in the calibration set are enough to ruin the cut-off.
 - 12 new unit tests; all 113 pass (19 files).
 
