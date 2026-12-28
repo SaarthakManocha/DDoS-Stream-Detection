@@ -1,0 +1,52 @@
+{
+  "command": "python src/check_repeat.py --paper --repeats 6",
+  "date": "2026-12-28",
+  "seed": 42,
+  "threads": 8,
+  "train": "01-12",
+  "test": "03-11",
+  "runs": [
+    {
+      "false_alarms": 500,
+      "missed_attacks": 796,
+      "iterations": 100
+    },
+    {
+      "false_alarms": 500,
+      "missed_attacks": 796,
+      "iterations": 100
+    },
+    {
+      "false_alarms": 503,
+      "missed_attacks": 788,
+      "iterations": 100
+    },
+    {
+      "false_alarms": 500,
+      "missed_attacks": 796,
+      "iterations": 100
+    },
+    {
+      "false_alarms": 503,
+      "missed_attacks": 788,
+      "iterations": 100
+    },
+    {
+      "false_alarms": 503,
+      "missed_attacks": 788,
+      "iterations": 100
+    }
+  ],
+  "different_results": [
+    {
+      "false_alarms": 500,
+      "missed_attacks": 796,
+      "runs": 3
+    },
+    {
+      "false_alarms": 503,
+      "missed_attacks": 788,
+      "runs": 3
+    }
+  ]
+}

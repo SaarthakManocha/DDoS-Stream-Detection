@@ -1,0 +1,347 @@
+{
+ "command": "python src/demo_test.py",
+ "date": "2026-12-28",
+ "sample_seed": 42,
+ "runs": {
+  "docker_closed": {
+   "at": "10:54:02",
+   "before": "Docker Desktop closed",
+   "seconds_to_page_1": 197.0,
+   "peak_memory_gib": {
+    "ddos-demo-replay-1": 0.97,
+    "ddos-demo-scorer": 2.66,
+    "kafka-1": 0.66,
+    "together": 4.22,
+    "ddos-demo-replay-2": 0.08,
+    "ddos-demo-alert": 2.06
+   },
+   "exit_code": 0,
+   "folder": "data/demo/20261228-105455",
+   "seconds": {
+    "command_to_checks_passed": 28.1,
+    "command_to_kafka_ready": 51.8,
+    "command_to_page_1_ready": 196.7,
+    "enter_to_first_scored_flow": 3.1,
+    "enter_to_all_scored": 102.0,
+    "enter_to_replay_2": 0.0
+   },
+   "ended": "normal",
+   "docker_opened_by_demo": true,
+   "on_battery": false,
+   "part_2_started_beside_part_1": true,
+   "part_1": {
+    "sent": 20000,
+    "scored": 20000,
+    "every_sent_flow_once": true,
+    "flagged": 18265,
+    "missed": 34,
+    "false_alarms": 68,
+    "page_shows_the_same": true,
+    "live_and_offline_differ": {
+     "class": 0,
+     "risk": 0,
+     "action": 0,
+     "stopped_by": 0,
+     "because_of": 0,
+     "starts": 0,
+     "why": 0
+    },
+    "classes": {
+     "normal": 1735,
+     "known": 16317,
+     "unknown": 1948
+    },
+    "classes_as_in_t21": true,
+    "flagged_in_t21": 18265,
+    "risks": {
+     "none": 1685,
+     "medium": 89,
+     "low": 50,
+     "high": 18176
+    },
+    "stopped": {
+     "attack": {
+      "flows": 18231,
+      "protected": 26,
+      "stopped": 18202,
+      "by_block": 18200,
+      "by_limit": 2,
+      "share_of_all": 0.998409,
+      "share_of_unprotected": 0.999835
+     },
+     "benign": {
+      "flows": 1769,
+      "protected": 1370,
+      "stopped": 44,
+      "by_block": 0,
+      "by_limit": 44,
+      "share_of_all": 0.024873,
+      "share_of_unprotected": 0.110276
+     }
+    },
+    "stopped_in_t21": {
+     "attack": {
+      "flows": 18231,
+      "protected": 26,
+      "stopped": 18202,
+      "by_block": 18200,
+      "by_limit": 2,
+      "share_of_all": 0.998409,
+      "share_of_unprotected": 0.999835
+     },
+     "benign": {
+      "flows": 1769,
+      "protected": 1370,
+      "stopped": 44,
+      "by_block": 0,
+      "by_limit": 44,
+      "share_of_all": 0.024873,
+      "share_of_unprotected": 0.110276
+     }
+    },
+    "delay_seconds": {
+     "median": 1.788,
+     "largest": 5.504
+    },
+    "warm_up_flows": 2000
+   },
+   "part_2": {
+    "flows_counted": 72081,
+    "flows_in_t16": 72081,
+    "compared_with_offline": {
+     "windows_compared": 24,
+     "address_windows_live": 13813,
+     "address_windows_offline": 13813,
+     "first_window_left_out": false,
+     "only_live": 0,
+     "only_offline": 0,
+     "different_counts": 0,
+     "alerts_live": 12,
+     "alerts_offline": 12,
+     "same_alerts": true,
+     "first_alert_window_live": "10:14:00",
+     "first_alert_window_offline": "10:14:00",
+     "alerted_addresses": [
+      "172.31.69.25"
+     ],
+     "attack_windows": 13,
+     "attack_windows_caught_live": 12,
+     "false_alarms_live": 0,
+     "identical": true
+    },
+    "all_of_this_as_in_t16": true,
+    "first_alert": {
+     "address": "172.31.69.25",
+     "flows": 1445,
+     "limit": 683.0,
+     "window": "10:14:00 to 10:14:10",
+     "first_attack_flow_data_time": "10:13:54",
+     "raised_at_replay_clock": "10:14:16",
+     "raised_at_wall_clock_utc": "05:32:19",
+     "data_seconds_from_first_attack_to_window_end": 16.0,
+     "wall_seconds_from_first_attack_to_alert": 22.66
+    },
+    "seconds_in_t16": 22.97
+   },
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": false
+   }
+  },
+  "killed": {
+   "at": "11:04:14",
+   "before": {
+    "demo_containers": [],
+    "kafka_runs": false
+   },
+   "seconds_to_page_1": 89.3,
+   "exit_code": 1,
+   "seconds_to_stop": 0.0,
+   "left": {
+    "demo_containers": [
+     "ddos-demo-replay-1 running",
+     "ddos-demo-scorer running"
+    ],
+    "kafka_runs": true
+   }
+  },
+  "after_kill": {
+   "at": "11:06:28",
+   "before": {
+    "demo_containers": [
+     "ddos-demo-replay-1 running",
+     "ddos-demo-scorer running"
+    ],
+    "kafka_runs": true
+   },
+   "seconds_to_page_1": 76.6,
+   "peak_memory_gib": {
+    "ddos-demo-replay-1": 0.95,
+    "ddos-demo-scorer": 2.58,
+    "kafka-1": 0.58,
+    "together": 4.07,
+    "ddos-demo-replay-2": 0.08,
+    "ddos-demo-alert": 1.58
+   },
+   "exit_code": 0,
+   "folder": "data/demo/20261228-110636",
+   "seconds": {
+    "command_to_checks_passed": 6.2,
+    "command_to_kafka_ready": 8.2,
+    "command_to_page_1_ready": 76.2,
+    "enter_to_first_scored_flow": 2.1,
+    "enter_to_all_scored": 102.0,
+    "enter_to_replay_2": 0.0
+   },
+   "ended": "normal",
+   "docker_opened_by_demo": false,
+   "on_battery": false,
+   "part_2_started_beside_part_1": true,
+   "part_1": {
+    "sent": 20000,
+    "scored": 20000,
+    "every_sent_flow_once": true,
+    "flagged": 18265,
+    "missed": 34,
+    "false_alarms": 68,
+    "page_shows_the_same": true,
+    "live_and_offline_differ": {
+     "class": 0,
+     "risk": 0,
+     "action": 0,
+     "stopped_by": 0,
+     "because_of": 0,
+     "starts": 0,
+     "why": 0
+    },
+    "classes": {
+     "normal": 1735,
+     "known": 16317,
+     "unknown": 1948
+    },
+    "classes_as_in_t21": true,
+    "flagged_in_t21": 18265,
+    "risks": {
+     "none": 1685,
+     "medium": 89,
+     "low": 50,
+     "high": 18176
+    },
+    "stopped": {
+     "attack": {
+      "flows": 18231,
+      "protected": 26,
+      "stopped": 18202,
+      "by_block": 18200,
+      "by_limit": 2,
+      "share_of_all": 0.998409,
+      "share_of_unprotected": 0.999835
+     },
+     "benign": {
+      "flows": 1769,
+      "protected": 1370,
+      "stopped": 44,
+      "by_block": 0,
+      "by_limit": 44,
+      "share_of_all": 0.024873,
+      "share_of_unprotected": 0.110276
+     }
+    },
+    "stopped_in_t21": {
+     "attack": {
+      "flows": 18231,
+      "protected": 26,
+      "stopped": 18202,
+      "by_block": 18200,
+      "by_limit": 2,
+      "share_of_all": 0.998409,
+      "share_of_unprotected": 0.999835
+     },
+     "benign": {
+      "flows": 1769,
+      "protected": 1370,
+      "stopped": 44,
+      "by_block": 0,
+      "by_limit": 44,
+      "share_of_all": 0.024873,
+      "share_of_unprotected": 0.110276
+     }
+    },
+    "delay_seconds": {
+     "median": 1.126,
+     "largest": 3.256
+    },
+    "warm_up_flows": 2000
+   },
+   "part_2": {
+    "flows_counted": 72081,
+    "flows_in_t16": 72081,
+    "compared_with_offline": {
+     "windows_compared": 24,
+     "address_windows_live": 13813,
+     "address_windows_offline": 13813,
+     "first_window_left_out": false,
+     "only_live": 0,
+     "only_offline": 0,
+     "different_counts": 0,
+     "alerts_live": 12,
+     "alerts_offline": 12,
+     "same_alerts": true,
+     "first_alert_window_live": "10:14:00",
+     "first_alert_window_offline": "10:14:00",
+     "alerted_addresses": [
+      "172.31.69.25"
+     ],
+     "attack_windows": 13,
+     "attack_windows_caught_live": 12,
+     "false_alarms_live": 0,
+     "identical": true
+    },
+    "all_of_this_as_in_t16": true,
+    "first_alert": {
+     "address": "172.31.69.25",
+     "flows": 1445,
+     "limit": 683.0,
+     "window": "10:14:00 to 10:14:10",
+     "first_attack_flow_data_time": "10:13:54",
+     "raised_at_replay_clock": "10:14:16",
+     "raised_at_wall_clock_utc": "05:42:17",
+     "data_seconds_from_first_attack_to_window_end": 16.0,
+     "wall_seconds_from_first_attack_to_alert": 22.61
+    },
+    "seconds_in_t16": 22.97
+   },
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": false
+   }
+  },
+  "ctrl_c_start": {
+   "at": "11:14:11",
+   "before": {
+    "demo_containers": [],
+    "kafka_runs": false
+   },
+   "exit_code": 0,
+   "seconds_to_stop": 3.3,
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": false
+   }
+  },
+  "ctrl_c_replay": {
+   "at": "11:14:30",
+   "before": {
+    "demo_containers": [],
+    "kafka_runs": true
+   },
+   "seconds_to_page_1": 64.0,
+   "exit_code": 0,
+   "seconds_to_stop": 1.6,
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": true
+   }
+  }
+ }
+}

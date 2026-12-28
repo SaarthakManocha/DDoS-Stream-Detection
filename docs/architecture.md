@@ -91,3 +91,14 @@ src/speed_tools.py prepare (messages, batch answers) -> for every run: new topic
 Waiting flows = end of the topic minus the place that the scorer reports to Kafka after each batch. Spark keeps its place to itself, so without that report Kafka could not say it.
 They are counted at a random moment of each second, because Spark's batches start on full seconds. Times of single flows stay in memory until the run is over.
 One partition can be read by only one Spark task at a time. So more threads help only together with more partitions; the demo keeps one, which also keeps the flows in order.
+
+## One command (T19)
+demo.py (Windows, standard library) -> checks -> Kafka -> scorer on port 8050 and its replay, loaded and waiting -> Enter -> part 2's counter on port 8051 and its replay -> Enter.
+- **What is ours.** Every container gets the label ddos-demo, and only labelled ones are removed. Kafka is stopped only if the demo started it; data/demo/kafka.json says so and outlives a crash.
+- **Crash or still running?** A file lock tells. Windows frees it when the process ends, however it ends, so a second start after a crash is allowed and one beside a running demo is not.
+- **Warm-up.** The scorer first sends itself 10 batches of 200 flows and waits for each. Java compiles the code it runs often, so the first batches are slow. These flows never reach the totals or the rules,
+  otherwise the block of the attacker would start before the replay.
+- **Start signal.** The replays load their flows first and then wait for a file in data/demo/<run>. Without that, Enter would be followed by the start of another Spark.
+- **Part 2 gets ready after replay 1, not during it.** Both would share 4 cores, and the delays on the page would grow.
+- **Docker Desktop stays open** at the end, also if the demo opened it: closing it would stop the containers of other projects.
+- Each run leaves run.json, the logs and the response log in data/demo/<run>, outside Git.

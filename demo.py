@@ -38,7 +38,7 @@ NEEDED = {  # file or folder: the command that makes it
         f"{SAMPLE}/_SUCCESS": "src/prepare_comparison.py"},
     2: {f"{ALERT}/{name}": "src/prepare_alert.py" for name in ("baseline.json", "offline.parquet", "flows.parquet")}}
 PORTS = {1: 8050, 2: 8051}
-MEMORY = {1: 4.0, 2: 3.0}  # GiB that must be free inside Docker for Kafka and one part; measured peaks: 3.5 and 2.6
+MEMORY = {1: 4.5, 2: 3.0}  # GiB that must be free inside Docker for Kafka and one part; measured peaks: 4.2 and 2.6
 SECOND = 2.5  # GiB that must be free to start part 2 while the page of part 1 is still up; measured: 2.1
 OTHER = """not part of this command, each started by itself (see "Run it" in README.md):
   training of the paper's models   docker compose run --rm spark python src/paper_models.py

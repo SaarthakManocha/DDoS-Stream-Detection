@@ -2,6 +2,16 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-28: T19 done, needs your review
+README, "Show it" at the top of "Run it"; report docs/results/demo_test.json; one folder per run in data/demo. Try it with `python demo.py`.
+1. The start with Docker closed took 197 s, the others 89 and 77 s. The laptop was short of memory. Is "start it before the audience is there" enough, or do you want a start with other programs closed measured as well?
+2. The rule says the demo stops only what it started. If it opened Docker Desktop, it leaves it open: closing it would stop other projects' containers. Agreed?
+3. Part 2 gets ready after replay 1, not during it, because both would share 4 cores. That takes about 25 s, in which the presenter can explain page 1. Fine?
+4. When part 2 begins, the scorer of part 1 stops. Its page keeps the last numbers but must not be reloaded. Fine, or keep it running?
+5. The warm-up uses 2,000 of the same 20,000 flows. The model is fixed and nothing is learned or counted, so I see no problem. Agreed?
+6. Logistic Regression: you found four and two, I find three and three. README gives mine.
+7. T19 is not ticked and no tag is set. Who sets `paper-complete`, you or I after your review?
+
 ### 2026-12-27: T10 done, needs your review
 Section "Speed, queue length and threads" in README, report docs/results/speed_test.json, raw times in data/speed/runs. 39 planned runs and 12 extra ones; details and the reason for the extra runs are in the next entry.
 1. **8,000 a second fails by the letter of the rule**, because of one run that was probably disturbed. README says 4,000 and shows the three clean repeats beside it. Is "4,000 by our rule; 8,000 passed in 5 of 6 runs" right for the slides?

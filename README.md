@@ -4,7 +4,7 @@ A Kafka and Spark pipeline that classifies network flows as benign or DDoS attac
 first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
-> **Status, 27 December 2026:** both days of the real dataset, 70.4 million flows, are
+> **Status, 28 December 2026:** both days of the real dataset, 70.4 million flows, are
 > cleaned and sampled. Three models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
@@ -24,6 +24,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > training from local files. Logistic Regression changes slightly from run to run, and one HDFS run fell outside our rule for "the same".
 > The live pipeline passes our speed rule at 4,000 flows a second on this laptop. 8,000 fails it because of one probably disturbed run of three; 16,000 is too much
 > for the demo's single queue but passes with four. More threads help little.
+> The complete live system starts with one command, `python demo.py`. Three starts in a row worked, one after a crash (preliminary).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -86,6 +87,7 @@ generates or sends attack traffic.
 | Crash test: the scorer is killed three times during a replay | Done on real data |
 | Live per-target alert | Done on real data: same counts and alerts as offline |
 | Speed, queue length and scaling with threads | Measured on real data |
+| The complete live system with one command | Works three times in a row; waiting for review |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -367,7 +369,8 @@ files and twice from HDFS (seed 42). False alarms / missed attacks:
 - **Logistic Regression misses the rule fixed before the run**, that HDFS results must lie between the two local ones. The two local runs happened to agree, so any difference at all fails.
   13 flows differ in the first HDFS run, none in the second.
 - HDFS is very unlikely to be the cause. Local files alone produce both results: 503 / 788 here with eight threads, and 500 / 796 with one thread and in the paper's experiment earlier. With one thread, one run
-  from each side, local and HDFS agree on every flow. Likely cause: eight threads finish in another order each time, and sums of decimals depend on the order.
+  from each side, local and HDFS agree on every flow. Six more runs from local files only, with eight threads (28 December 2026, [report](docs/results/repeat_check_paper.json)), gave
+  500 / 796 three times and 503 / 788 three times: the same two results, without Hadoop. Likely cause: eight threads finish in another order each time, and sums of decimals depend on the order.
 - Both sides read the same rows in the same order; this was checked, not assumed. The other five models also repeat the counts of the paper's experiment exactly.
 - After a restart of HDFS, the six earlier models were loaded from it and gave the same answers as before for all 20,000 flows of the stream test.
 
@@ -669,6 +672,43 @@ Reports: [demo](docs/results/live_alert_demo.json), [test](docs/results/live_ale
 
 ## Run it
 
+### Show it
+
+With the image built and the models trained (steps 1 to 5 below, once), the complete live system needs one command, on Windows, in the project folder:
+
+```
+python demo.py --check
+python demo.py
+```
+
+The first only checks and names every problem in one sentence. The second starts everything, opens each page in the browser and waits for Enter before each part:
+
+1. **Detection and response:** 20,000 recorded flows of the unseen day at 200 a second, with class, risk level and simulated response, about 2 minutes.
+2. **Flood alert per target:** 4 minutes of recorded traffic from the other network at real speed. The flood starts almost 2 minutes in.
+
+`--part 1` or `--part 2` shows only one. Ctrl+C or the normal end stops what the demo started and nothing else; Docker Desktop stays open. After a crash, just start it again.
+Everything below also works by hand. `python demo.py --help` lists what the command leaves out: training, Hadoop and the speed test.
+
+**Tested (preliminary, 28 December 2026).** `python src/demo_test.py` started it three times in a row and pressed Enter; nobody helped.
+
+| Start | Command to ready page | Then |
+|---|---|---|
+| Docker Desktop closed before | 197 s | both parts to the end |
+| Docker open | 89 s | killed 40 s into the first replay, as in a crash |
+| Straight after that crash | 77 s | both parts to the end |
+
+- **Start it before the audience is there, and close other programs first.** In the first start Windows had about 1 GB of memory left, mostly because of a browser. Docker and Kafka took 52 s of the 197 s; the slow
+  rest is probably due to that, but this was not tested.
+- In both full runs all 20,000 flows were scored once: 34 missed attacks and 68 false alarms, the same class, risk and simulated response for every flow as offline, and the same totals as in "Risk levels and simulated
+  response". Part 2 gave the same 12 alerts as offline, the first 22.7 and 22.6 s after the first attack flow.
+- The first replayed flow was scored 2 to 3 s after Enter. Half of all flows were scored within 1.79 s in the first full run and 1.13 s in the second, the slowest after 5.5 and 3.3 s.
+- Before each replay 2,000 recorded flows warm Spark up. They are counted nowhere, and the page says so.
+- Ctrl+C during the start and during a replay removed everything the demo had started. A Kafka that ran before kept running.
+
+Report: [demo test](docs/results/demo_test.json).
+
+### Step by step
+
 You need Docker Desktop, about 40 GB of free disk space, and the dataset.
 
 1. Get the CSV archives from the
@@ -812,6 +852,8 @@ docker compose run --rm spark python -m unittest discover -s tests
 
 | Path | Contents |
 |---|---|
+| `demo.py` | The complete live system with one command. Runs on Windows |
+| `src/demo_test.py` | Starts it three times in a row, once with Docker closed and once after a crash, and compares every count. Runs on Windows |
 | `src/prepare_data.py` | Cleans the CSVs, samples each attack type, saves Parquet |
 | `src/check_prepared.py` | Checks the prepared data for gaps and unreadable times |
 | `src/train.py` | Trains and evaluates the models with a time-based split |
@@ -832,7 +874,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/speed_tools.py` | Its parts inside the container: prepares and sends the flows, counts the waiting ones, evaluates a run |
 | `src/speed_figures.py` | Draws the two charts of the speed test |
 | `src/system_config.py` | Writes the machine and software versions to docs/system-config.md |
-| `src/check_repeat.py` | Trains the same models several times to see whether the counts move |
+| `src/check_repeat.py` | Trains the same models several times to see whether the counts move; `--paper` does it in the paper's setup |
 | `src/cutoffs.py` | Compares the models at equal false positive rates (diagnosis only) |
 | `src/prepare_ids2018.py` | Brings the other network's CSVs into the same columns |
 | `src/compare_networks.py` | Checks units and benign medians across both datasets, before scoring |

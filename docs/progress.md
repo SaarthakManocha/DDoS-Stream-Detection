@@ -677,3 +677,21 @@ Code and open details fd104bd, pushed before any run on 03-11. `python src/speed
 
 Open: the README sentence on six local Logistic Regression runs (chat, T22 answer) needs a committed script first. Not done, because this session was for T10 only.
 Next: the chat reviews T10. T19 has not been started.
+
+## 2026-12-28 (Claude Code, twentieth session)
+T19 built and tested, PRELIMINARY until the chat reviews it. **`python demo.py` starts the complete live system; three starts in a row worked without help.** No tag set.
+Code 3eb666e, pushed before the test. `python src/demo_test.py`, sample seed 42.
+- Command to ready page: 197.0 s with Docker closed before (28 s Docker, 24 s Kafka, 145 s scorer), 89.3 s with Docker open, 76.6 s after the crash. Two more starts: 81 s (trial, on battery), 64 s (Kafka running before).
+- The slow start: the demo itself reported 1.1 GB of free Windows memory. Task list during it: 44 Chrome processes with 3.3 GB. Likely the cause, not tested.
+- Crash: demo.py killed 40 s into the replay. Scorer, replay and Kafka stayed behind, running. The next start removed the first two, used Kafka on, and stopped it at the end.
+- Counts, both full runs: 20,000 sent and scored once, 18,265 flagged, 34 missed, 68 false alarms; class, risk and response equal offline for every flow; stopped 18,202 attack and 44 benign flows, all as in T21.
+  Part 2: 72,081 flows, 13,813 counts and 12 alerts equal offline, all as in T16.
+- Browser at 1366 x 768, both parts, start to end, during the first full run: the whole risk section is visible without scrolling, down to pixel 576, so also in a window 650 high. No errors in the console.
+- Peak memory in Docker 4.2 GB. The limit in the check was 4.0 during the test and is 4.5 now; nothing else in demo.py changed after the test.
+- Branches the test does not reach, tried afterwards: part 2 when it does not fit beside part 1 (1,000 flows, limit forced; ready 22 s after Enter), `--part 2` alone (ready after 26 s, page opened in
+  Chrome, the default browser), a missing file and a used port (one plain sentence each), a second start beside a running demo (refused). `--part 1` alone was started, and killed once while it was starting; the next start cleaned up and got ready.
+- First trials: one failed on a wrong label option and cleaned up after itself; in one the laptop lid was closed for 7 minutes, so it gave up after its time limit and cleaned up. The demo now keeps Windows awake, but a closed lid still wins.
+- Six runs of Logistic Regression without Hadoop: `python src/check_repeat.py --paper --repeats 6`, seed 42, 8 threads: 500 / 796 three times, 503 / 788 three times. Sentence added to README (open since T22).
+- 7 new unit tests; all 86 pass (17 files).
+
+Next: the chat reviews T19. Then the tag `paper-complete` and phase 2.
