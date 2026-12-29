@@ -2,6 +2,17 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-29: T27 done, needs your review. Context helps a little, counting wins by far
+README, "Showing the models how much traffic a target gets"; report docs/results/context_features.json. Tables, scores and flows with context: data/context.
+1. **Answers:** context helps: yes for both (5 of 5 seeds). Better than counting: no for both (0 of 5). No harm: yes for both (+0.004 and +0.017).
+2. **I call the first yes weak.** Logistic Regression goes from 0.435 to 0.520, which is about guessing. XGBoost gains 0.017 at the median, and misses more attacks than before (60,263 instead of 53,865); the gain comes from fewer false alarms. Agreed?
+3. **Your sentence "it has only learned to count" would be too kind.** On 20-02 the models count worse than the rule. Context only beats both columns together, for both models. I write that the flow columns mislead on another network. Is that fair?
+4. The reason I give (what "many" means was learned on 01-12: about 72,000 flows per 10 s to the target, on 20-02 about 1,700) fits but is not tested. I say so. Enough for the paper?
+5. Logistic Regression with context only ranks well (area 0.988) but has a bad cut-off, and T26's local cut-off makes it worse (0.539). I tried no other. Future work?
+6. Context only gives identical counts for all 5 seeds. So "5 of 5" is really one comparison there; for "both" Logistic Regression hardly changes either.
+7. Counting had 20-02's own calm period, the models at the usual cut-off did not. I name this as an advantage of the rule. The models with the local cut-off had calm traffic too and did worse.
+8. The counting rule per flow has 2,655 false alarms (flows), not 37: those are address-windows, and one flagged window holds many flows.
+
 ### 2026-12-29: T27, details the rules leave open, fixed before any run on 03-11 or 20-02
 Script src/context_features.py; the full list stands at its top. What matters most:
 1. **Flow only is not trained again.** It is T23's Logistic Regression and XGBoost with the paper's 20 columns; T26 saved their scores. The script stops unless they give T26's counts and ranking again. Context only and both go through

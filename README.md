@@ -30,6 +30,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack; three of them did so before. On the unseen day it is a trade, and a repair on a known case.
 > Counting packets as well as flows per target catches that UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (one day, a repair on a known case).
 > A scorer whose Spark tasks write the results themselves is 1.4 times as fast with 4 threads, but only together with bigger batches, and slower with one thread. The demo keeps the old way.
+> Showing two models how much traffic a flow's target gets helps them on the other network, but only a little: they stay far behind simple counting without a model (preliminary, a repair on a known case).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -97,6 +98,7 @@ generates or sends attack traffic.
 | Phase 2: cut-off set from local normal traffic | Done on real data: on the other network every model then misses practically every attack, as three of the six did before; on the unseen day a trade, and a repair on a known case |
 | Phase 2: packets as well as flows per target | Done on real data: catches the missed UDP flood, but with over 1,100 false alarms instead of 37; a repair on a known case |
 | Phase 2: a faster way out of the scorer | Measured on real data: 1.4 times as fast with 4 threads and bigger batches, slower with one thread |
+| Phase 2: traffic per target as extra columns for the models | Done on real data, preliminary: helps a little on the other network, but far behind counting without a model; a repair on a known case |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -783,6 +785,65 @@ The reviewer counted the raw file again with separate code: all numbers equal, e
 Repeat it with `src/watch_packets.py` (`--own-addresses` for the diagnosis) and `src/local_cutoff.py udp`. The rule is not in the live demo; its page now says that the missed UDP flood had few flows but very many packets, instead of "small".
 Reports: [packets per target](docs/results/watch_packets.json), [UDP flood per model](docs/results/local_cutoff.json) under `udp_flood`.
 
+## Showing the models how much traffic a target gets (phase 2, preliminary, 29 December 2026)
+
+**On the other network, both models get better with this context, and both stay far behind simple counting without a model.** Counting reaches a balanced accuracy of 0.995; the models with context reach 0.52 and 0.66, where 0.5 is guessing.
+This was a repair on a known case: the idea comes from 20-02, which had been seen.
+
+Every model so far judges one flow alone. Here each flow also gets three values about its target, for the 10-second window in which the flow ends: log(1 + flows), log(1 + forward packets), and the target's share of all flows of that window.
+They are counted on the whole raw files. No address is given to a model. The values are known only when the window is over.
+
+Same training day (01-12), settings and test flows as before, 5 seeds, usual cut-off, medians. "Both" is the paper's 20 columns plus the three new ones.
+
+**20-02, another network (decides): 396,063 benign and 100,000 attack flows**
+
+| Method | Columns | False alarms | Missed attacks | HTTP flood caught, of 99,861 | UDP flood caught, of 139 | Balanced accuracy |
+|---|---|---|---|---|---|---|
+| Logistic Regression | flow only | 51,149 | 99,999 | 1 | 0 | 0.435 |
+| Logistic Regression | context only | 436 | 65,138 | 34,731 | 131 | 0.674 |
+| Logistic Regression | both | 1,422 | 95,544 | 4,456 | 0 | 0.520 |
+| XGBoost | flow only | 67,328 | 53,865 | 46,099 | 36 | 0.644 |
+| XGBoost | context only | 153,536 | 13 | 99,848 | 139 | 0.806 |
+| XGBoost | both | 29,730 | 60,263 | 39,598 | 139 | 0.661 |
+| **Counting flows per target, no model** | | 2,655 | 268 | 99,732 | 0 | **0.995** |
+| Counting packets per target, no model | | 5,514 | 13 | 99,848 | 139 | 0.993 |
+
+**03-11, same network (proves little): 51,269 benign and 419,805 attack flows**
+
+| Method | Columns | False alarms | Missed attacks | Benign flows to the attacked address flagged, of 98 | Balanced accuracy |
+|---|---|---|---|---|---|
+| Logistic Regression | flow only | 467 | 661 | 1 | 0.995 |
+| Logistic Regression | context only | 9 | 2,295 | 9 | 0.997 |
+| Logistic Regression | both | 13 | 774 | 8 | 0.999 |
+| XGBoost | flow only | 2,412 | 289 | 5 | 0.976 |
+| XGBoost | context only | 1,708 | 2,053 | 12 | 0.981 |
+| XGBoost | both | 763 | 43 | 17 | 0.993 |
+
+![Balanced accuracy with and without context](docs/figures/context_features.png)
+
+The three answers, by rules fixed before the run:
+
+| | Logistic Regression | XGBoost |
+|---|---|---|
+| Does context help on 20-02 (both against flow only, all 5 seeds)? | yes, 0.435 to 0.520 | yes, 0.644 to 0.661 |
+| Better than counting? | **no**, in none of 5 seeds | **no**, in none of 5 seeds |
+| No harm on 03-11? | none, +0.004 | none, +0.017 |
+
+- **"Yes, context helps" is a weak yes.** Logistic Regression goes from worse than guessing to about guessing and still misses 96% of the attacks. XGBoost raises fewer than half as many false alarms, but misses more attacks than before (60,263 instead of 53,865).
+- **The old columns hold the models back.** On 20-02 context only beats "both" for both models: the 20 flow columns learned on one network mislead on the other.
+- **Why counting wins:** it compares each target with that target's own calm traffic. The models learned what "many" means on 01-12, where the target of a typical attack flow gets about 72,000 flows in 10 seconds. In the HTTP flood of 20-02 it is about 1,700, and in the UDP flood 20.
+  That fits the result but was not tested separately. Counting also has an advantage: it saw 20-02's own calm period, the models at the usual cut-off did not.
+- **The local cut-off does not rescue them.** With T26's cut-off (0.5% of the calm flows) no model on 20-02 gets above 0.54.
+- **Context only ranks well with Logistic Regression** (area under the ROC curve 0.988), so there its cut-off is the larger problem. No other cut-off was tried.
+- **Why 03-11 proves little:** nearly all attack flows of a day go to one address and almost no benign flow does (102 of 56,965), so "many flows to this target" is almost the label itself. The price shows in the few benign flows to that address: with both sets XGBoost flags 17 of 98 instead of 5.
+- **"All 5 seeds" says little here:** context only gives the same counts for every seed, and Logistic Regression hardly changes.
+- 297 of the 103,937 calm flows that set the local cut-off end after the flood began, so their context already holds attack traffic. They were kept, as fixed before the run.
+
+Area under the ROC curve on 20-02 (flow only, context only, both): Logistic Regression 0.082, 0.988, 0.587; XGBoost 0.546, 0.806, 0.703. All local cut-off results are in the report.
+Flow only gives exactly the earlier numbers, and limits and false alarms of both counting rules are those of the section above. The live demo is unchanged. This was the last experiment.
+
+Report: [context features](docs/results/context_features.json).
+
 ## A faster way out of the scorer (phase 2, reviewed 29 December 2026)
 
 **Letting Spark's tasks write the results themselves is no clear gain on its own. Together with bigger batches it is 1.4 times as fast with 4 threads, and slower with one.** This improves the system, not the algorithm: the model and every answer stay the same.
@@ -977,6 +1038,21 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    docker compose run --rm spark python src/watch_packets.py
    ```
 
+   Traffic per target as extra columns, about 40 minutes (needs the scores of `src/local_cutoff.py` and the report of `src/watch_packets.py`):
+
+   ```
+   docker compose run --rm --no-deps spark python src/context_features.py windows --day 01-12
+   docker compose run --rm --no-deps spark python src/context_features.py windows --day 03-11
+   docker compose run --rm --no-deps spark python src/context_features.py windows --day 20-02
+   docker compose run --rm --no-deps spark python src/context_features.py join --day 01-12
+   docker compose run --rm --no-deps spark python src/context_features.py join --day 03-11
+   docker compose run --rm --no-deps spark python src/context_features.py join --day 20-02
+   docker compose run --rm --no-deps spark python src/context_features.py train
+   docker compose run --rm --no-deps spark python src/context_features.py score
+   docker compose run --rm --no-deps spark python src/context_features.py rules
+   docker compose run --rm --no-deps spark python src/context_features.py evaluate
+   ```
+
    The paper's own experiment, its figures and the system configuration (the last line runs on Windows):
 
    ```
@@ -1111,6 +1187,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/speed_test.py` | Speed, waiting flows and scaling with threads: starts every run and applies the rule. Runs on Windows |
 | `src/speed_tools.py` | Its parts inside the container: prepares and sends the flows, counts the waiting ones, evaluates a run |
 | `src/speed_figures.py` | Draws the two charts of the speed test |
+| `src/context_features.py` | Phase 2: counts the traffic per target on the raw files, gives it to two models as extra columns, and compares them with counting alone |
 | `src/fast_test.py` | Phase 2: times four ways of getting the results out of Spark, their delay and a crash. Runs on Windows |
 | `src/fast_score.py` | Its parts inside the container: the scorer whose tasks write the results, a reader, the evaluation and the chart |
 | `src/system_config.py` | Writes the machine and software versions to docs/system-config.md |

@@ -770,6 +770,17 @@ Only `--side-lines` was added after the run: it takes medians of what the report
 Next: the chat reviews T25. T24 not started, the owner decides.
 
 ## 2026-12-29 (Claude Code, twenty-fifth session)
-T25 was accepted. **T27 started: code, tests and open decisions committed before the first run on 03-11 or 20-02.** Tried on 01-12 only (`python src/context_features.py windows --day 01-12`, `join --day 01-12`, `try`, seed 42). No result yet.
+T25 was accepted. **T27 done, PRELIMINARY: context helps both models on 20-02 by the rule, but neither comes near counting without a model** (a repair on a known case).
+Code, tests and open decisions committed and pushed (9bbab62) before the first run on 03-11 or 20-02, and not changed since. Tried on 01-12 only (`python src/context_features.py windows --day 01-12`, `join --day 01-12`, `try`, seed 42).
 - 50,063,112 raw flows counted, as many as in T3; none without a readable time, duration or packet count.
 - On the same-day split flow only gives exactly T23's counts (Logistic Regression 162 false alarms and 2,082 missed, XGBoost 625 and 273). With context the numbers there are close to perfect, as the rules expect: no result.
+- Run on 2026-12-29, 15:49 to 16:20, seeds 42 to 46: `python src/context_features.py windows` and `join` for 03-11 and 20-02, then `rules`, `train`, `score`, `evaluate`. Every step passed at the first attempt.
+- Balanced accuracy on 20-02, median (flow only, context only, both): Logistic Regression 0.435, 0.674, 0.520; XGBoost 0.644, 0.806, 0.661. Counting flows 0.995, counting packets 0.993.
+- Answers: context helps yes / yes (5 of 5 seeds each), better than counting no / no (0 of 5), no harm yes / yes (+0.004, +0.017 on 03-11).
+- A weak yes: Logistic Regression with both still misses 95,544 of 100,000 attacks; XGBoost misses more than before (60,263 instead of 53,865) with fewer false alarms (29,730 instead of 67,328).
+- Context only beats both on 20-02 for both models. With the local cut-off nothing gets above 0.54.
+- Typical flows to the target of an attack flow in 10 seconds: 72,163 on 01-12 (all prepared flows), 1,669 in the HTTP flood of 20-02, 20 in the UDP flood.
+- Checks passed: raw flows as in T3 and T15, no unreadable value on any day, every prepared flow has its window, flow only equals T26 (counts at both cut-offs, ranking), every window, limit and false alarm of the counting rules equals T18 way B.
+- 10 new unit tests; all 150 pass (22 files).
+
+Next: the chat reviews T27. By its rules no further experiments: the paper and the slides follow.
