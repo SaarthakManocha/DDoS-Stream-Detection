@@ -67,9 +67,10 @@ Order as listed. Rules are in handoff.md (2026-12-28, phase 2). Measured against
 - [x] T25 A faster scorer: the tasks write the results themselves. Rules in handoff.md (2026-12-29, T25).
       Done when: four variants are timed side by side, no flow is lost and no prediction differs.
       Reviewed and accepted 2026-12-29. V3 (tasks write, batches of 50,000) is 1.41 times as fast with 4 threads; writing from the tasks alone is no clear gain.
-- [ ] T27 Give the models context: how much traffic a flow's target gets. Last experiment. Rules in handoff.md (2026-12-29, T27).
+- [x] T27 Give the models context: how much traffic a flow's target gets. Last experiment. Rules in handoff.md (2026-12-29, T27).
       Done when: flow only, context only and both stand in one table with the counting rules, on 03-11 and 20-02.
-      Run 2026-12-29, waiting for the chat's review. Context helps both models on 20-02 by the rule, but both stay far behind counting (0.52 and 0.66 against 0.995). A repair on a known case.
+      Reviewed and accepted 2026-12-29. Context helps both models on 20-02 by the rule, but both stay far behind counting (0.52 and 0.66 against 0.995). A repair on a known case.
+      Building is finished with this. Phase 3 follows.
 - T24 Recognise unknown attacks: not done, future work.
 
 ## Phase 3: the owner's research paper

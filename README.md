@@ -30,7 +30,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack; three of them did so before. On the unseen day it is a trade, and a repair on a known case.
 > Counting packets as well as flows per target catches that UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (one day, a repair on a known case).
 > A scorer whose Spark tasks write the results themselves is 1.4 times as fast with 4 threads, but only together with bigger batches, and slower with one thread. The demo keeps the old way.
-> Showing two models how much traffic a flow's target gets helps them on the other network, but only a little: they stay far behind simple counting without a model (preliminary, a repair on a known case).
+> Showing two models how much traffic a flow's target gets helps them on the other network, but only a little: they stay far behind simple counting without a model (a repair on a known case). Building is finished; the paper and the slides follow.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -98,7 +98,7 @@ generates or sends attack traffic.
 | Phase 2: cut-off set from local normal traffic | Done on real data: on the other network every model then misses practically every attack, as three of the six did before; on the unseen day a trade, and a repair on a known case |
 | Phase 2: packets as well as flows per target | Done on real data: catches the missed UDP flood, but with over 1,100 false alarms instead of 37; a repair on a known case |
 | Phase 2: a faster way out of the scorer | Measured on real data: 1.4 times as fast with 4 threads and bigger batches, slower with one thread |
-| Phase 2: traffic per target as extra columns for the models | Done on real data, preliminary: helps a little on the other network, but far behind counting without a model; a repair on a known case |
+| Phase 2: traffic per target as extra columns for the models | Done on real data: helps a little on the other network, but far behind counting without a model; a repair on a known case |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -785,7 +785,7 @@ The reviewer counted the raw file again with separate code: all numbers equal, e
 Repeat it with `src/watch_packets.py` (`--own-addresses` for the diagnosis) and `src/local_cutoff.py udp`. The rule is not in the live demo; its page now says that the missed UDP flood had few flows but very many packets, instead of "small".
 Reports: [packets per target](docs/results/watch_packets.json), [UDP flood per model](docs/results/local_cutoff.json) under `udp_flood`.
 
-## Showing the models how much traffic a target gets (phase 2, preliminary, 29 December 2026)
+## Showing the models how much traffic a target gets (phase 2, reviewed 29 December 2026)
 
 **On the other network, both models get better with this context, and both stay far behind simple counting without a model.** Counting reaches a balanced accuracy of 0.995, where 0.5 is guessing. With flow and context columns together the models reach 0.52 and 0.66, with context alone 0.67 and 0.81, and that 0.81 costs an alarm on 39% of all normal flows.
 This was a repair on a known case: the idea comes from 20-02, which had been seen.
@@ -835,10 +835,11 @@ The three answers, by rules fixed before the run:
 - **The local cut-off does not rescue them.** With T26's cut-off (0.5% of the calm flows) no model on 20-02 gets above 0.54.
 - **Context only ranks well with Logistic Regression** (area under the ROC curve 0.988), so there its cut-off is the larger problem. No other cut-off was tried.
 - **Why 03-11 proves little:** nearly all attack flows of a day go to one address and almost no benign flow does (102 of 56,965), so "many flows to this target" is almost the label itself. The price shows in the few benign flows to that address: with both sets XGBoost flags 17 of 98 instead of 5.
+- **The 0.995 hides a miss:** counting flows catches none of the UDP flood, but only 139 of the 100,000 attack flows belong to it. And it is one day of one network.
 - **"All 5 seeds" says little for Logistic Regression,** which hardly changes between seeds. For XGBoost the narrowest win is only 0.001, but its worst run with both sets still beats its best with flow only.
 - 297 of the 103,937 calm flows that set the local cut-off end after the flood began, so their context comes from a window with attack traffic in it. For flows to other targets only the share changes, a little downwards. They were kept, as fixed before the run.
 
-Flow only gives exactly the earlier numbers, and limits and false alarms of both counting rules are those of the section above. The live demo is unchanged. This was the last experiment.
+Flow only gives exactly the earlier numbers, and limits and false alarms of both counting rules are those of the section above. The live demo is unchanged. This was the last experiment. The reviewer counted both days again from the raw files, recomputed every result at the usual cut-off and trained own models with other libraries: same numbers, same picture.
 
 Report: [context features](docs/results/context_features.json).
 

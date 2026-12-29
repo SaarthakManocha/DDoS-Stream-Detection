@@ -370,6 +370,21 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-29, phase 3: T27 reviewed and accepted, building is finished
+Checked by the chat with separate code (*): both test days counted again from the raw files without Spark (7,948,748 and 20,364,525 flows): every window, all three context values of every prepared flow and both rules' answers per flow
+are equal (2,655 / 268 and 5,514 / 13). All 60 results at the usual cut-off (2 days, 2 models, 3 sets, 5 seeds) recomputed from the saved scores with an own split: equal. Own models, trained with scikit-learn and the xgboost library, tell the
+same story on 20-02: Logistic Regression 0.683 with context only and 0.512 with both, XGBoost 0.805 and 0.657 with both.
+1. Accepted. 2. Agreed, weak; for the paper: "context helps, but not enough to be useful". 3. Fair, with "seem to", as you wrote. 4. Enough, always marked as not tested. 5. Future work: context measured against the network's own calm level. It
+would bring the model close to the counting rule by construction, so it needs a new day to mean anything. 6. Good; add that XGBoost with context only is the same for every seed, so those five runs are one result. 7. Right, and important: say it
+wherever 0.995 is quoted. 8. Right, keep the units apart.
+
+**How the paper may use 0.995:** on one day of one other network, a rule that needs that network's own calm traffic, for flows whose window is over. It misses the UDP flood completely; balanced accuracy hides that, because only
+139 of the 100,000 attack flows belong to it. Never quote 0.995 without this.
+
+**What phase 2 showed, in one line:** better models, cut-offs and columns do not carry flow-by-flow detection to another network; comparing each target with its own normal traffic does, for floods of many flows.
+
+**Building is finished.** No new experiments, models or features. From now on only corrections that the chat or the owner asks for. Next: the paper (T11) and the slides (T6), written by the chat.
+
 ### 2026-12-29, T27: T25 reviewed and accepted, last experiment: context for the models
 Checked by the chat with separate code (*): the speed of all 24 drain runs from the raw times (for V1 and V3 from the reader's times, within 0.1%), V0's delays, the crash's 41,634 repeats, and every prediction of V0 and V2: all
 equal. V3's predictions were deleted, so one new V3 run (seed 7, 4 threads): 600,000 results, none lost, none twice, none different from the batch. It ran at 34,014 a second, well above your 24,709 to 26,979, with no V0 beside
