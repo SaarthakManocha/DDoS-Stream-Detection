@@ -787,7 +787,7 @@ Reports: [packets per target](docs/results/watch_packets.json), [UDP flood per m
 
 ## Showing the models how much traffic a target gets (phase 2, preliminary, 29 December 2026)
 
-**On the other network, both models get better with this context, and both stay far behind simple counting without a model.** Counting reaches a balanced accuracy of 0.995; the models with context reach 0.52 and 0.66, where 0.5 is guessing.
+**On the other network, both models get better with this context, and both stay far behind simple counting without a model.** Counting reaches a balanced accuracy of 0.995, where 0.5 is guessing. With flow and context columns together the models reach 0.52 and 0.66, with context alone 0.67 and 0.81, and that 0.81 costs an alarm on 39% of all normal flows.
 This was a repair on a known case: the idea comes from 20-02, which had been seen.
 
 Every model so far judges one flow alone. Here each flow also gets three values about its target, for the 10-second window in which the flow ends: log(1 + flows), log(1 + forward packets), and the target's share of all flows of that window.
@@ -795,29 +795,26 @@ They are counted on the whole raw files. No address is given to a model. The val
 
 Same training day (01-12), settings and test flows as before, 5 seeds, usual cut-off, medians. "Both" is the paper's 20 columns plus the three new ones.
 
-**20-02, another network (decides): 396,063 benign and 100,000 attack flows**
+20-02 (another network, decides) has 396,063 benign and 100,000 attack flows: 99,861 of the HTTP flood and 139 of the UDP flood. 03-11 (same network, proves little) has 51,269 and 419,805; 98 of its benign flows go to the attacked address.
 
-| Method | Columns | False alarms | Missed attacks | HTTP flood caught, of 99,861 | UDP flood caught, of 139 | Balanced accuracy |
-|---|---|---|---|---|---|---|
-| Logistic Regression | flow only | 51,149 | 99,999 | 1 | 0 | 0.435 |
-| Logistic Regression | context only | 436 | 65,138 | 34,731 | 131 | 0.674 |
-| Logistic Regression | both | 1,422 | 95,544 | 4,456 | 0 | 0.520 |
-| XGBoost | flow only | 67,328 | 53,865 | 46,099 | 36 | 0.644 |
-| XGBoost | context only | 153,536 | 13 | 99,848 | 139 | 0.806 |
-| XGBoost | both | 29,730 | 60,263 | 39,598 | 139 | 0.661 |
-| **Counting flows per target, no model** | | 2,655 | 268 | 99,732 | 0 | **0.995** |
-| Counting packets per target, no model | | 5,514 | 13 | 99,848 | 139 | 0.993 |
+| Day | Method | Columns | False alarms | Missed attacks | HTTP flood caught | UDP flood caught | Benign to the attacked address flagged | Balanced accuracy | With the local cut-off | Area under the curve |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 20-02 | Logistic Regression | flow only | 51,149 | 99,999 | 1 | 0 |  | 0.435 | 0.496 | 0.082 |
+| 20-02 | Logistic Regression | context only | 436 | 65,138 | 34,731 | 131 |  | 0.674 | 0.539 | 0.988 |
+| 20-02 | Logistic Regression | both | 1,422 | 95,544 | 4,456 | 0 |  | 0.520 | 0.540 | 0.587 |
+| 20-02 | XGBoost | flow only | 67,328 | 53,865 | 46,099 | 36 |  | 0.644 | 0.499 | 0.546 |
+| 20-02 | XGBoost | context only | 153,536 | 13 | 99,848 | 139 |  | 0.806 | 0.508 | 0.806 |
+| 20-02 | XGBoost | both | 29,730 | 60,263 | 39,598 | 139 |  | 0.661 | 0.498 | 0.703 |
+| 20-02 | **Counting flows per target, no model** | | 2,655 | 268 | 99,732 | 0 | | **0.995** | | |
+| 20-02 | Counting packets per target, no model | | 5,514 | 13 | 99,848 | 139 | | 0.993 | | |
+| 03-11 | Logistic Regression | flow only | 467 | 661 |  |  | 1 | 0.995 | 0.995 | 0.999 |
+| 03-11 | Logistic Regression | context only | 9 | 2,295 |  |  | 9 | 0.997 | 0.993 | 0.998 |
+| 03-11 | Logistic Regression | both | 13 | 774 |  |  | 8 | 0.999 | 0.996 | 1.000 |
+| 03-11 | XGBoost | flow only | 2,412 | 289 |  |  | 5 | 0.976 | 0.990 | 1.000 |
+| 03-11 | XGBoost | context only | 1,708 | 2,053 |  |  | 12 | 0.981 | 0.985 | 0.997 |
+| 03-11 | XGBoost | both | 763 | 43 |  |  | 17 | 0.993 | 0.995 | 1.000 |
 
-**03-11, same network (proves little): 51,269 benign and 419,805 attack flows**
-
-| Method | Columns | False alarms | Missed attacks | Benign flows to the attacked address flagged, of 98 | Balanced accuracy |
-|---|---|---|---|---|---|
-| Logistic Regression | flow only | 467 | 661 | 1 | 0.995 |
-| Logistic Regression | context only | 9 | 2,295 | 9 | 0.997 |
-| Logistic Regression | both | 13 | 774 | 8 | 0.999 |
-| XGBoost | flow only | 2,412 | 289 | 5 | 0.976 |
-| XGBoost | context only | 1,708 | 2,053 | 12 | 0.981 |
-| XGBoost | both | 763 | 43 | 17 | 0.993 |
+The usual cut-off decides. The local cut-off is the earlier one: at most 0.5% flagged of 20-02's calm flows, or of the earliest tenth of 03-11's normal flows. An area of 0.5 is guessing. An empty cell does not apply; 03-11 has no calm period, so no counting rule.
 
 ![Balanced accuracy with and without context](docs/figures/context_features.png)
 
@@ -830,16 +827,17 @@ The three answers, by rules fixed before the run:
 | No harm on 03-11? | none, +0.004 | none, +0.017 |
 
 - **"Yes, context helps" is a weak yes.** Logistic Regression goes from worse than guessing to about guessing and still misses 96% of the attacks. XGBoost raises fewer than half as many false alarms, but misses more attacks than before (60,263 instead of 53,865).
-- **The old columns hold the models back.** On 20-02 context only beats "both" for both models: the 20 flow columns learned on one network mislead on the other.
-- **Why counting wins:** it compares each target with that target's own calm traffic. The models learned what "many" means on 01-12, where the target of a typical attack flow gets about 72,000 flows in 10 seconds. In the HTTP flood of 20-02 it is about 1,700, and in the UDP flood 20.
-  That fits the result but was not tested separately. Counting also has an advantage: it saw 20-02's own calm period, the models at the usual cut-off did not.
+- **By the rule fixed before the run: a model that does not beat counting has only learned to count.** Here the models even count worse than the rule does.
+- **The old columns hold the models back.** On 20-02 context only has a higher balanced accuracy than both together, for both models: what the 20 flow columns taught on one network seems to mislead on the other. For XGBoost that is a trade, with 153,536 false alarms instead of 29,730.
+- **Why counting wins:** both of its limits come from 20-02's own calm traffic. One is for the whole network (99.9% of all calm targets and windows lie below it); that is the one the flood has to pass, because the victim is usually almost silent. The other is each target's own usual level, which mainly keeps busy targets quiet.
+  The models learned what "many" means on 01-12, where the target of a typical attack flow gets about 72,000 flows in 10 seconds (printed by `src/context_features.py try`). In the HTTP flood of 20-02 it is about 1,700, and in the UDP flood 20, which is also why counting flows misses that one.
+  This fits the result but was not tested separately. The calm period is an advantage of counting: the models at the usual cut-off did not see it.
 - **The local cut-off does not rescue them.** With T26's cut-off (0.5% of the calm flows) no model on 20-02 gets above 0.54.
 - **Context only ranks well with Logistic Regression** (area under the ROC curve 0.988), so there its cut-off is the larger problem. No other cut-off was tried.
 - **Why 03-11 proves little:** nearly all attack flows of a day go to one address and almost no benign flow does (102 of 56,965), so "many flows to this target" is almost the label itself. The price shows in the few benign flows to that address: with both sets XGBoost flags 17 of 98 instead of 5.
-- **"All 5 seeds" says little here:** context only gives the same counts for every seed, and Logistic Regression hardly changes.
-- 297 of the 103,937 calm flows that set the local cut-off end after the flood began, so their context already holds attack traffic. They were kept, as fixed before the run.
+- **"All 5 seeds" says little for Logistic Regression,** which hardly changes between seeds. For XGBoost the narrowest win is only 0.001, but its worst run with both sets still beats its best with flow only.
+- 297 of the 103,937 calm flows that set the local cut-off end after the flood began, so their context comes from a window with attack traffic in it. For flows to other targets only the share changes, a little downwards. They were kept, as fixed before the run.
 
-Area under the ROC curve on 20-02 (flow only, context only, both): Logistic Regression 0.082, 0.988, 0.587; XGBoost 0.546, 0.806, 0.703. All local cut-off results are in the report.
 Flow only gives exactly the earlier numbers, and limits and false alarms of both counting rules are those of the section above. The live demo is unchanged. This was the last experiment.
 
 Report: [context features](docs/results/context_features.json).
