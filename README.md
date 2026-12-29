@@ -11,7 +11,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > at the default cut-off. The live demo streams recorded flows from the unseen day through Kafka and scores
 > them as they arrive, in the terminal and on a local live page. **On a different network the same models fail**,
 > and adding a day of that network to training does not repair attack detection. Counting flows per target address, with no
-> model, catches that network's large HTTP flood within 16 seconds but misses a small UDP flood entirely (one day only).
+> model, catches that network's large HTTP flood within 16 seconds but misses a UDP flood of few flows and very many packets entirely (one day only).
 > Killed three times in a replay, the scorer loses no flow if it keeps its place in a fixed folder, and 46% if it does not.
 > The per-target count now also runs live and raises its alert 22 to 24 seconds after the flood's first flow.
 > The paper's own setup, 20 features and six models, is now built as well: four models score 99.5% or more
@@ -28,7 +28,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > ([coverage](docs/paper-coverage.md)) is built; this state is tagged `paper-complete`.
 > Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (chosen on 01-12, but the ideas were formed by people who had seen 03-11).
 > Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack; three of them did so before. On the unseen day it is a trade, and a repair on a known case.
-> Counting packets as well as flows per target catches the small UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (preliminary, one day, a repair on a known case).
+> Counting packets as well as flows per target catches that UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (preliminary, one day, a repair on a known case).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -682,7 +682,7 @@ addresses, 169.254.169.254 (29, Amazon's instance metadata service) and 172.31.0
 
 - **01-12 and 03-11 are not scored.** Their calm periods last 0 and 2.2 seconds, and the rule fixed beforehand asks for 10 minutes.
   So this is one day, one network and one victim.
-- **It misses small floods.** The second condition came out at 683 flows per 10 seconds for every address: a flood below about
+- **It misses floods made of few flows.** The second condition came out at 683 flows per 10 seconds for every address: a flood below about
   68 flows a second at one address is invisible to this rule. The UDP flood peaks
   at 25 flows in a window, because each of its flows is a long stream of packets. Counting flows cannot see that. Counting packets can, at a price: see the next section.
 - **The easy flood was easy.** The victim normally gets 0.3 flows per window and got a median of 1,530 during the HTTP flood.
@@ -737,10 +737,12 @@ the calm period too and was set once. Code and open decisions were committed bef
 - **By the condition fixed beforehand it is not for the live page.** Asked for: at least half of the UDP flood's windows and at most 74 false alarms, twice the 37 of flow counting. The first half is met, the second is missed by far.
 - **"Either one" is the same as packets alone here.** All 37 false alarms of the flow rule are flagged by the packet rule too, so the flow rule adds none of its own: 1,084 (A) and 1,098 (B) come from packets only.
 - **Where the false alarms come from (B):** 118 addresses, led by 23.15.8.129 (120), 23.219.88.11 (119), 169.254.169.254 (82), 23.15.8.139 (81) and 23.219.88.59 (77). At most of the ten worst, a window
-  typically holds one single flow with 2,000 to 4,000 packets. That looks like ordinary large transfers, but we did not check it. 285 are on addresses never seen in the calm period, which only have to pass the limit. None is on the victim.
-  The rule would also have raised 280 alarms inside the calm period that set its limit, against 16 for flows, so many of them were to be expected.
-- **In real use the UDP alert comes after two minutes, not 3 seconds.** The recorder cuts a flow after 120 seconds and reports it only then. In the HTTP flood enough flows end at once, so its 16 seconds hold in B as well.
-- **Why packets see it:** the flood is 797 flows with 89 million packets. The victim normally gets 0.8 packets per window; the quietest flood window in B has 448,815, almost 300 times the limit. So a higher limit might separate the two, but choosing
+  typically holds one single flow with about 2,100 to 4,200 packets. That looks like ordinary large transfers, but we did not check it. 285 are on addresses never seen in the calm period, which only have to pass the limit. None is on the victim.
+  Nine of these ten are public addresses outside the watched network, so there the rule mostly flags traffic going out, not attacks on the network's own machines.
+- **The rule was too loose from the start.** Inside the calm period that set its limit it already flags 280 windows (B), about 159 an hour, more than afterwards. The percentile lets through at most 366 of the 365,830 calm address-windows by design.
+  For flows, the second condition, the address's own level, cuts that to 16. For packets it leaves 288 (A), because a quiet address with one large transfer passes both.
+- **In real use the UDP alert comes after two minutes at the earliest, not after 3 seconds.** The recorder cuts a flow after 120 seconds and reports it only then. In the HTTP flood enough flows end at once, so its 16 seconds hold in B as well.
+- **Why packets see it:** the UDP flood is small only in flows. Its 797 flows carry 89 million packets, about 62 times as many as the 575,394 flows of the HTTP flood. The victim normally gets 0.8 packets per window; the quietest flood window in B has 448,815, almost 300 times the limit. So a higher limit might separate the two, but choosing
   one now, after seeing this, would be fitting the rule to the answer. None was tried.
 
 **Which method catches which attack.** From existing reports; an empty cell means not measured.
@@ -756,6 +758,8 @@ the calm period too and was set once. Code and open decisions were committed bef
 
 - **The two methods miss different things.** The flow models recognise the reflection attacks of the network they were trained on, even Portmap, which was not in training, but at best half of the flood on another network. Counting needs no training, only a calm period. There it sees the HTTP flood with few false alarms, and the UDP flood only with many.
 - **Do not compare the columns as if they were one measure.** The models are judged by the share of flows, counting by the share of 10-second windows. False alarms are flows in one case and address-windows in the other.
+  On 20-02 the models were tested on a sample with 396,063 benign flows, counting on the whole file with 7,372,557. On the full day the models' false alarms would be far more than shown.
+- SVM and Naive Bayes are left out to keep the table short. Both missed 99.9% or more on 20-02; their numbers are in the section on the local cut-off.
 - Reflection attacks are Portmap, NetBIOS, LDAP and MSSQL; the lowest of the four recalls is shown. The models use the cut-off they were trained with, medians of 5 seeds.
 - Counting is not scored on 03-11: only 2.2 seconds of traffic come before the first attack. No report gives the flow models' result on the UDP flood alone; the dataset labels it LOIC-HTTP too, so a few of its flows are in the HTTP column.
 

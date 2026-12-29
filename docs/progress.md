@@ -740,6 +740,8 @@ Seen in the raw 20-02 file before the commit: every duration and packet count is
 - Flows alone, dated by the start: identical to T15 (limit 683, 376 of 378, 0 of 56, 16 s, 37 false alarms, 3.61 an hour).
 - Packets, by start: 377 of 378 and 56 of 56 windows, 1,121 false alarms on 115 addresses. By end: 377 of 378 and 49 of 49, 1,135 on 118 addresses.
 - "Either one" equals packets alone: the packet rule also flags all 37 false alarms of the flow rule.
+- The packet rule already flags 280 windows inside its own calm period (by end), the flow rule 16. So it was too loose from the start.
+- The UDP flood has about 62 times the packets of the HTTP flood; "small" was wrong and is corrected in README, not yet on the live page.
 - First UDP alert after 3 s by start, 123 s by end. Only the second is possible in real use.
 - Condition for the live page (half of the UDP windows, at most 74 false alarms): not met, for either way.
 - Ranking table for T26: all 12 medians equal the chat's. The rest of the T26 report is unchanged.

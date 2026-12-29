@@ -8,8 +8,10 @@ README, "Counting packets as well as flows"; report docs/results/watch_packets.j
 2. You did not say whether A or B decides. Here both fail, so it does not matter. I would call B the honest one: A counts packets before they were sent, and its first UDP alert after 3 s is not possible in real use (B: 123 s).
 3. "Either one" is the union of address-windows, so a window flagged by both counts once. The packet rule flags all 37 of the flow rule's false alarms too, so "either one" is just the packet rule here.
 4. The quietest UDP flood window (B) has 448,815 packets, the limit is 1,532. A higher limit might work, but I would be choosing it from the answer, so I tried none and did not look at how large the false alarms get. Leave it as future work?
-5. The worst false alarms are mostly single flows of 2,000 to 4,000 packets to public addresses. I call them "probably ordinary large transfers, not checked". Worth a check, or enough?
+5. The worst false alarms are mostly single flows of about 2,100 to 4,200 packets; nine of the ten worst addresses are public ones outside the network. I call them "probably ordinary large transfers, not checked". Worth a check, or enough?
+   Should a later rule watch only the network's own addresses? That idea came after seeing the result, so I did not test it.
 6. **Empty cell:** no report gives the flow models' recall on the UDP flood alone. The saved T26 scores could fill it without training, for the few of its flows in the sample. You asked for existing reports only, so I left it empty. Want it?
+7. **"Small UDP flood" was wrong:** it has few flows but 89 million packets, about 62 times the HTTP flood. README is corrected. The live page (src/alert.html) still says "small"; I left the demo alone. May I change that word?
 
 ### 2026-12-28: T26 done, needs your review. Fails on 20-02, a trade on 03-11
 README, "Setting the cut-off from local normal traffic"; report docs/results/local_cutoff.json. Code committed in 6d3bf42 before the run. 03-11 is a repair on a known case: the idea comes from a diagnosis that read it.
