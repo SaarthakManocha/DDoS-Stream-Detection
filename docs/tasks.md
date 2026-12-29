@@ -63,6 +63,7 @@ Order as listed. Rules are in handoff.md (2026-12-28, phase 2). Measured against
       Reviewed and accepted 2026-12-28. Fails on 20-02, a trade on 03-11.
 - [ ] T18 Count packets as well as flows per target, on 20-02 (a repair on a known case). Rules in handoff.md (2026-12-28, T18).
       Done when: flows, packets and either one are compared, false alarms included, for both ways of dating a flow.
+      Run 2026-12-29, preliminary: all UDP flood windows caught, over 1,100 false alarms instead of 37. Condition for the live page not met. Left open until the chat has reviewed it.
 - [ ] T25 A faster scorer. Rules follow after T18.
 - [ ] T24 Recognise unknown attacks. Last, and only if it can be finished by 30 December. Rules follow after T25.
 

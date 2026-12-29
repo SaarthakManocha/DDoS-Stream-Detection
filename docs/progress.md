@@ -734,5 +734,15 @@ T23 was accepted as a trade. **T26 done, PRELIMINARY: setting the cut-off from l
 Next: the chat reviews T26. T24 not started.
 
 ## 2026-12-29 (Claude Code, twenty-third session)
-T26 was accepted. **T18 (packets per target): code and tests written, not run on real data yet.** What the rules left open is decided in the docstring of src/watch_packets.py. The new `ranking` step of src/local_cutoff.py is not run yet either.
+T26 was accepted. **T18 done, PRELIMINARY: counting packets catches the UDP flood that flow counting missed, but with over 1,100 false alarms instead of 37. It stays offline** (a repair on a known case; no other day to test it on).
+`python src/watch_packets.py`, no seed (nothing random), and `python src/local_cutoff.py ranking`, model seeds 42 to 46; both 2026-12-29, code ec758a3, committed and pushed before the run and not changed since.
 Seen in the raw 20-02 file before the commit: every duration and packet count is readable, none is negative, the longest flow lasts 120 seconds. No packet count per address or per window was looked at.
+- Flows alone, dated by the start: identical to T15 (limit 683, 376 of 378, 0 of 56, 16 s, 37 false alarms, 3.61 an hour).
+- Packets, by start: 377 of 378 and 56 of 56 windows, 1,121 false alarms on 115 addresses. By end: 377 of 378 and 49 of 49, 1,135 on 118 addresses.
+- "Either one" equals packets alone: the packet rule also flags all 37 false alarms of the flow rule.
+- First UDP alert after 3 s by start, 123 s by end. Only the second is possible in real use.
+- Condition for the live page (half of the UDP windows, at most 74 false alarms): not met, for either way.
+- Ranking table for T26: all 12 medians equal the chat's. The rest of the T26 report is unchanged.
+- 9 new unit tests; all 122 pass (20 files).
+
+Next: the chat reviews T18. T25 not started.

@@ -41,6 +41,10 @@ Raw CSVs -> src/watch_crowd.py: a Spark window aggregation counts flows per dest
 with the address's own calm level and with a limit for the whole network. No model and no feature columns. The counting function
 also runs on a stream: see the live alert below.
 
+## Counting packets per target (T18, offline only)
+src/watch_packets.py reads the raw 20-02 file once and counts flows and forward packets per address and window, first by the start of a flow, then by its end. It calls baseline() and flag() of watch_crowd.py
+unchanged, so both quantities get the same rule. It stops if flows alone no longer give the numbers of T15.
+
 ## Surviving a crash (T14)
 replay.py gives every flow an ID, because the dataset's own flow_id repeats. With --checkpoint the scorer keeps its place in the topic
 in a fixed folder; with --ledger it writes every scored flow to a file before Spark marks the batch done. That order means a crash can

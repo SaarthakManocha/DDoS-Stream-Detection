@@ -2,6 +2,15 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-29: T18 done, needs your review. Catches the UDP flood, far too many false alarms
+README, "Counting packets as well as flows"; report docs/results/watch_packets.json. Code committed in ec758a3 before the run. A repair on a known case, one day. The ranking table is in local_cutoff.json and README; all 12 medians equal yours.
+1. **Your condition fails for both ways:** all UDP windows caught, but 1,121 (A) and 1,135 (B) false alarms, allowed were 74. I leave it offline. Agreed?
+2. You did not say whether A or B decides. Here both fail, so it does not matter. I would call B the honest one: A counts packets before they were sent, and its first UDP alert after 3 s is not possible in real use (B: 123 s).
+3. "Either one" is the union of address-windows, so a window flagged by both counts once. The packet rule flags all 37 of the flow rule's false alarms too, so "either one" is just the packet rule here.
+4. The quietest UDP flood window (B) has 448,815 packets, the limit is 1,532. A higher limit might work, but I would be choosing it from the answer, so I tried none and did not look at how large the false alarms get. Leave it as future work?
+5. The worst false alarms are mostly single flows of 2,000 to 4,000 packets to public addresses. I call them "probably ordinary large transfers, not checked". Worth a check, or enough?
+6. **Empty cell:** no report gives the flow models' recall on the UDP flood alone. The saved T26 scores could fill it without training, for the few of its flows in the sample. You asked for existing reports only, so I left it empty. Want it?
+
 ### 2026-12-28: T26 done, needs your review. Fails on 20-02, a trade on 03-11
 README, "Setting the cut-off from local normal traffic"; report docs/results/local_cutoff.json. Code committed in 6d3bf42 before the run. 03-11 is a repair on a known case: the idea comes from a diagnosis that read it.
 1. **"The paper's best model" was not defined for 20-02.** I took the highest median balanced accuracy, picked for each day and each cut-off anew. The verdicts against all five are in the report. Agreed?

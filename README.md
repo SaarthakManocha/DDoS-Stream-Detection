@@ -4,7 +4,7 @@ A Kafka and Spark pipeline that classifies network flows as benign or DDoS attac
 first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
-> **Status, 28 December 2026:** both days of the real dataset, 70.4 million flows, are
+> **Status, 29 December 2026:** both days of the real dataset, 70.4 million flows, are
 > cleaned and sampled. Three models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
@@ -28,6 +28,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > ([coverage](docs/paper-coverage.md)) is built; this state is tagged `paper-complete`.
 > Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (chosen on 01-12, but the ideas were formed by people who had seen 03-11).
 > Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack; three of them did so before. On the unseen day it is a trade, and a repair on a known case.
+> Counting packets as well as flows per target catches the small UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (preliminary, one day, a repair on a known case).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -93,6 +94,7 @@ generates or sends attack traffic.
 | The complete live system with one command | Works, reviewed |
 | Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; chosen on 01-12, but the ideas were formed by people who had seen 03-11 |
 | Phase 2: cut-off set from local normal traffic | Done on real data: on the other network every model then misses practically every attack, as three of the six did before; on the unseen day a trade, and a repair on a known case |
+| Phase 2: packets as well as flows per target | Done on real data, preliminary: catches the missed UDP flood, but with over 1,100 false alarms instead of 37; a repair on a known case |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -535,7 +537,22 @@ these counts do not compare with the section above. Tested on 51,269 benign and 
 - **It lasts only roughly.** Asked for 0.5%, the winner gives 1.1% false alarms over the rest of 03-11. By tenths of the later benign flows: 2.9, 0.8, 1.0, 0.5, 1.3, 3.3, 1.2, 0.4, 0.0 and 0.0%. It jumps with the traffic
   and does not simply get worse with time. With the old cut-off it was up to 29%.
 
-Repeat it with `src/local_cutoff.py winner`, `paper`, `evaluate`, in this order. The live demo is unchanged. Report: [local cut-off](docs/results/local_cutoff.json).
+**How well do the scores rank attack above normal flows, whatever the cut-off?** Area under the ROC curve on the same test flows, median of 5 seeds, lowest and highest in brackets. 1 is perfect, 0.5 is guessing. Added on 29 December; the reviewer
+had computed the same medians with separate code.
+
+| Model | 03-11 | 20-02 |
+|---|---|---|
+| Winner of the search | 1.0000 (1.0000 to 1.0000) | 0.7718 (0.6873 to 0.8001) |
+| XGBoost, the paper's columns | 0.9996 (0.9995 to 0.9997) | 0.5463 (0.5152 to 0.5881) |
+| Random Forest | 0.9989 (0.9986 to 0.9992) | 0.5462 (0.4401 to 0.5794) |
+| Logistic Regression | 0.9992 (0.9992 to 0.9992) | 0.0823 (0.0818 to 0.0824) |
+| SVM | 0.9989 (0.9987 to 0.9991) | 0.0821 (0.0820 to 0.0830) |
+| Naive Bayes | 0.9472 (0.9472 to 0.9472) | 0.1823 (0.1823 to 0.1823) |
+
+- On 20-02 Logistic Regression, SVM and Naive Bayes rank attack flows *below* most normal ones. There the scores are the problem, and no cut-off repairs that.
+- The winner ranks best on both days, but on 20-02 not well enough to be useful. Its 1.0000 on 03-11 is rounded; it still makes errors there.
+
+Repeat it with `src/local_cutoff.py winner`, `paper`, `evaluate`, `ranking`, in this order. The live demo is unchanged. Report: [local cut-off](docs/results/local_cutoff.json).
 
 ## A different network (20-02 reviewed 24 December 2026, 21-02 withdrawn)
 
@@ -667,7 +684,7 @@ addresses, 169.254.169.254 (29, Amazon's instance metadata service) and 172.31.0
   So this is one day, one network and one victim.
 - **It misses small floods.** The second condition came out at 683 flows per 10 seconds for every address: a flood below about
   68 flows a second at one address is invisible to this rule. The UDP flood peaks
-  at 25 flows in a window, because each of its flows is a long stream of packets. Counting flows cannot see that.
+  at 25 flows in a window, because each of its flows is a long stream of packets. Counting flows cannot see that. Counting packets can, at a price: see the next section.
 - **The easy flood was easy.** The victim normally gets 0.3 flows per window and got a median of 1,530 during the HTTP flood.
 - **HOIC, the attack the models miss, is untested here:** its file has no addresses. 22-02 has none either.
 - It sees floods, not slow attacks, and a sudden rush of real visitors would look the same.
@@ -690,6 +707,59 @@ addresses, 169.254.169.254 (29, Amazon's instance metadata service) and 172.31.0
   paper's idea, not the paper's detector.
 
 Full reports: [counting per target](docs/results/watch_crowd.json), [each rule alone](docs/results/compare_rules.json).
+
+## Counting packets as well as flows (phase 2, preliminary, 29 December 2026)
+
+**It catches the flood that flow counting missed, and raises about 30 times as many false alarms. It stays offline.** This is a repair on a known case: the idea comes from the UDP flood missed on
+this very day, and no other day has both addresses and a calm period to test it on.
+
+Everything is as in the section above: the same raw 20-02 file, 10-second windows, calm period and two conditions. New is a second quantity, the forward packets sent to each address. Its limit comes from
+the calm period too and was set once. Code and open decisions were committed before the run. Flows alone, dated by the start, gives the numbers of the section above exactly.
+
+**A: every flow and its packets counted at the flow's start.** A best case, because the packets of up to 120 seconds are counted before they were sent. Limits: 683 flows, 1,551 packets.
+
+| Rule | HTTP windows caught | First alert | UDP windows caught | First alert | False alarms | Per hour | Addresses |
+|---|---|---|---|---|---|---|---|
+| Flows alone | 376 of 378 | 16 s | 0 of 56 | never | 37 | 3.6 | 2 |
+| Packets alone | 377 of 378 | 16 s | 56 of 56 | 3 s | 1,121 | 109.5 | 115 |
+| Either one | 377 of 378 | 16 s | 56 of 56 | 3 s | 1,121 | 109.5 | 115 |
+
+**B: counted at the flow's end,** when a real flow recorder reports it. Limits: 684 flows, 1,532 packets.
+
+| Rule | HTTP windows caught | First alert | UDP windows caught | First alert | False alarms | Per hour | Addresses |
+|---|---|---|---|---|---|---|---|
+| Flows alone | 376 of 378 | 16 s | 0 of 49 | never | 37 | 3.6 | 2 |
+| Packets alone | 377 of 378 | 16 s | 49 of 49 | 123 s | 1,135 | 110.5 | 118 |
+| Either one | 377 of 378 | 16 s | 49 of 49 | 123 s | 1,135 | 110.5 | 118 |
+
+"First alert" is counted from the start of the flood's first attack flow. In B the UDP flood has 49 windows instead of 56, because its flows end in fewer windows than they start in.
+
+- **By the condition fixed beforehand it is not for the live page.** Asked for: at least half of the UDP flood's windows and at most 74 false alarms, twice the 37 of flow counting. The first half is met, the second is missed by far.
+- **"Either one" is the same as packets alone here.** All 37 false alarms of the flow rule are flagged by the packet rule too, so the flow rule adds none of its own: 1,084 (A) and 1,098 (B) come from packets only.
+- **Where the false alarms come from (B):** 118 addresses, led by 23.15.8.129 (120), 23.219.88.11 (119), 169.254.169.254 (82), 23.15.8.139 (81) and 23.219.88.59 (77). At most of the ten worst, a window
+  typically holds one single flow with 2,000 to 4,000 packets. That looks like ordinary large transfers, but we did not check it. 285 are on addresses never seen in the calm period, which only have to pass the limit. None is on the victim.
+  The rule would also have raised 280 alarms inside the calm period that set its limit, against 16 for flows, so many of them were to be expected.
+- **In real use the UDP alert comes after two minutes, not 3 seconds.** The recorder cuts a flow after 120 seconds and reports it only then. In the HTTP flood enough flows end at once, so its 16 seconds hold in B as well.
+- **Why packets see it:** the flood is 797 flows with 89 million packets. The victim normally gets 0.8 packets per window; the quietest flood window in B has 448,815, almost 300 times the limit. So a higher limit might separate the two, but choosing
+  one now, after seeing this, would be fitting the rule to the answer. None was tried.
+
+**Which method catches which attack.** From existing reports; an empty cell means not measured.
+
+| Method | Reflection attacks, 03-11 | False alarms, 03-11 | HTTP flood, 20-02 | UDP flood, 20-02 | False alarms, 20-02 |
+|---|---|---|---|---|---|
+| Logistic Regression (share of flows) | 0.9988 or more | 502 of 56,965 benign flows | 0.0000 | | 51,149 of 396,063 benign flows |
+| Random Forest (share of flows) | 0.9988 or more | 2,196 of 56,965 benign flows | 0.4466 | | 68,819 of 396,063 benign flows |
+| XGBoost, the paper's columns (share of flows) | 0.9997 or more | 2,608 of 56,965 benign flows | 0.4613 | | 67,328 of 396,063 benign flows |
+| Winner of the search (share of flows) | 1.0000 (rounded) | 6,862 of 56,965 benign flows | 0.4968 | | 108,708 of 396,063 benign flows |
+| Counting flows per target, dated by the end (windows) | | | 376 of 378 | 0 of 49 | 37 address-windows in 10.3 hours |
+| Counting packets per target, dated by the end (windows) | | | 377 of 378 | 49 of 49 | 1,135 address-windows in 10.3 hours |
+
+- **The two methods miss different things.** The flow models recognise the reflection attacks of the network they were trained on, even Portmap, which was not in training, but at best half of the flood on another network. Counting needs no training, only a calm period. There it sees the HTTP flood with few false alarms, and the UDP flood only with many.
+- **Do not compare the columns as if they were one measure.** The models are judged by the share of flows, counting by the share of 10-second windows. False alarms are flows in one case and address-windows in the other.
+- Reflection attacks are Portmap, NetBIOS, LDAP and MSSQL; the lowest of the four recalls is shown. The models use the cut-off they were trained with, medians of 5 seeds.
+- Counting is not scored on 03-11: only 2.2 seconds of traffic come before the first attack. No report gives the flow models' result on the UDP flood alone; the dataset labels it LOIC-HTTP too, so a few of its flows are in the HTTP column.
+
+Repeat it with `src/watch_packets.py`. The live demo is unchanged. Report: [packets per target](docs/results/watch_packets.json).
 
 ## Live demo (reviewed 23 December 2026)
 
@@ -843,6 +913,7 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    docker compose run --rm spark python src/adapt_network.py
    docker compose run --rm spark python src/watch_crowd.py
    docker compose run --rm spark python src/compare_rules.py
+   docker compose run --rm spark python src/watch_packets.py
    ```
 
    The paper's own experiment, its figures and the system configuration (the last line runs on Windows):
@@ -983,6 +1054,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/adapt_network.py` | Trains with one day of the other network: before, after and control. If memory runs out, repeat it with `--reuse-models --driver-memory 3g` |
 | `src/watch_crowd.py` | Counts flows per target address in 10-second windows and flags unusual jumps, no model |
 | `src/compare_rules.py` | What each part of that rule does alone, a diagnosis made after scoring |
+| `src/watch_packets.py` | Phase 2: counts packets as well as flows per target, for two ways of dating a flow, and builds the table of which method catches which attack |
 | `src/explain_scores.py` | Checks why the scores are high: repeated flows, simple rules, one attack at a time |
 | `src/explain_false_alarms.py` | Checks why Random Forest raises more false alarms on the unseen day |
 | `src/replay.py` | Sends held-out flows to Kafka at a fixed rate |

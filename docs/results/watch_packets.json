@@ -1,0 +1,885 @@
+{
+ "command": "python src/watch_packets.py",
+ "date": "2026-12-29",
+ "seed": null,
+ "day": "20-02",
+ "status": "a repair on a known case: the idea comes from the UDP flood that T15 missed on this day, and no other day has addresses and a calm period",
+ "flows": 7948748,
+ "attack_flows": 576191,
+ "same_as_t15": {
+  "limit": 683.0,
+  "calm_windows": 635,
+  "false_alarms": 37,
+  "per_hour": 3.61,
+  "per_busy_hour": 5.07,
+  "by_address": [
+   [
+    "169.254.169.254",
+    29
+   ],
+   [
+    "172.31.0.2",
+    8
+   ]
+  ],
+  "windows": [
+   378,
+   56
+  ],
+  "caught": [
+   376,
+   0
+  ],
+  "attack_flows": [
+   575394,
+   797
+  ],
+  "wait": [
+   16.0,
+   null
+  ]
+ },
+ "ways": {
+  "A": {
+   "calm_windows": 635,
+   "limits": {
+    "flows": 683.0,
+    "packets": 1551.171
+   },
+   "scored_hours": 10.236,
+   "busy_hours": 7.3,
+   "alerts_inside_the_calm_period_itself": {
+    "flows": 16,
+    "packets": 288,
+    "either_one": 288
+   },
+   "attacked_addresses": {
+    "172.31.69.25": {
+     "flows_mean": 0.3,
+     "flows_std": 0.59,
+     "packets_mean": 0.77,
+     "packets_std": 2.44
+    }
+   },
+   "floods": {
+    "http_flood": {
+     "first_attack_flow": "10:13:54",
+     "attack_flows": 575394,
+     "attack_packets": 1440085,
+     "flows_per_attack_window": {
+      "least": 130,
+      "median": 1530.5,
+      "most": 1623
+     },
+     "packets_per_attack_window": {
+      "least": 330,
+      "median": 3825.5,
+      "most": 4056
+     },
+     "flows": {
+      "windows": 378,
+      "caught": 376,
+      "share": 0.9947,
+      "first_alert": "10:14:10",
+      "seconds_from_first_attack_flow_to_first_alert": 16.0
+     },
+     "packets": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9974,
+      "first_alert": "10:14:10",
+      "seconds_from_first_attack_flow_to_first_alert": 16.0
+     },
+     "either_one": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9974,
+      "first_alert": "10:14:10",
+      "seconds_from_first_attack_flow_to_first_alert": 16.0
+     }
+    },
+    "udp_flood": {
+     "first_attack_flow": "13:14:17",
+     "attack_flows": 797,
+     "attack_packets": 89050026,
+     "flows_per_attack_window": {
+      "least": 2,
+      "median": 14.0,
+      "most": 25
+     },
+     "packets_per_attack_window": {
+      "least": 61094,
+      "median": 1671878.5,
+      "most": 3098149
+     },
+     "flows": {
+      "windows": 56,
+      "caught": 0,
+      "share": 0.0,
+      "first_alert": null,
+      "seconds_from_first_attack_flow_to_first_alert": null
+     },
+     "packets": {
+      "windows": 56,
+      "caught": 56,
+      "share": 1.0,
+      "first_alert": "13:14:20",
+      "seconds_from_first_attack_flow_to_first_alert": 3.0
+     },
+     "either_one": {
+      "windows": 56,
+      "caught": 56,
+      "share": 1.0,
+      "first_alert": "13:14:20",
+      "seconds_from_first_attack_flow_to_first_alert": 3.0
+     }
+    }
+   },
+   "false_alarms": {
+    "flows": {
+     "count": 37,
+     "per_hour": 3.61,
+     "count_in_busy_minutes": 37,
+     "per_busy_hour": 5.07,
+     "addresses": 2,
+     "on_addresses_never_seen_in_calm_period": 0,
+     "on_attacked_addresses": 0,
+     "worst_addresses": [
+      {
+       "address": "169.254.169.254",
+       "false_alarms": 29,
+       "by_flows": 29,
+       "by_packets": 29,
+       "seen_in_calm_period": true,
+       "median_flows": 729.0,
+       "median_packets": 1852.0
+      },
+      {
+       "address": "172.31.0.2",
+       "false_alarms": 8,
+       "by_flows": 8,
+       "by_packets": 8,
+       "seen_in_calm_period": true,
+       "median_flows": 2051.5,
+       "median_packets": 2415.0
+      }
+     ]
+    },
+    "packets": {
+     "count": 1121,
+     "per_hour": 109.51,
+     "count_in_busy_minutes": 1121,
+     "per_busy_hour": 153.56,
+     "addresses": 115,
+     "on_addresses_never_seen_in_calm_period": 285,
+     "on_attacked_addresses": 0,
+     "worst_addresses": [
+      {
+       "address": "23.15.8.129",
+       "false_alarms": 122,
+       "by_flows": 0,
+       "by_packets": 122,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2998.0
+      },
+      {
+       "address": "23.219.88.11",
+       "false_alarms": 116,
+       "by_flows": 0,
+       "by_packets": 116,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2190.5
+      },
+      {
+       "address": "169.254.169.254",
+       "false_alarms": 81,
+       "by_flows": 29,
+       "by_packets": 81,
+       "seen_in_calm_period": true,
+       "median_flows": 664.0,
+       "median_packets": 1685.0
+      },
+      {
+       "address": "23.219.88.59",
+       "false_alarms": 78,
+       "by_flows": 0,
+       "by_packets": 78,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2142.0
+      },
+      {
+       "address": "23.15.8.139",
+       "false_alarms": 72,
+       "by_flows": 0,
+       "by_packets": 72,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 4226.0
+      },
+      {
+       "address": "23.219.88.26",
+       "false_alarms": 51,
+       "by_flows": 0,
+       "by_packets": 51,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2796.0
+      },
+      {
+       "address": "23.67.251.91",
+       "false_alarms": 51,
+       "by_flows": 0,
+       "by_packets": 51,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2132.0
+      },
+      {
+       "address": "216.243.229.161",
+       "false_alarms": 32,
+       "by_flows": 0,
+       "by_packets": 32,
+       "seen_in_calm_period": true,
+       "median_flows": 2.0,
+       "median_packets": 2319.0
+      },
+      {
+       "address": "23.67.251.161",
+       "false_alarms": 26,
+       "by_flows": 0,
+       "by_packets": 26,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2871.5
+      },
+      {
+       "address": "23.219.88.74",
+       "false_alarms": 24,
+       "by_flows": 0,
+       "by_packets": 24,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2799.0
+      }
+     ]
+    },
+    "either_one": {
+     "count": 1121,
+     "per_hour": 109.51,
+     "count_in_busy_minutes": 1121,
+     "per_busy_hour": 153.56,
+     "addresses": 115,
+     "on_addresses_never_seen_in_calm_period": 285,
+     "on_attacked_addresses": 0,
+     "worst_addresses": [
+      {
+       "address": "23.15.8.129",
+       "false_alarms": 122,
+       "by_flows": 0,
+       "by_packets": 122,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2998.0
+      },
+      {
+       "address": "23.219.88.11",
+       "false_alarms": 116,
+       "by_flows": 0,
+       "by_packets": 116,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2190.5
+      },
+      {
+       "address": "169.254.169.254",
+       "false_alarms": 81,
+       "by_flows": 29,
+       "by_packets": 81,
+       "seen_in_calm_period": true,
+       "median_flows": 664.0,
+       "median_packets": 1685.0
+      },
+      {
+       "address": "23.219.88.59",
+       "false_alarms": 78,
+       "by_flows": 0,
+       "by_packets": 78,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2142.0
+      },
+      {
+       "address": "23.15.8.139",
+       "false_alarms": 72,
+       "by_flows": 0,
+       "by_packets": 72,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 4226.0
+      },
+      {
+       "address": "23.219.88.26",
+       "false_alarms": 51,
+       "by_flows": 0,
+       "by_packets": 51,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2796.0
+      },
+      {
+       "address": "23.67.251.91",
+       "false_alarms": 51,
+       "by_flows": 0,
+       "by_packets": 51,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2132.0
+      },
+      {
+       "address": "216.243.229.161",
+       "false_alarms": 32,
+       "by_flows": 0,
+       "by_packets": 32,
+       "seen_in_calm_period": true,
+       "median_flows": 2.0,
+       "median_packets": 2319.0
+      },
+      {
+       "address": "23.67.251.161",
+       "false_alarms": 26,
+       "by_flows": 0,
+       "by_packets": 26,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2871.5
+      },
+      {
+       "address": "23.219.88.74",
+       "false_alarms": 24,
+       "by_flows": 0,
+       "by_packets": 24,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2799.0
+      }
+     ],
+     "made_of": {
+      "flows_only": 0,
+      "packets_only": 1084,
+      "both": 37
+     }
+    }
+   },
+   "condition_for_the_live_page": {
+    "at_least_half_of_the_udp_flood": true,
+    "at_most_74_false_alarms": false,
+    "met": false
+   }
+  },
+  "B": {
+   "calm_windows": 635,
+   "limits": {
+    "flows": 684.0,
+    "packets": 1532.31
+   },
+   "scored_hours": 10.269,
+   "busy_hours": 7.3,
+   "alerts_inside_the_calm_period_itself": {
+    "flows": 16,
+    "packets": 280,
+    "either_one": 280
+   },
+   "attacked_addresses": {
+    "172.31.69.25": {
+     "flows_mean": 0.3,
+     "flows_std": 0.6,
+     "packets_mean": 0.77,
+     "packets_std": 2.55
+    }
+   },
+   "floods": {
+    "http_flood": {
+     "first_attack_flow": "10:13:54",
+     "attack_flows": 575394,
+     "attack_packets": 1440085,
+     "flows_per_attack_window": {
+      "least": 70,
+      "median": 1455.5,
+      "most": 3640
+     },
+     "packets_per_attack_window": {
+      "least": 210,
+      "median": 3676.0,
+      "most": 8090
+     },
+     "flows": {
+      "windows": 378,
+      "caught": 376,
+      "share": 0.9947,
+      "first_alert": "10:14:10",
+      "seconds_from_first_attack_flow_to_first_alert": 16.0
+     },
+     "packets": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9974,
+      "first_alert": "10:14:10",
+      "seconds_from_first_attack_flow_to_first_alert": 16.0
+     },
+     "either_one": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9974,
+      "first_alert": "10:14:10",
+      "seconds_from_first_attack_flow_to_first_alert": 16.0
+     }
+    },
+    "udp_flood": {
+     "first_attack_flow": "13:14:17",
+     "attack_flows": 797,
+     "attack_packets": 89050026,
+     "flows_per_attack_window": {
+      "least": 3,
+      "median": 13.0,
+      "most": 110
+     },
+     "packets_per_attack_window": {
+      "least": 448815,
+      "median": 1657580.0,
+      "most": 4546643
+     },
+     "flows": {
+      "windows": 49,
+      "caught": 0,
+      "share": 0.0,
+      "first_alert": null,
+      "seconds_from_first_attack_flow_to_first_alert": null
+     },
+     "packets": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0,
+      "first_alert": "13:16:20",
+      "seconds_from_first_attack_flow_to_first_alert": 123.0
+     },
+     "either_one": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0,
+      "first_alert": "13:16:20",
+      "seconds_from_first_attack_flow_to_first_alert": 123.0
+     }
+    }
+   },
+   "false_alarms": {
+    "flows": {
+     "count": 37,
+     "per_hour": 3.6,
+     "count_in_busy_minutes": 37,
+     "per_busy_hour": 5.07,
+     "addresses": 2,
+     "on_addresses_never_seen_in_calm_period": 0,
+     "on_attacked_addresses": 0,
+     "worst_addresses": [
+      {
+       "address": "169.254.169.254",
+       "false_alarms": 29,
+       "by_flows": 29,
+       "by_packets": 29,
+       "seen_in_calm_period": true,
+       "median_flows": 731.0,
+       "median_packets": 1850.0
+      },
+      {
+       "address": "172.31.0.2",
+       "false_alarms": 8,
+       "by_flows": 8,
+       "by_packets": 8,
+       "seen_in_calm_period": true,
+       "median_flows": 2052.0,
+       "median_packets": 2422.5
+      }
+     ]
+    },
+    "packets": {
+     "count": 1135,
+     "per_hour": 110.52,
+     "count_in_busy_minutes": 1135,
+     "per_busy_hour": 155.48,
+     "addresses": 118,
+     "on_addresses_never_seen_in_calm_period": 285,
+     "on_attacked_addresses": 0,
+     "worst_addresses": [
+      {
+       "address": "23.15.8.129",
+       "false_alarms": 120,
+       "by_flows": 0,
+       "by_packets": 120,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2968.0
+      },
+      {
+       "address": "23.219.88.11",
+       "false_alarms": 119,
+       "by_flows": 0,
+       "by_packets": 119,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2150.0
+      },
+      {
+       "address": "169.254.169.254",
+       "false_alarms": 82,
+       "by_flows": 29,
+       "by_packets": 82,
+       "seen_in_calm_period": true,
+       "median_flows": 662.5,
+       "median_packets": 1694.0
+      },
+      {
+       "address": "23.15.8.139",
+       "false_alarms": 81,
+       "by_flows": 0,
+       "by_packets": 81,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 4180.0
+      },
+      {
+       "address": "23.219.88.59",
+       "false_alarms": 77,
+       "by_flows": 0,
+       "by_packets": 77,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2187.0
+      },
+      {
+       "address": "23.219.88.26",
+       "false_alarms": 51,
+       "by_flows": 0,
+       "by_packets": 51,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2796.0
+      },
+      {
+       "address": "23.67.251.91",
+       "false_alarms": 50,
+       "by_flows": 0,
+       "by_packets": 50,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2123.0
+      },
+      {
+       "address": "216.243.229.161",
+       "false_alarms": 32,
+       "by_flows": 0,
+       "by_packets": 32,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2305.5
+      },
+      {
+       "address": "23.67.251.161",
+       "false_alarms": 26,
+       "by_flows": 0,
+       "by_packets": 26,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2871.5
+      },
+      {
+       "address": "23.219.88.74",
+       "false_alarms": 24,
+       "by_flows": 0,
+       "by_packets": 24,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2791.0
+      }
+     ]
+    },
+    "either_one": {
+     "count": 1135,
+     "per_hour": 110.52,
+     "count_in_busy_minutes": 1135,
+     "per_busy_hour": 155.48,
+     "addresses": 118,
+     "on_addresses_never_seen_in_calm_period": 285,
+     "on_attacked_addresses": 0,
+     "worst_addresses": [
+      {
+       "address": "23.15.8.129",
+       "false_alarms": 120,
+       "by_flows": 0,
+       "by_packets": 120,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2968.0
+      },
+      {
+       "address": "23.219.88.11",
+       "false_alarms": 119,
+       "by_flows": 0,
+       "by_packets": 119,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2150.0
+      },
+      {
+       "address": "169.254.169.254",
+       "false_alarms": 82,
+       "by_flows": 29,
+       "by_packets": 82,
+       "seen_in_calm_period": true,
+       "median_flows": 662.5,
+       "median_packets": 1694.0
+      },
+      {
+       "address": "23.15.8.139",
+       "false_alarms": 81,
+       "by_flows": 0,
+       "by_packets": 81,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 4180.0
+      },
+      {
+       "address": "23.219.88.59",
+       "false_alarms": 77,
+       "by_flows": 0,
+       "by_packets": 77,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2187.0
+      },
+      {
+       "address": "23.219.88.26",
+       "false_alarms": 51,
+       "by_flows": 0,
+       "by_packets": 51,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2796.0
+      },
+      {
+       "address": "23.67.251.91",
+       "false_alarms": 50,
+       "by_flows": 0,
+       "by_packets": 50,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2123.0
+      },
+      {
+       "address": "216.243.229.161",
+       "false_alarms": 32,
+       "by_flows": 0,
+       "by_packets": 32,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2305.5
+      },
+      {
+       "address": "23.67.251.161",
+       "false_alarms": 26,
+       "by_flows": 0,
+       "by_packets": 26,
+       "seen_in_calm_period": false,
+       "median_flows": 1.0,
+       "median_packets": 2871.5
+      },
+      {
+       "address": "23.219.88.74",
+       "false_alarms": 24,
+       "by_flows": 0,
+       "by_packets": 24,
+       "seen_in_calm_period": true,
+       "median_flows": 1.0,
+       "median_packets": 2791.0
+      }
+     ],
+     "made_of": {
+      "flows_only": 0,
+      "packets_only": 1098,
+      "both": 37
+     }
+    }
+   },
+   "condition_for_the_live_page": {
+    "at_least_half_of_the_udp_flood": true,
+    "at_most_74_false_alarms": false,
+    "met": false
+   }
+  }
+ },
+ "comparison": {
+  "rows": {
+   "logistic_regression": {
+    "counts": "flows, at the cut-off the model was trained with, median of 5 seeds",
+    "03-11": {
+     "portmap": 0.9988,
+     "netbios": 0.9998,
+     "ldap": 0.9998,
+     "mssql": 0.9998,
+     "false_alarms": "502 of 56,965 benign flows"
+    },
+    "20-02": {
+     "http_flood": 0.0,
+     "udp_flood": null,
+     "false_alarms": "51,149 of 396,063 benign flows"
+    }
+   },
+   "random_forest": {
+    "counts": "flows, at the cut-off the model was trained with, median of 5 seeds",
+    "03-11": {
+     "portmap": 0.9988,
+     "netbios": 0.9999,
+     "ldap": 0.9999,
+     "mssql": 0.9999,
+     "false_alarms": "2,196 of 56,965 benign flows"
+    },
+    "20-02": {
+     "http_flood": 0.4466,
+     "udp_flood": null,
+     "false_alarms": "68,819 of 396,063 benign flows"
+    }
+   },
+   "xgboost": {
+    "counts": "flows, at the cut-off the model was trained with, median of 5 seeds",
+    "03-11": {
+     "portmap": 0.9997,
+     "netbios": 0.9999,
+     "ldap": 0.9999,
+     "mssql": 1.0,
+     "false_alarms": "2,608 of 56,965 benign flows"
+    },
+    "20-02": {
+     "http_flood": 0.4613,
+     "udp_flood": null,
+     "false_alarms": "67,328 of 396,063 benign flows"
+    }
+   },
+   "winner": {
+    "counts": "flows, at the cut-off the model was trained with, median of 5 seeds",
+    "03-11": {
+     "portmap": 1.0,
+     "netbios": 1.0,
+     "ldap": 1.0,
+     "mssql": 1.0,
+     "false_alarms": "6,862 of 56,965 benign flows"
+    },
+    "20-02": {
+     "http_flood": 0.4968,
+     "udp_flood": null,
+     "false_alarms": "108,708 of 396,063 benign flows"
+    }
+   },
+   "counting_flows_A": {
+    "counts": "10-second windows of the attacked address",
+    "03-11": null,
+    "20-02": {
+     "http_flood": [
+      376,
+      378
+     ],
+     "udp_flood": [
+      0,
+      56
+     ],
+     "false_alarms": "37 address-windows in 10.236 hours"
+    }
+   },
+   "counting_packets_A": {
+    "counts": "10-second windows of the attacked address",
+    "03-11": null,
+    "20-02": {
+     "http_flood": [
+      377,
+      378
+     ],
+     "udp_flood": [
+      56,
+      56
+     ],
+     "false_alarms": "1121 address-windows in 10.236 hours"
+    }
+   },
+   "counting_either_one_A": {
+    "counts": "10-second windows of the attacked address",
+    "03-11": null,
+    "20-02": {
+     "http_flood": [
+      377,
+      378
+     ],
+     "udp_flood": [
+      56,
+      56
+     ],
+     "false_alarms": "1121 address-windows in 10.236 hours"
+    }
+   },
+   "counting_flows_B": {
+    "counts": "10-second windows of the attacked address",
+    "03-11": null,
+    "20-02": {
+     "http_flood": [
+      376,
+      378
+     ],
+     "udp_flood": [
+      0,
+      49
+     ],
+     "false_alarms": "37 address-windows in 10.269 hours"
+    }
+   },
+   "counting_packets_B": {
+    "counts": "10-second windows of the attacked address",
+    "03-11": null,
+    "20-02": {
+     "http_flood": [
+      377,
+      378
+     ],
+     "udp_flood": [
+      49,
+      49
+     ],
+     "false_alarms": "1135 address-windows in 10.269 hours"
+    }
+   },
+   "counting_either_one_B": {
+    "counts": "10-second windows of the attacked address",
+    "03-11": null,
+    "20-02": {
+     "http_flood": [
+      377,
+      378
+     ],
+     "udp_flood": [
+      49,
+      49
+     ],
+     "false_alarms": "1135 address-windows in 10.269 hours"
+    }
+   }
+  },
+  "sources": {
+   "flow models, 03-11": "detector_final.json",
+   "flow models, 20-02": "local_cutoff.json, old cut-off",
+   "counting": "this report"
+  },
+  "empty_cells": {
+   "counting on 03-11": "not scored, calm period of 2.191 seconds",
+   "flow models on the UDP flood": "no report separates it; the labels call it LOIC-HTTP too, so a few of its flows are in the HTTP column"
+  }
+ }
+}
