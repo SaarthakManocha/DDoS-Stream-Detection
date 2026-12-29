@@ -2,6 +2,17 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-29: T27, details the rules leave open, fixed before any run on 03-11 or 20-02
+Script src/context_features.py; the full list stands at its top. What matters most:
+1. **Flow only is not trained again.** It is T23's Logistic Regression and XGBoost with the paper's 20 columns; T26 saved their scores. The script stops unless they give T26's counts and ranking again. Context only and both go through
+   the same training function with the same settings. The order of the training rows differs.
+2. **Context counts the flow itself** and reads no label. Way B: the window in which the flow ends. A negative or unreadable duration counts in the window of the start, a negative or unreadable packet count as 0; both are reported.
+3. **Both counting rules are dated way B,** like the context. T15's own dating (by the start) is not used here. "Either one" is left out, the rules name two.
+4. **Verdicts** use the usual cut-off and unrounded balanced accuracy. Seeds are compared in pairs, a tie is no win, "no harm" compares the medians.
+5. **Calibration flows stay T26's.** On 20-02 some start in the calm period and end after the flood began, so their context already holds attack traffic. They are counted and reported.
+6. The attacked address of 03-11 is the target of most attack flows in the test. The UDP flood is protocol 17, as before.
+7. The medians of the context values per kind of flow are printed to explain the result. They decide nothing.
+
 ### 2026-12-29: T25 done, needs your review. V3 is faster by the rule, but look at question 1
 README, "A faster way out of the scorer"; report docs/results/fast_test.json. T18 points 5, 6 and 7 are done as well (README, "Counting packets").
 1. **The rule says "faster" (1.41), a side line fixed beforehand weakens it.** Without the Python work after collecting, part of which is T10's bookkeeping, V2 would reach 27,172 a second, about as fast as V3 (26,052; the runs overlap), and V3 would be 1.18 times V0, not 1.41.

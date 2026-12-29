@@ -1,0 +1,10 @@
+{
+ "raw_flows": {
+  "01-12": {
+   "flows": 50063112,
+   "no_duration": 0,
+   "no_packets": 0,
+   "no_time": 0
+  }
+ }
+}

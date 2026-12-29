@@ -768,3 +768,8 @@ Only `--side-lines` was added after the run: it takes medians of what the report
 - 18 new unit tests; all 140 pass (21 files).
 
 Next: the chat reviews T25. T24 not started, the owner decides.
+
+## 2026-12-29 (Claude Code, twenty-fifth session)
+T25 was accepted. **T27 started: code, tests and open decisions committed before the first run on 03-11 or 20-02.** Tried on 01-12 only (`python src/context_features.py windows --day 01-12`, `join --day 01-12`, `try`, seed 42). No result yet.
+- 50,063,112 raw flows counted, as many as in T3; none without a readable time, duration or packet count.
+- On the same-day split flow only gives exactly T23's counts (Logistic Regression 162 false alarms and 2,082 missed, XGBoost 625 and 273). With context the numbers there are close to perfect, as the rules expect: no result.

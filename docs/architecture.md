@@ -96,6 +96,11 @@ Waiting flows = end of the topic minus the place that the scorer reports to Kafk
 They are counted at a random moment of each second, because Spark's batches start on full seconds. Times of single flows stay in memory until the run is over.
 One partition can be read by only one Spark task at a time. So more threads help only together with more partitions; the demo keeps one, which also keeps the flows in order.
 
+## Context for the models (T27, offline only)
+src/context_features.py counts, on the whole raw files, how many flows and forward packets each target gets in every 10-second window, and gives each prepared flow three values of the window in which it ends:
+log(1 + flows), log(1 + forward packets) and the target's share of all flows of that window. Counting must come before sampling, because sampling destroys rates.
+The values are known only when the window is over. Addresses are used for counting and never given to a model. The live demo does not use this.
+
 ## A second way out of the scorer (T25, measurement only)
 src/fast_test.py (Windows) -> for every run: two new topics, one of two scorers, speed_tools.py send -> fast_score.py analyse -> docs/results/fast_test.json.
 - **Today (stream_score.py):** every batch is collected into one Python process. The live page needs that, but the work is not shared between threads.
