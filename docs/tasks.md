@@ -64,10 +64,12 @@ Order as listed. Rules are in handoff.md (2026-12-28, phase 2). Measured against
 - [x] T18 Count packets as well as flows per target, on 20-02 (a repair on a known case). Rules in handoff.md (2026-12-28, T18).
       Done when: flows, packets and either one are compared, false alarms included, for both ways of dating a flow.
       Reviewed and accepted 2026-12-29. All UDP flood windows caught, over 1,100 false alarms instead of 37, so it stays offline.
-- [ ] T25 A faster scorer: the tasks write the results themselves. Rules in handoff.md (2026-12-29, T25).
+- [x] T25 A faster scorer: the tasks write the results themselves. Rules in handoff.md (2026-12-29, T25).
       Done when: four variants are timed side by side, no flow is lost and no prediction differs.
-      Run 2026-12-29, waiting for the chat's review. By the rule V3 (tasks write, batches of 50,000) is faster, 1.41 times; writing from the tasks alone is no clear gain.
-- [ ] T24 Recognise unknown attacks. Not started; the chat advises leaving it as future work. The owner decides after T25.
+      Reviewed and accepted 2026-12-29. V3 (tasks write, batches of 50,000) is 1.41 times as fast with 4 threads; writing from the tasks alone is no clear gain.
+- [ ] T27 Give the models context: how much traffic a flow's target gets. Last experiment. Rules in handoff.md (2026-12-29, T27).
+      Done when: flow only, context only and both stand in one table with the counting rules, on 03-11 and 20-02.
+- T24 Recognise unknown attacks: not done, future work.
 
 ## Phase 3: the owner's research paper
 - [ ] T11 Paper for the faculty: setup, system configuration, results tables, inferences, improvements over the original. The chat writes it.

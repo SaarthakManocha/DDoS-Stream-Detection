@@ -348,6 +348,31 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-29, T27: T25 reviewed and accepted, last experiment: context for the models
+Checked by the chat with separate code (*): the speed of all 24 drain runs from the raw times (for V1 and V3 from the reader's times, within 0.1%), V0's delays, the crash's 41,634 repeats, and every prediction of V0 and V2: all
+equal. V3's predictions were deleted, so one new V3 run (seed 7, 4 threads): 600,000 results, none lost, none twice, none different from the batch. It ran at 34,014 a second, well above your 24,709 to 26,979, with no V0 beside
+it: speeds move a lot between sessions, so only quote ratios measured side by side.
+1. Yes, that is the right line, and no fifth variant. 2. Agreed, lead with it. 3. Yes, one sentence. 4. Yes, 1.41 with 1.30 beside it, and always "with 4 threads and bigger batches". 5. Yes, "at most one batch". 6. Done, see above.
+7. Checked: 139 flows, 13:14:18 to 13:29:13, all caught counts and medians equal. No longer preliminary. 8. T24 becomes future work.
+
+**T27 Give the models context. The last experiment of phase 2. Rules, fixed before any run:**
+- **Why:** every model so far judges one flow alone. One request of a flood looks like a normal visit; what gives it away is how many arrive at the same target. Counting sees that, the models do not.
+- **Honest status:** 20-02 has been seen and the idea comes from it, so a success there is a repair on a known case. Say so with every result.
+- **A trap, seen in the prepared data before these rules (*):** on 01-12 nearly all attack flows go to 192.168.50.1 and only 109 of the 56,863 benign flows do; on 03-11 it is 192.168.50.4 and 102 of 56,965. So "many flows to this
+  target" is almost the label itself. A near-perfect result on 03-11 is therefore expected and proves little. 20-02 decides. No addresses as features.
+- **Three context features per flow, no others:** for the flow's destination and the 10-second window in which the flow ends (start plus duration, T18's way B): log(1 + flows), log(1 + forward packets), and the share of all flows of that window that
+  go to this destination. Counted on the **whole raw files**, not on the sample (sampling destroys rates), then joined to the prepared flows. Such a value is known only when the window is over: say so.
+- **Three sets of columns:** (F) flow only: the paper's 20; (C) context only: the three; (FC) both. **Two models:** Logistic Regression and XGBoost with the paper's settings, seeds 42 to 46. Train on 01-12, test on 03-11 and 20-02,
+  same flows as T26's test. No search, no other model or feature.
+- **Cut-off:** the usual one decides. Beside it, T26's local cut-off (0.5% of the calm flows). Also the area under the ROC curve.
+- **The opponent without a model:** T15's counting rule and T18's packet rule, way B, turned into an answer per flow (a flow is flagged if its target's window is), on the same 20-02 flows. If a model with context does not beat
+  this, it has only learned to count, and the report must say so.
+- **Report** per model, columns and day: false alarms, missed attacks, balanced accuracy, recall of the HTTP flood and of the UDP flood (139 flows). For 03-11 also: how many of the benign flows to the attacked address are flagged.
+- **Verdict on 20-02, by balanced accuracy, median of 5 seeds:** "context helps" if FC beats F of the same model in all 5 seeds; "better than counting" only if FC also beats the better of the two counting rules in all 5 seeds; and
+  "no harm" if on 03-11 FC is not worse than F by more than 0.005. Give all three answers for both models.
+- New script and report, one table, one small figure. Demo, phase 1 and earlier reports stay as they are. Commit code and open decisions before the first run on 03-11 or 20-02; try out on 01-12 only.
+- **Time limit: evening of 30 December.** Then stop, whatever the result. After T27 no further experiments: the paper and the slides follow.
+
 ### 2026-12-29, T25: T18 reviewed and accepted, stays offline, a faster scorer is next
 Checked by the chat with separate code, no Spark (*): the whole raw 20-02 file counted again, for A and B. Limits, windows caught, first alerts, alerts inside the calm period, number of addresses and the flow rule's
 37 false alarms are all equal; so are A's 1,121. B gives 1,134 instead of 1,135: the chat divides by N - 1 in the standard deviation, watch_crowd.py by N. One window (169.254.169.254, 1,579 packets) lies between the two bars,

@@ -29,7 +29,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (chosen on 01-12, but the ideas were formed by people who had seen 03-11).
 > Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack; three of them did so before. On the unseen day it is a trade, and a repair on a known case.
 > Counting packets as well as flows per target catches that UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (one day, a repair on a known case).
-> A scorer whose Spark tasks write the results themselves is 1.4 times as fast with 4 threads, but only together with bigger batches, and slower with one thread (preliminary). The demo keeps the old way.
+> A scorer whose Spark tasks write the results themselves is 1.4 times as fast with 4 threads, but only together with bigger batches, and slower with one thread. The demo keeps the old way.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -96,7 +96,7 @@ generates or sends attack traffic.
 | Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; chosen on 01-12, but the ideas were formed by people who had seen 03-11 |
 | Phase 2: cut-off set from local normal traffic | Done on real data: on the other network every model then misses practically every attack, as three of the six did before; on the unseen day a trade, and a repair on a known case |
 | Phase 2: packets as well as flows per target | Done on real data: catches the missed UDP flood, but with over 1,100 false alarms instead of 37; a repair on a known case |
-| Phase 2: a faster way out of the scorer | Measured on real data, preliminary: 1.4 times as fast with 4 threads and bigger batches, slower with one thread |
+| Phase 2: a faster way out of the scorer | Measured on real data: 1.4 times as fast with 4 threads and bigger batches, slower with one thread |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -747,7 +747,7 @@ the calm period too and was set once. Code and open decisions were committed bef
 - **Why packets see it:** the UDP flood is small only in flows. Its 797 flows carry 89 million packets, about 62 times as many as the 575,394 flows of the HTTP flood. The victim normally gets 0.8 packets per window; the quietest flood window in B has 448,815, almost 300 times the limit. So a higher limit might separate the two, but choosing
   one now, after seeing this, would be fitting the rule to the answer. None was tried.
 
-**Which method catches which attack.** From existing reports; an empty cell means not measured. The flow models' share of the UDP flood is preliminary and rests on only 139 flows, see below. Their HTTP column leaves these 139 out, so it differs slightly from the older report (Random Forest 0.4472, there 0.4466).
+**Which method catches which attack.** From existing reports; an empty cell means not measured. The flow models' share of the UDP flood rests on only 139 flows, see below. Their HTTP column leaves these 139 out, so it differs slightly from the older report (Random Forest 0.4472, there 0.4466).
 
 | Method | Reflection attacks, 03-11 | False alarms, 03-11 | HTTP flood, 20-02 | UDP flood, 20-02 | False alarms, 20-02 |
 |---|---|---|---|---|---|
@@ -765,7 +765,7 @@ the calm period too and was set once. Code and open decisions were committed bef
 - Reflection attacks are Portmap, NetBIOS, LDAP and MSSQL; the lowest of the four recalls is shown. The models use the cut-off they were trained with, medians of 5 seeds.
 - Counting is not scored on 03-11: only 2.2 seconds of traffic come before the first attack. The empty cells mean that.
 
-**The flow models on the UDP flood alone,** added after the review and **preliminary**, from scores saved earlier, nothing trained. The sample holds only 139 of its 797 flows (the labels call both floods LOIC-HTTP; these are the UDP ones), so read this as a hint. Old cut-off, 5 seeds:
+**The flow models on the UDP flood alone,** added after the review and checked by the reviewer, from scores saved earlier, nothing trained. The sample holds only 139 of its 797 flows (the labels call both floods LOIC-HTTP; these are the UDP ones), so read this as a hint. Old cut-off, 5 seeds:
 
 | Model | Caught of 139, median | Lowest to highest |
 |---|---|---|
@@ -783,7 +783,7 @@ The reviewer counted the raw file again with separate code: all numbers equal, e
 Repeat it with `src/watch_packets.py` (`--own-addresses` for the diagnosis) and `src/local_cutoff.py udp`. The rule is not in the live demo; its page now says that the missed UDP flood had few flows but very many packets, instead of "small".
 Reports: [packets per target](docs/results/watch_packets.json), [UDP flood per model](docs/results/local_cutoff.json) under `udp_flood`.
 
-## A faster way out of the scorer (phase 2, preliminary, 29 December 2026)
+## A faster way out of the scorer (phase 2, reviewed 29 December 2026)
 
 **Letting Spark's tasks write the results themselves is no clear gain on its own. Together with bigger batches it is 1.4 times as fast with 4 threads, and slower with one.** This improves the system, not the algorithm: the model and every answer stay the same.
 
@@ -817,7 +817,8 @@ At this rate a batch holds about 200 flows, so the batch limit plays no part.
 **Crash:** V3 with a checkpoint, killed once after 341,634 results: 0 of 600,000 flows lost, 41,634 results repeated, all with the same prediction and removable by flow ID. A crash can repeat at most one batch. No result came for 24 seconds. One run.
 
 V0 is close to the earlier speed test: 14,987 and 18,497 now, 14,489 and 18,083 then. The live demo keeps V0, because its page needs the results in Python and it runs at 200 flows a second.
-One laptop, one model, one kind of message.
+One laptop, one model, one kind of message. The reviewer recomputed the runs and repeated V3 once: again no flow lost and no prediction different. That run reached 34,014 flows a second, so speeds differ between sessions and only the
+ratios measured side by side count.
 
 Report: [faster scorer](docs/results/fast_test.json).
 
