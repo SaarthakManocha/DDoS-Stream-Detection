@@ -748,3 +748,11 @@ Seen in the raw 20-02 file before the commit: every duration and packet count is
 - 9 new unit tests; all 122 pass (20 files).
 
 Next: the chat reviews T18. T25 not started.
+
+## 2026-12-29 (Claude Code, twenty-fourth session)
+T18 was accepted. Its three follow-ups are done (`python src/local_cutoff.py udp`, model seeds 42 to 46; `python src/watch_packets.py --own-addresses`, no seed; both 2026-12-29):
+- The flow models on the UDP flood alone, 139 of its 797 flows in the sample, median of 5 seeds: winner 139, XGBoost 36 (0 to 36), Naive Bayes 4, the other three 0. The winner flags more than a quarter of the benign flows there.
+- 145 false alarms of the packet rule are on the network's own addresses, for A and B, as the chat counted.
+- The live page no longer calls the missed UDP flood small.
+
+**T25 started: code, tests and open decisions committed before the first run on 03-11.** Tried on 01-12 flows only. No result yet.

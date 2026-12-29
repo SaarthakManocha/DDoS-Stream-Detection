@@ -96,6 +96,14 @@ Waiting flows = end of the topic minus the place that the scorer reports to Kafk
 They are counted at a random moment of each second, because Spark's batches start on full seconds. Times of single flows stay in memory until the run is over.
 One partition can be read by only one Spark task at a time. So more threads help only together with more partitions; the demo keeps one, which also keeps the flows in order.
 
+## A second way out of the scorer (T25, measurement only)
+src/fast_test.py (Windows) -> for every run: two new topics, one of two scorers, speed_tools.py send -> fast_score.py analyse -> docs/results/fast_test.json.
+- **Today (stream_score.py):** every batch is collected into one Python process. The live page needs that, but the work is not shared between threads.
+- **New (fast_score.py):** each Spark task writes its results to a second Kafka topic with Spark's own Kafka writer. No Python touches them.
+- **Clock.** The result topic is set to LogAppendTime, so Kafka stamps a result when it stores it. The default is the sender's clock. The analysis stops if the stamp is of the other kind.
+- **At least once.** Spark's Kafka writer can repeat a batch after a crash. The flow ID tells repeats apart, as in T14.
+- **What a batch is** comes from Spark's own record of its sizes; batches run one after another, so the end of the first one is the n-th result in time.
+
 ## One command (T19)
 demo.py (Windows, standard library) -> checks -> Kafka -> scorer on port 8050 and its replay, loaded and waiting -> Enter -> part 2's counter on port 8051 and its replay -> Enter.
 - **What is ours.** Every container gets the label ddos-demo, and only labelled ones are removed. Kafka is stopped only if the demo started it; data/demo/kafka.json says so and outlives a crash.

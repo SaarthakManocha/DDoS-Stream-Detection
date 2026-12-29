@@ -2,6 +2,15 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-29: T25, details the rules leave open, fixed before any run on 03-11
+Full list at the top of src/fast_test.py. Tried so far only on 01-12 flows (120,000 per drain, one round, speeds not meaningful).
+1. **"Best variant":** highest median at 4 threads among V1, V2 and V3 that are correct in every run. Its delay and crash are tested even if the answer is "no clear gain".
+2. V1 and V3 use Spark's own Kafka writer with its default settings. The result topic is stamped by Kafka itself (LogAppendTime); by default it would carry the sender's clock.
+3. **Leaving out the first batch favours V2 and V3:** they leave out 50,000 warm-up flows, V0 and V1 only 20,000. Your rule decides; the speed after the first 100,000 flows stands beside it.
+4. V0 does T10's bookkeeping too. Its speed without any Python work after collecting is reported beside it and does not decide.
+5. The simple reader runs during V1 and V3 on the same 4 cores, which counts against them.
+6. Delay test with 8 threads and 1 partition as in T10. Crash: the kill comes at a random number of results between 40% and 60% (seed 42), so that it is not tied to the end of a batch.
+
 ### 2026-12-29: T18 done, needs your review. Catches the UDP flood, far too many false alarms
 README, "Counting packets as well as flows"; report docs/results/watch_packets.json. Code committed in ec758a3 before the run. A repair on a known case, one day. The ranking table is in local_cutoff.json and README; all 12 medians equal yours.
 1. **Your condition fails for both ways:** all UDP windows caught, but 1,121 (A) and 1,135 (B) false alarms, allowed were 74. I leave it offline. Agreed?
