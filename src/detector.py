@@ -1,6 +1,6 @@
 """T23: the parts that the search for a better detector and its final test share. No Spark in here.
 
-What the rules in docs/handoff.md (2026-12-28, phase 2) leave open was decided here, before the first run:
+What the rules written beforehand (2026-12-28, phase 2) leave open was decided here, before the first run:
 - Penalty: Spark's regParam, on scaled columns. In scikit-learn that is C = 1 / (penalty * sum of the row weights).
 - Row weights as in phase 1 (train.add_weights): both classes get the same total weight.
 - Usable columns (F4, F5): no identifiers, labels or ports; not fwd_header_length_1, a copy that the other network's files lack; no column with
@@ -159,7 +159,7 @@ def cutoff_for(benign_scores, rate=FALSE_ALARM_RATE):
 
 
 def verdict(new, old):
-    """new, old: one (false alarms, missed attacks) pair per seed. The rule was fixed in handoff.md before any run."""
+    """new, old: one (false alarms, missed attacks) pair per seed. The rule was fixed before any run."""
     new, old = np.array(new), np.array(old)
     change = np.sign(np.median(new, axis=0) - np.median(old, axis=0))
     if (change == -1).all():

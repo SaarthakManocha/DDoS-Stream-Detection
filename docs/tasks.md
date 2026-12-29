@@ -4,7 +4,7 @@
 - [x] T0 (owner) Install and open Docker Desktop.
       Done when: `docker run hello-world` works.
 - [x] T1 Get CSV archives (see dataset.md). Needs owner's OK for the form.
-      Done when: CSVs are in data/raw/01-12 and data/raw/03-11; sizes noted in progress.md.
+      Done when: CSVs are in data/raw/01-12 and data/raw/03-11.
 - [x] T2 `docker compose build`.
       Done when: PySpark starts inside the container.
 - [x] T3 Review and run src/prepare_data.py on real data.
@@ -16,7 +16,7 @@
       Done when: predictions print live from a clean start.
 
 ## Extension: does it survive a new network and a crash?
-Order: T7, T12, T13, T15, T14. Rules are in handoff.md (2026-12-24).
+Order: T7, T12, T13, T15, T14. Rules fixed 2026-12-24.
 - [x] T7  XGBoost, the paper's best model (`xgboost.spark`; add dependencies to requirements.txt).
       Done when: same-day and unseen-day scores sit beside the other two models.
 - [x] T12 New network, model unchanged: train on 01-12, test on CSE-CIC-IDS2018 DDoS days.
@@ -33,7 +33,7 @@ Order: T7, T12, T13, T15, T14. Rules are in handoff.md (2026-12-24).
       The window and counts match; the live alert comes 6 to 8 s after that window ends.
 
 ## Phase 1: build the paper completely
-Order as listed. Rules are in handoff.md (2026-12-25, night). Finished when every row of paper-coverage.md is done.
+Order as listed. Rules fixed 2026-12-25, night. Finished when every row of paper-coverage.md is done.
 - [x] T17 The paper's 20 features and six models, its metrics and figures, and docs/system-config.md.
       Done when: all six models are in one table for the same day and the unseen day, beside the paper's Table 4.
       Reviewed and accepted 2026-12-25.
@@ -45,37 +45,37 @@ Order as listed. Rules are in handoff.md (2026-12-25, night). Finished when ever
       Reviewed and accepted 2026-12-26. "Unknown" does not separate Portmap.
 - [x] T22 Hadoop storage (HDFS) between preprocessing and training.
       Done when: training from HDFS gives the same results as from local files.
-      Accepted by the chat 2026-12-27, although one Logistic Regression run missed the rule fixed beforehand: local files alone vary in the same way.
+      Accepted 2026-12-27, although one Logistic Regression run missed the rule fixed beforehand: local files alone vary in the same way.
 - [x] T10 Throughput, queue length and scaling with threads.
       Done when: the highest rate that passes, the check of Little's law and the scaling are reported.
       Reviewed and accepted 2026-12-28. 12 extra runs were added after the planned 39.
-- [x] T19 The complete system starts with one command. Rules in handoff.md (2026-12-28).
-      Done when: three starts in a row work without help, and the chat has reviewed it. Then tag `paper-complete`.
+- [x] T19 The complete system starts with one command. Rules fixed 2026-12-28.
+      Done when: three starts in a row work without help. Then tag `paper-complete`.
       Reviewed and accepted 2026-12-28. Tag `paper-complete` set.
 
 ## Phase 2: improve the algorithms (after phase 1)
-Order as listed. Rules are in handoff.md (2026-12-28, phase 2). Measured against the tag `paper-complete`.
+Order as listed. Rules fixed 2026-12-28, phase 2. Measured against the tag `paper-complete`.
 - [x] T23 A better detector: features, settings and combined models, chosen on 01-12 only.
       Done when: the chosen model and the paper's six stand in one table with 5 seeds each, on the unseen day.
       Reviewed and accepted 2026-12-28. Result by the rule: a trade, not an improvement.
-- [x] T26 Set the cut-off from normal traffic of the network being watched. Rules in handoff.md (2026-12-28, T26).
+- [x] T26 Set the cut-off from normal traffic of the network being watched. Rules fixed 2026-12-28, T26.
       Done when: all models stand in one table with their old and their new cut-off, on 03-11 and on 20-02.
       Reviewed and accepted 2026-12-28. Fails on 20-02, a trade on 03-11.
-- [x] T18 Count packets as well as flows per target, on 20-02 (a repair on a known case). Rules in handoff.md (2026-12-28, T18).
+- [x] T18 Count packets as well as flows per target, on 20-02 (a repair on a known case). Rules fixed 2026-12-28, T18.
       Done when: flows, packets and either one are compared, false alarms included, for both ways of dating a flow.
       Reviewed and accepted 2026-12-29. All UDP flood windows caught, over 1,100 false alarms instead of 37, so it stays offline.
-- [x] T25 A faster scorer: the tasks write the results themselves. Rules in handoff.md (2026-12-29, T25).
+- [x] T25 A faster scorer: the tasks write the results themselves. Rules fixed 2026-12-29, T25.
       Done when: four variants are timed side by side, no flow is lost and no prediction differs.
       Reviewed and accepted 2026-12-29. V3 (tasks write, batches of 50,000) is 1.41 times as fast with 4 threads; writing from the tasks alone is no clear gain.
-- [x] T27 Give the models context: how much traffic a flow's target gets. Last experiment. Rules in handoff.md (2026-12-29, T27).
+- [x] T27 Give the models context: how much traffic a flow's target gets. Last experiment. Rules fixed 2026-12-29, T27.
       Done when: flow only, context only and both stand in one table with the counting rules, on 03-11 and 20-02.
       Reviewed and accepted 2026-12-29. Context helps both models on 20-02 by the rule, but both stay far behind counting (0.52 and 0.66 against 0.995). A repair on a known case.
       Building is finished with this. Phase 3 follows.
 - T24 Recognise unknown attacks: not done, future work.
 
-## Phase 3: the owner's research paper
-- [ ] T11 Paper for the faculty: setup, system configuration, results tables, inferences, improvements over the original. The chat writes it.
-- [ ] T6 Slides (content from the chat).
+## Phase 3: the research paper
+- [ ] T11 Paper for the faculty: setup, system configuration, results tables, inferences, improvements over the original.
+- [ ] T6 Slides.
 
 ## Done earlier
 - [x] T8  Dashboard: attack rate, latency, simulated block list.

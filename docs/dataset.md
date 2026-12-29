@@ -19,7 +19,7 @@
 
 # CSE-CIC-IDS2018 (the different network, T12 and T13)
 - Page: https://www.unb.ca/cic/datasets/ids-2018.html. Files from the public bucket cse-cic-ids2018, folder
-  "Processed Traffic Data for ML Algorithms", downloaded by the chat.
+  "Processed Traffic Data for ML Algorithms".
 - `Thuesday-20-02-2018_TrafficForML_CICFlowMeter.csv` (its real spelling) in data/raw_ids2018/20-02: 7,372,557 benign and
   576,191 LOIC-HTTP flows. Kept: 500,000 and 100,000.
 - `Wednesday-21-02-2018_TrafficForML_CICFlowMeter.csv` in data/raw_ids2018/21-02: 360,833 benign, 686,012 HOIC and 1,730

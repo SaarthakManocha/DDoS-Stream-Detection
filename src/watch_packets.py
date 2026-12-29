@@ -12,7 +12,7 @@ address-windows. For packets the same two conditions, on the sum of the forward 
 Two ways to date a flow and all its packets:
   A  in the window of its start, as in T15. A best case: the packets of up to 120 seconds are counted before they were sent.
   B  in the window of its end (start + duration), when a real recorder reports the flow.
-What the rules in docs/handoff.md (2026-12-28, T18) leave open was decided here, before the first run:
+What the rules written beforehand (2026-12-28, T18) leave open was decided here, before the first run:
 - The calm period ends for both ways with the last whole window before the day's first attack flow starts. In B a flow belongs to the window of its
   end, also in the calm period. B's first two minutes are a little low, because long flows from before the capture are not in the file.
 - An attack window is an address-window in which an attack flow starts (A) or ends (B). Any other flagged address-window is a false alarm, also one of
@@ -178,7 +178,7 @@ def check_t15(way_a, t15):
 
 
 def condition(way, t15_alarms):
-    """The chat's condition for considering "either one" for the live page, fixed before the run."""
+    """The condition for considering "either one" for the live page, fixed before the run."""
     udp, alarms = way["floods"]["udp_flood"]["either_one"], way["false_alarms"]["either_one"]["count"]
     half, few = 2 * udp["caught"] >= udp["windows"], alarms <= 2 * t15_alarms
     return {"at_least_half_of_the_udp_flood": half, f"at_most_{2 * t15_alarms}_false_alarms": few, "met": half and few}

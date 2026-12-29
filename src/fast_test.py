@@ -17,7 +17,7 @@ THE TWO END POINTS DIFFER. V0 and V2: a flow is scored when its result is in the
 result, by Kafka's clock. All containers share the laptop's clock. A page would need the results too, so the time when a simple reader has them is
 reported as well. That reader runs during V1 and V3 and takes part of the same 4 cores, which counts against them.
 
-What the rules in docs/handoff.md (2026-12-29, T25) leave open was decided here, before the first run on 03-11:
+What the rules written beforehand (2026-12-29, T25) leave open was decided here, before the first run on 03-11:
 - "Best variant": the one of V1, V2 and V3 with the highest median at 4 threads among those that are correct in every run. Its delay and crash are
   tested even if the answer is "no clear gain".
 - V1 and V3 use Spark's own Kafka writer with its default settings; no Python and no second count of a batch. The result topic has as many

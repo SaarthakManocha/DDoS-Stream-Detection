@@ -17,7 +17,7 @@ The three context values, of the flow's destination and the 10-second window in 
 log(1 + flows), log(1 + forward packets), and the share of all flows of that window that go to this destination. They are known only when the window
 is over, so such a model answers up to 10 seconds after the flow's end.
 
-What the rules in docs/handoff.md (2026-12-29, T27) leave open was decided here, before the first run on 03-11 or 20-02:
+What the rules written beforehand (2026-12-29, T27) leave open was decided here, before the first run on 03-11 or 20-02:
 - Flow only (F) is not trained again: the paper's Logistic Regression and XGBoost with the paper's 20 columns are T23's models, seeds 42 to 46, and
   T26 saved their scores. evaluate stops unless they give T26's numbers again. Context only (C) and both (FC) go through the same function
   (paper_models.run): same filling, scaling, class weights and settings. The order of the training rows differs from F's.

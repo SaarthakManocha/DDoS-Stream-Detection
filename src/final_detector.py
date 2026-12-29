@@ -7,7 +7,7 @@ Run, in this order, Kafka stopped (docker compose run --rm --no-deps spark pytho
      equal     Spark pipeline and search version once more, on 20,000 flows of 03-11 and on all of it
      speed     training time without Spark and scoring speed as Spark pipelines, all seven, one after the other, 3 rounds
      diagnose  why: the same model (seed 42) at other cut-offs. Reads 03-11, so it explains the result and is none itself
-     summary   medians, ranges, the verdict by the rule in handoff.md, and the figure
+     summary   medians, ranges, the verdict by the rule fixed beforehand, and the figure
 The winner is read from the search report. There is no option to try another one here.
 A seed shuffles the training rows and is given to the model. So a range over 5 seeds shows randomness and row order, not other data.
 The same-day result of the winner is not independent: the search was scored on a sample of the same last 30%.

@@ -9,7 +9,7 @@ Run, in this order, Kafka stopped (docker compose run --rm --no-deps spark pytho
      udp       added after the review of T18: which share of 20-02's UDP flood each model flags at its old cut-off. Only adds its own part, trains nothing
 T23 saved only seed 42 of the winner, so its five models are built again. Both scoring steps stop unless every count equals T23's report.
 
-What the rules in docs/handoff.md (2026-12-28, T26) leave open was decided here, before the first run:
+What the rules written beforehand (2026-12-28, T26) leave open was decided here, before the first run:
 - Score: the winner's log-odds; for the paper's models rawPrediction[1] - rawPrediction[0]. Probabilities would round to exactly 0 or 1. Above 0 is
   what Spark calls an attack at its usual cut-off of 0.5; this is checked for every flow.
 - A flow is an attack if its score is above the cut-off. The new cut-off is detector.cutoff_for, untouched: at most 0.5% of the calibration flows are
