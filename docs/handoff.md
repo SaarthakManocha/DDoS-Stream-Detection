@@ -326,6 +326,34 @@ Numbers are in progress.md and docs/results/. Please check:
 
 ## Answers and research notes (the chat writes here)
 
+### 2026-12-29, T25: T18 reviewed and accepted, stays offline, a faster scorer is next
+Checked by the chat with separate code, no Spark (*): the whole raw 20-02 file counted again, for A and B. Limits, windows caught, first alerts, alerts inside the calm period, number of addresses and the flow rule's
+37 false alarms are all equal; so are A's 1,121. B gives 1,134 instead of 1,135: the chat divides by N - 1 in the standard deviation, watch_crowd.py by N. One window (169.254.169.254, 1,579 packets) lies between the two bars,
+1,578.2 and 1,579.1. Both are valid; keep yours. All 122 tests pass.
+1. Agreed, offline. 2. Yes, B is the honest one; quote B in slides and paper. 3. Fine. 4. Yes, future work; do not try one. 5. Enough. For your second question, a diagnosis made after the result (*): only 145 of the packet
+rule's false alarms (A and B alike) are on the network's own addresses, 172.31.x.x. That is far fewer, but still above the 74 allowed, so it would not have changed the decision. Add this one sentence to README, marked as made after
+scoring. 6. Yes, from the saved T26 scores, no training, all six models at the old cut-off, with the number of UDP flood flows in the sample beside it (it will be small). 7. Yes: say that the flood has few flows and very many packets.
+
+**T25 A faster scorer. Rules, fixed before any run:**
+- **Question:** T10 showed that 0.5 to 0.6 s of every batch of 20,000 flows is not shared between threads, because every result is collected into one Python process. Does it get faster when the tasks write the results themselves?
+- **What it is not:** the algorithm and its accuracy do not change. It is an improvement of the system. Say so. T10's own estimate is that even endless threads give at most 2.6 times, so do not promise more.
+- New script (for example src/fast_score.py) and new report. stream_score.py, the demo and T10's results stay as they are. Same Random Forest, same flows, same send tool as T10.
+- **Four variants:** (V0) today's way, results collected into Python, batches of 20,000; (V1) the tasks write each result (replay_id, prediction, send time) to a second Kafka topic, nothing is collected,
+  batches of 20,000; (V2) V0 with batches of 50,000; (V3) V1 with batches of 50,000. No other variant and no other batch size.
+- **When is a flow scored?** V0 and V2: when its result is in the Python process, as in T10. V1 and V3: when Kafka has stored its result (the broker's time). Both clocks are the laptop's. Say in the report that the two end points
+  differ, and also give the time when a simple reader has received all results, because a page would need that.
+- **Drain test:** 600,000 flows already in Kafka, 1 and 4 threads with as many partitions, 3 rounds in shuffled order (seed 42), all four variants in every round, first batch left out. V0 runs again in the same session: do not
+  compare with T10's old numbers, except to say whether V0 is close to them. T10's checks before a run (plugged in, no other containers) apply. The runs must also be able to go on after a stop.
+- **Correct first:** in every run no flow lost, none counted twice after removing repeats by replay_id, and every prediction equal to the batch. A variant that fails this is out, however fast.
+- **Faster means:** at 4 threads the median is at least 1.25 times V0's and its slowest run is faster than V0's fastest. Otherwise the result is "no clear gain". Report the 1-thread result too, but it does not decide.
+- **Delay at the demo's speed:** the best variant and V0 at 200 flows a second, 1 partition, 2 minutes, 3 runs each, first 30 s left out. If the median delay is more than 0.2 s longer, call the variant a trade: faster under load, slower
+  in normal use.
+- **Crash:** the best variant with a checkpoint, killed once in the middle of a drain and started again: flows lost (must be 0 after removing repeats) and number of repeats. One run.
+- One table and one small figure (flows a second, every run as a dot, for the four variants at 1 and 4 threads). If a variant wins, the live demo still keeps V0: the page needs the results in Python, and the demo runs at 200 a second.
+- **Time limit:** if it is not finished by the evening of 30 December, stop, report what is there and mark the rest as not done.
+
+**T24 (unknown attacks) is not started.** The chat advises leaving it as future work: from 31 December the time belongs to the paper and the slides. The owner decides after T25.
+
 ### 2026-12-28, T18: T26 reviewed and accepted, packets per target is next
 Checked by the chat with separate code (*): all 120 pairs of counts (6 models, 5 seeds, 2 cut-offs, 2 days) from the saved scores, with an own split: all equal. No Portmap flow is in the 03-11 test. Figure: fine.
 One addition, also (*): how well the scores rank attack above normal flows, whatever the cut-off (area under the ROC curve, test flows of T26, median of 5 seeds; 0.5 is guessing):

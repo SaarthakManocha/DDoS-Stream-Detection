@@ -28,7 +28,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > ([coverage](docs/paper-coverage.md)) is built; this state is tagged `paper-complete`.
 > Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (chosen on 01-12, but the ideas were formed by people who had seen 03-11).
 > Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack; three of them did so before. On the unseen day it is a trade, and a repair on a known case.
-> Counting packets as well as flows per target catches that UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (preliminary, one day, a repair on a known case).
+> Counting packets as well as flows per target catches that UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (one day, a repair on a known case).
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -94,7 +94,7 @@ generates or sends attack traffic.
 | The complete live system with one command | Works, reviewed |
 | Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; chosen on 01-12, but the ideas were formed by people who had seen 03-11 |
 | Phase 2: cut-off set from local normal traffic | Done on real data: on the other network every model then misses practically every attack, as three of the six did before; on the unseen day a trade, and a repair on a known case |
-| Phase 2: packets as well as flows per target | Done on real data, preliminary: catches the missed UDP flood, but with over 1,100 false alarms instead of 37; a repair on a known case |
+| Phase 2: packets as well as flows per target | Done on real data: catches the missed UDP flood, but with over 1,100 false alarms instead of 37; a repair on a known case |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -708,7 +708,7 @@ addresses, 169.254.169.254 (29, Amazon's instance metadata service) and 172.31.0
 
 Full reports: [counting per target](docs/results/watch_crowd.json), [each rule alone](docs/results/compare_rules.json).
 
-## Counting packets as well as flows (phase 2, preliminary, 29 December 2026)
+## Counting packets as well as flows (phase 2, reviewed 29 December 2026)
 
 **It catches the flood that flow counting missed, and raises about 30 times as many false alarms. It stays offline.** This is a repair on a known case: the idea comes from the UDP flood missed on
 this very day, and no other day has both addresses and a calm period to test it on.
@@ -762,6 +762,8 @@ the calm period too and was set once. Code and open decisions were committed bef
 - SVM and Naive Bayes are left out to keep the table short. Both missed 99.9% or more on 20-02; their numbers are in the section on the local cut-off.
 - Reflection attacks are Portmap, NetBIOS, LDAP and MSSQL; the lowest of the four recalls is shown. The models use the cut-off they were trained with, medians of 5 seeds.
 - Counting is not scored on 03-11: only 2.2 seconds of traffic come before the first attack. No report gives the flow models' result on the UDP flood alone; the dataset labels it LOIC-HTTP too, so a few of its flows are in the HTTP column.
+
+The reviewer counted the raw file again with separate code: all numbers equal, except one window of B's 1,135, which depends on how the standard deviation is defined.
 
 Repeat it with `src/watch_packets.py`. The live demo is unchanged. Report: [packets per target](docs/results/watch_packets.json).
 
