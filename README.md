@@ -747,7 +747,7 @@ the calm period too and was set once. Code and open decisions were committed bef
 - **Why packets see it:** the UDP flood is small only in flows. Its 797 flows carry 89 million packets, about 62 times as many as the 575,394 flows of the HTTP flood. The victim normally gets 0.8 packets per window; the quietest flood window in B has 448,815, almost 300 times the limit. So a higher limit might separate the two, but choosing
   one now, after seeing this, would be fitting the rule to the answer. None was tried.
 
-**Which method catches which attack.** From existing reports; an empty cell means not measured. The flow models' share of the UDP flood rests on only 139 flows, see below.
+**Which method catches which attack.** From existing reports; an empty cell means not measured. The flow models' share of the UDP flood is preliminary and rests on only 139 flows, see below. Their HTTP column leaves these 139 out, so it differs slightly from the older report (Random Forest 0.4472, there 0.4466).
 
 | Method | Reflection attacks, 03-11 | False alarms, 03-11 | HTTP flood, 20-02 | UDP flood, 20-02 | False alarms, 20-02 |
 |---|---|---|---|---|---|
@@ -765,7 +765,7 @@ the calm period too and was set once. Code and open decisions were committed bef
 - Reflection attacks are Portmap, NetBIOS, LDAP and MSSQL; the lowest of the four recalls is shown. The models use the cut-off they were trained with, medians of 5 seeds.
 - Counting is not scored on 03-11: only 2.2 seconds of traffic come before the first attack. The empty cells mean that.
 
-**The flow models on the UDP flood alone,** added after the review from scores saved earlier, nothing trained. The sample holds only 139 of its 797 flows (the labels call both floods LOIC-HTTP; these are the UDP ones), so read this as a hint. Old cut-off, 5 seeds:
+**The flow models on the UDP flood alone,** added after the review and **preliminary**, from scores saved earlier, nothing trained. The sample holds only 139 of its 797 flows (the labels call both floods LOIC-HTTP; these are the UDP ones), so read this as a hint. Old cut-off, 5 seeds:
 
 | Model | Caught of 139, median | Lowest to highest |
 |---|---|---|
@@ -804,7 +804,8 @@ The speed test above found 0.5 to 0.6 s in every batch of 20,000 flows that thre
 - **Correct first:** 31 runs, 15.1 million flows sent. None lost, none scored twice except in the crash test, and no prediction differs from the batch.
 - **What improved:** with 4 threads the time outside Spark's tasks falls from 0.61 s per 20,000 flows (V0) to 0.28 s (V1), 0.45 s (V2) and 0.13 s (V3).
 - **What got worse:** the tasks now have more to do, because they write every result as text to Kafka. With 4 threads they need 0.74 s per 20,000 flows instead of 0.47 s, which eats most of V1's gain. One thread has nobody to share this with, so V1 and V3 lose there.
-- **Much of today's cost is not the collecting but the Python work after it,** and part of that is the speed test's own bookkeeping, not the demo's work. If that work took no time, V0 would reach 22,064 flows a second and V2 27,172, more than V3.
+- **About half of the 1.41 comes from bigger batches, which need no new design.** With the same batches of 50,000, V3 is 1.18 times as fast as V2, and its slowest run beats V2's fastest. With 20,000 the new way out brings 1.06 (V1 against V0) and the runs overlap. Calculated after the run; it does not decide.
+- **Part of today's cost is Python work after the collecting:** 0.17 s of V0's 0.61 s, and some of it is the speed test's own bookkeeping, not the demo's work. If it took no time, V0 would reach 22,064 flows a second and V2 27,172, about as fast as V3.
   So V3 beats today's program, but this does not show that collecting in Python must be slow. A leaner Python part was not built or tested. This line was planned before the run and does not decide.
 - **Warm-up:** leaving out the first batch leaves out more warm-up for batches of 50,000. Counted from flow 100,000 on, V3 is 1.30 times as fast as V0, V2 1.06 and V1 1.02.
 - **The end points differ.** V0 and V2: the result is in the Python process. V1 and V3: Kafka has stored it, by Kafka's clock. A simple reader running at the same time had the last result at most 0.04 s later, so its speed is practically the same. It shared the 4 cores, which counts against V1 and V3.
@@ -813,7 +814,7 @@ The speed test above found 0.5 to 0.6 s in every batch of 20,000 flows that thre
 **In normal use nothing is lost.** At the demo's 200 flows a second (1 partition, 2 minutes, first 30 s left out, 3 runs) half of the flows are scored within 0.67 s with V3 and 0.72 s with V0; the reader has them after 0.69 s.
 At this rate a batch holds about 200 flows, so the batch limit plays no part.
 
-**Crash:** V3 with a checkpoint, killed once after 341,634 results: 0 of 600,000 flows lost, 41,634 results repeated, all with the same prediction and removable by flow ID. No result came for 24 seconds. One run.
+**Crash:** V3 with a checkpoint, killed once after 341,634 results: 0 of 600,000 flows lost, 41,634 results repeated, all with the same prediction and removable by flow ID. A crash can repeat at most one batch. No result came for 24 seconds. One run.
 
 V0 is close to the earlier speed test: 14,987 and 18,497 now, 14,489 and 18,083 then. The live demo keeps V0, because its page needs the results in Python and it runs at 200 flows a second.
 One laptop, one model, one kind of message.

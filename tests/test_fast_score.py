@@ -101,6 +101,18 @@ class Verdict(unittest.TestCase):
         self.assertFalse(test.judge_delay(base + [run("V1", s) for s in (0.9, 0.92, 0.1)], "V1")["a_trade"])
         self.assertTrue(test.judge_delay(base + [run("V1", s) for s in (0.93, 0.93, 0.93)], "V1")["a_trade"])
 
+    def test_side_lines(self):
+        runs = drains(V2=([10] * 3, [25, 30, 40]), V3=([10] * 3, [45, 60, 50]))
+        for r in runs:
+            r.update(after_the_first_100000=2 * r["flows_per_second"], flows_per_second_without_python_after_collecting=2 * r["flows_per_second"],
+                     batches={"tasks_seconds_per_batch": 1.0, "outside_tasks_seconds_per_batch": 0.5, "flows_per_batch": 50000 if r["variant"] in ("V2", "V3") else 20000})
+        got = test.side_lines(runs)["4_threads"]
+        self.assertEqual((got["V0"]["outside_tasks_seconds_per_20000_flows"], got["V3"]["tasks_seconds_per_20000_flows"]), (0.5, 0.4))
+        self.assertEqual(got["V3_against_V2"], {"ratio_of_medians": round(50 / 30, 3), "slowest_beats_fastest": True})
+        self.assertFalse(got["V1_against_V0"]["slowest_beats_fastest"])
+        self.assertEqual(got["V0"]["without_python_after_collecting"]["median"], 38)
+        self.assertEqual(got["V0"]["python_seconds_per_20000_flows"], round(20000 / 19 - 20000 / 38, 3))
+
     def test_every_round_holds_all_eight_pairs(self):
         pairs = [(v, t) for v in test.VARIANTS for t in test.THREADS]
         order = test.plan(pairs, 3, 42)

@@ -2783,5 +2783,130 @@
   "longer_by_seconds": -0.053,
   "a_trade": false,
   "median_delay_until_the_reader_has_it": 0.694
+ },
+ "side_lines": {
+  "command": "python src/fast_test.py --side-lines",
+  "date": "2026-12-29",
+  "status": "calculated after the run from its report, decides nothing",
+  "1_threads": {
+   "V0": {
+    "after_the_first_100000": 15249.2,
+    "after_the_first_100000_times_V0": 1.0,
+    "tasks_seconds_per_20000_flows": 0.814,
+    "outside_tasks_seconds_per_20000_flows": 0.524,
+    "without_python_after_collecting": {
+     "runs": [
+      16790.0,
+      17068.0,
+      16420.9
+     ],
+     "median": 16790.0
+    },
+    "python_seconds_per_20000_flows": 0.15
+   },
+   "V1": {
+    "after_the_first_100000": 11335.3,
+    "after_the_first_100000_times_V0": 0.743,
+    "tasks_seconds_per_20000_flows": 1.554,
+    "outside_tasks_seconds_per_20000_flows": 0.232
+   },
+   "V2": {
+    "after_the_first_100000": 16200.7,
+    "after_the_first_100000_times_V0": 1.062,
+    "tasks_seconds_per_20000_flows": 0.826,
+    "outside_tasks_seconds_per_20000_flows": 0.415,
+    "without_python_after_collecting": {
+     "runs": [
+      18612.8,
+      18427.7,
+      19178.3
+     ],
+     "median": 18612.8
+    },
+    "python_seconds_per_20000_flows": 0.17
+   },
+   "V3": {
+    "after_the_first_100000": 11689.9,
+    "after_the_first_100000_times_V0": 0.767,
+    "tasks_seconds_per_20000_flows": 1.594,
+    "outside_tasks_seconds_per_20000_flows": 0.109
+   },
+   "V1_against_V0": {
+    "ratio_of_medians": 0.746,
+    "slowest_beats_fastest": false
+   },
+   "V3_against_V2": {
+    "ratio_of_medians": 0.722,
+    "slowest_beats_fastest": false
+   },
+   "V2_against_V0": {
+    "ratio_of_medians": 1.088,
+    "slowest_beats_fastest": true
+   },
+   "V3_against_V1": {
+    "ratio_of_medians": 1.052,
+    "slowest_beats_fastest": true
+   }
+  },
+  "4_threads": {
+   "V0": {
+    "after_the_first_100000": 20661.3,
+    "after_the_first_100000_times_V0": 1.0,
+    "tasks_seconds_per_20000_flows": 0.469,
+    "outside_tasks_seconds_per_20000_flows": 0.608,
+    "without_python_after_collecting": {
+     "runs": [
+      24268.8,
+      21373.5,
+      22063.6
+     ],
+     "median": 22063.6
+    },
+    "python_seconds_per_20000_flows": 0.175
+   },
+   "V1": {
+    "after_the_first_100000": 21124.7,
+    "after_the_first_100000_times_V0": 1.022,
+    "tasks_seconds_per_20000_flows": 0.744,
+    "outside_tasks_seconds_per_20000_flows": 0.278
+   },
+   "V2": {
+    "after_the_first_100000": 21963.6,
+    "after_the_first_100000_times_V0": 1.063,
+    "tasks_seconds_per_20000_flows": 0.461,
+    "outside_tasks_seconds_per_20000_flows": 0.445,
+    "without_python_after_collecting": {
+     "runs": [
+      27172.3,
+      28601.2,
+      25701.6
+     ],
+     "median": 27172.3
+    },
+    "python_seconds_per_20000_flows": 0.171
+   },
+   "V3": {
+    "after_the_first_100000": 26954.2,
+    "after_the_first_100000_times_V0": 1.305,
+    "tasks_seconds_per_20000_flows": 0.637,
+    "outside_tasks_seconds_per_20000_flows": 0.126
+   },
+   "V1_against_V0": {
+    "ratio_of_medians": 1.055,
+    "slowest_beats_fastest": false
+   },
+   "V3_against_V2": {
+    "ratio_of_medians": 1.181,
+    "slowest_beats_fastest": true
+   },
+   "V2_against_V0": {
+    "ratio_of_medians": 1.192,
+    "slowest_beats_fastest": true
+   },
+   "V3_against_V1": {
+    "ratio_of_medians": 1.335,
+    "slowest_beats_fastest": true
+   }
+  }
  }
 }

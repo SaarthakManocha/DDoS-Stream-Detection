@@ -31,6 +31,9 @@ What the rules in docs/handoff.md (2026-12-29, T25) leave open was decided here,
 - Crash: 4 threads, 4 partitions, one `docker kill` when a random number of results between 40% and 60% has come out (seed 42), so that the kill is not
   tied to the end of a batch. V1 and V3: lost and repeated are counted in the result topic. If V2 is the best: in the ledger of stream_score.py.
 - No run is left out for being slow. A repeated run would be labelled and both reported.
+
+`python src/fast_test.py --side-lines`, added after the run, starts nothing and changes no measurement: it only takes the medians of what the report
+already holds for each run, and compares V3 with V2 and V1 with V0, which separates the new way out from the bigger batches. None of it decides.
 """
 import argparse
 import ctypes
@@ -89,6 +92,29 @@ def judge_delay(runs, variant):
 def checked(args):
     """T10's checks. A trial looks at correctness, not at speed, so it may run beside other containers; its report says so."""
     return {"trial": "surroundings not checked, speeds mean nothing"} if args.trial else surroundings()
+
+
+def side_lines(runs):
+    """Medians over the drain runs. runs: as in the report."""
+    out = {}
+    for t in THREADS:
+        some = {v: [r for r in runs if (r["variant"], r["threads"]) == (v, t)] for v in VARIANTS}
+        middle = lambda v, f: statistics.median(f(r) for r in some[v])
+        per_20000 = lambda name: lambda r: r["batches"][name] / r["batches"]["flows_per_batch"] * 20000
+        now, later, free = "flows_per_second", "after_the_first_100000", "flows_per_second_without_python_after_collecting"
+        rows = {v: {"after_the_first_100000": middle(v, lambda r: r[later]),
+                    "after_the_first_100000_times_V0": round(middle(v, lambda r: r[later]) / middle("V0", lambda r: r[later]), 3),
+                    "tasks_seconds_per_20000_flows": round(middle(v, per_20000("tasks_seconds_per_batch")), 3),
+                    "outside_tasks_seconds_per_20000_flows": round(middle(v, per_20000("outside_tasks_seconds_per_batch")), 3)} for v in VARIANTS}
+        for v in ("V0", "V2"):  # only these do their work in Python
+            speeds = [r[free] for r in some[v]]
+            rows[v]["without_python_after_collecting"] = {"runs": speeds, "median": statistics.median(speeds)}
+            rows[v]["python_seconds_per_20000_flows"] = round(middle(v, lambda r: 20000 / r[now] - 20000 / r[free]), 3)
+        pairs = {f"{a}_against_{b}": {"ratio_of_medians": round(middle(a, lambda r: r[now]) / middle(b, lambda r: r[now]), 3),
+                                      "slowest_beats_fastest": min(r[now] for r in some[a]) > max(r[now] for r in some[b])}
+                 for a, b in (("V1", "V0"), ("V3", "V2"), ("V2", "V0"), ("V3", "V1"))}
+        out[f"{t}_threads"] = {**rows, **pairs}
+    return out
 
 
 def one_run(args, kind, variant, threads, partitions):
@@ -183,7 +209,18 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--trial", choices=["V1", "V2", "V3"], help="dry run: take this variant as the best one and do not check for other containers")
     ap.add_argument("--report", default="docs/results/fast_test.json")
+    ap.add_argument("--side-lines", action="store_true", help="only add the medians of the side lines to the report")
     args = ap.parse_args()
+    if args.side_lines:
+        with open(args.report, encoding="utf-8") as f:
+            report = json.load(f)
+        report["side_lines"] = {"command": "python " + " ".join(sys.argv), "date": datetime.date.today().isoformat(),
+                                "status": "calculated after the run from its report, decides nothing", **side_lines([r for r in report["runs"] if r["step"] == "drain"])}
+        with open(args.report, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(report, f, indent=1)
+            f.write("\n")
+        print(json.dumps(report["side_lines"], indent=1))
+        return
     # Windows must not go to sleep during the test. Ends with this process.
     ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     with open(f"{args.data}/about.json", encoding="utf-8") as f:
