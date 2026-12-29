@@ -6808,5 +6808,209 @@
     }
    }
   }
+ },
+ "udp_flood": {
+  "command": "python src/local_cutoff.py udp",
+  "date": "2026-12-29",
+  "day": "20-02",
+  "cut_off": "old",
+  "flows_in_the_sample": {
+   "udp_flood": 139,
+   "http_flood": 99861
+  },
+  "models": {
+   "winner": {
+    "udp_flood": {
+     "caught": {
+      "median": 139,
+      "lowest": 139,
+      "highest": 139,
+      "seeds": {
+       "42": 139,
+       "43": 139,
+       "44": 139,
+       "45": 139,
+       "46": 139
+      }
+     },
+     "median_recall": 1.0
+    },
+    "http_flood": {
+     "caught": {
+      "median": 49538,
+      "lowest": 49538,
+      "highest": 49538,
+      "seeds": {
+       "42": 49538,
+       "43": 49538,
+       "44": 49538,
+       "45": 49538,
+       "46": 49538
+      }
+     },
+     "median_recall": 0.4961
+    }
+   },
+   "logistic_regression": {
+    "udp_flood": {
+     "caught": {
+      "median": 0,
+      "lowest": 0,
+      "highest": 0,
+      "seeds": {
+       "42": 0,
+       "43": 0,
+       "44": 0,
+       "45": 0,
+       "46": 0
+      }
+     },
+     "median_recall": 0.0
+    },
+    "http_flood": {
+     "caught": {
+      "median": 1,
+      "lowest": 1,
+      "highest": 1,
+      "seeds": {
+       "42": 1,
+       "43": 1,
+       "44": 1,
+       "45": 1,
+       "46": 1
+      }
+     },
+     "median_recall": 0.0
+    }
+   },
+   "svm": {
+    "udp_flood": {
+     "caught": {
+      "median": 0,
+      "lowest": 0,
+      "highest": 0,
+      "seeds": {
+       "42": 0,
+       "43": 0,
+       "44": 0,
+       "45": 0,
+       "46": 0
+      }
+     },
+     "median_recall": 0.0
+    },
+    "http_flood": {
+     "caught": {
+      "median": 1,
+      "lowest": 0,
+      "highest": 1,
+      "seeds": {
+       "42": 1,
+       "43": 1,
+       "44": 1,
+       "45": 1,
+       "46": 0
+      }
+     },
+     "median_recall": 0.0
+    }
+   },
+   "random_forest": {
+    "udp_flood": {
+     "caught": {
+      "median": 0,
+      "lowest": 0,
+      "highest": 0,
+      "seeds": {
+       "42": 0,
+       "43": 0,
+       "44": 0,
+       "45": 0,
+       "46": 0
+      }
+     },
+     "median_recall": 0.0
+    },
+    "http_flood": {
+     "caught": {
+      "median": 44662,
+      "lowest": 34152,
+      "highest": 45273,
+      "seeds": {
+       "42": 34152,
+       "43": 45201,
+       "44": 45273,
+       "45": 42421,
+       "46": 44662
+      }
+     },
+     "median_recall": 0.4472
+    }
+   },
+   "xgboost": {
+    "udp_flood": {
+     "caught": {
+      "median": 36,
+      "lowest": 0,
+      "highest": 36,
+      "seeds": {
+       "42": 36,
+       "43": 0,
+       "44": 36,
+       "45": 36,
+       "46": 0
+      }
+     },
+     "median_recall": 0.259
+    },
+    "http_flood": {
+     "caught": {
+      "median": 46099,
+      "lowest": 40117,
+      "highest": 46100,
+      "seeds": {
+       "42": 46099,
+       "43": 44563,
+       "44": 46100,
+       "45": 46100,
+       "46": 40117
+      }
+     },
+     "median_recall": 0.4616
+    }
+   },
+   "naive_bayes": {
+    "udp_flood": {
+     "caught": {
+      "median": 4,
+      "lowest": 4,
+      "highest": 4,
+      "seeds": {
+       "42": 4,
+       "43": 4,
+       "44": 4,
+       "45": 4,
+       "46": 4
+      }
+     },
+     "median_recall": 0.0288
+    },
+    "http_flood": {
+     "caught": {
+      "median": 91,
+      "lowest": 91,
+      "highest": 91,
+      "seeds": {
+       "42": 91,
+       "43": 91,
+       "44": 91,
+       "45": 91,
+       "46": 91
+      }
+     },
+     "median_recall": 0.0009
+    }
+   }
+  }
  }
 }

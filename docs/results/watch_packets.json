@@ -881,5 +881,23 @@
    "counting on 03-11": "not scored, calm period of 2.191 seconds",
    "flow models on the UDP flood": "no report separates it; the labels call it LOIC-HTTP too, so a few of its flows are in the HTTP column"
   }
+ },
+ "own_addresses": {
+  "command": "python src/watch_packets.py --own-addresses",
+  "date": "2026-12-29",
+  "status": "a diagnosis made after scoring",
+  "own": "172.31.x.x",
+  "ways": {
+   "A": {
+    "false_alarms": 1121,
+    "on_own_addresses": 145,
+    "own_addresses_flagged": 32
+   },
+   "B": {
+    "false_alarms": 1135,
+    "on_own_addresses": 145,
+    "own_addresses_flagged": 32
+   }
+  }
  }
 }

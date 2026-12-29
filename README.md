@@ -745,14 +745,14 @@ the calm period too and was set once. Code and open decisions were committed bef
 - **Why packets see it:** the UDP flood is small only in flows. Its 797 flows carry 89 million packets, about 62 times as many as the 575,394 flows of the HTTP flood. The victim normally gets 0.8 packets per window; the quietest flood window in B has 448,815, almost 300 times the limit. So a higher limit might separate the two, but choosing
   one now, after seeing this, would be fitting the rule to the answer. None was tried.
 
-**Which method catches which attack.** From existing reports; an empty cell means not measured.
+**Which method catches which attack.** From existing reports; an empty cell means not measured. The flow models' share of the UDP flood rests on only 139 flows, see below.
 
 | Method | Reflection attacks, 03-11 | False alarms, 03-11 | HTTP flood, 20-02 | UDP flood, 20-02 | False alarms, 20-02 |
 |---|---|---|---|---|---|
-| Logistic Regression (share of flows) | 0.9988 or more | 502 of 56,965 benign flows | 0.0000 | | 51,149 of 396,063 benign flows |
-| Random Forest (share of flows) | 0.9988 or more | 2,196 of 56,965 benign flows | 0.4466 | | 68,819 of 396,063 benign flows |
-| XGBoost, the paper's columns (share of flows) | 0.9997 or more | 2,608 of 56,965 benign flows | 0.4613 | | 67,328 of 396,063 benign flows |
-| Winner of the search (share of flows) | 1.0000 (rounded) | 6,862 of 56,965 benign flows | 0.4968 | | 108,708 of 396,063 benign flows |
+| Logistic Regression (share of flows) | 0.9988 or more | 502 of 56,965 benign flows | 0.0000 | 0.0000 | 51,149 of 396,063 benign flows |
+| Random Forest (share of flows) | 0.9988 or more | 2,196 of 56,965 benign flows | 0.4472 | 0.0000 | 68,819 of 396,063 benign flows |
+| XGBoost, the paper's columns (share of flows) | 0.9997 or more | 2,608 of 56,965 benign flows | 0.4616 | 0.2590 | 67,328 of 396,063 benign flows |
+| Winner of the search (share of flows) | 1.0000 (rounded) | 6,862 of 56,965 benign flows | 0.4961 | 1.0000 | 108,708 of 396,063 benign flows |
 | Counting flows per target, dated by the end (windows) | | | 376 of 378 | 0 of 49 | 37 address-windows in 10.3 hours |
 | Counting packets per target, dated by the end (windows) | | | 377 of 378 | 49 of 49 | 1,135 address-windows in 10.3 hours |
 
@@ -761,11 +761,25 @@ the calm period too and was set once. Code and open decisions were committed bef
   On 20-02 the models were tested on a sample with 396,063 benign flows, counting on the whole file with 7,372,557. On the full day the models' false alarms would be far more than shown.
 - SVM and Naive Bayes are left out to keep the table short. Both missed 99.9% or more on 20-02; their numbers are in the section on the local cut-off.
 - Reflection attacks are Portmap, NetBIOS, LDAP and MSSQL; the lowest of the four recalls is shown. The models use the cut-off they were trained with, medians of 5 seeds.
-- Counting is not scored on 03-11: only 2.2 seconds of traffic come before the first attack. No report gives the flow models' result on the UDP flood alone; the dataset labels it LOIC-HTTP too, so a few of its flows are in the HTTP column.
+- Counting is not scored on 03-11: only 2.2 seconds of traffic come before the first attack. The empty cells mean that.
+
+**The flow models on the UDP flood alone,** added after the review from scores saved earlier, nothing trained. The sample holds only 139 of its 797 flows (the labels call both floods LOIC-HTTP; these are the UDP ones), so read this as a hint. Old cut-off, 5 seeds:
+
+| Model | Caught of 139, median | Lowest to highest |
+|---|---|---|
+| Winner of the search | 139 | 139 to 139 |
+| XGBoost | 36 | 0 to 36 |
+| Naive Bayes | 4 | 4 to 4 |
+| Logistic Regression, SVM, Random Forest | 0 | 0 to 0 |
+
+The winner also flags 108,708 of the 396,063 benign flows of that sample, more than a quarter, so its full score is no working detector.
+
+- **Only the network's own addresses?** A diagnosis made after scoring: 145 of the packet rule's false alarms, for A and B alike, are on the network's own addresses (172.31.x.x, 32 of them). That is far fewer, but still above the 74 allowed, so it would not have changed the decision.
 
 The reviewer counted the raw file again with separate code: all numbers equal, except one window of B's 1,135, which depends on how the standard deviation is defined.
 
-Repeat it with `src/watch_packets.py`. The live demo is unchanged. Report: [packets per target](docs/results/watch_packets.json).
+Repeat it with `src/watch_packets.py` (`--own-addresses` for the diagnosis) and `src/local_cutoff.py udp`. The rule is not in the live demo; its page now says that the missed UDP flood had few flows but very many packets, instead of "small".
+Reports: [packets per target](docs/results/watch_packets.json), [UDP flood per model](docs/results/local_cutoff.json) under `udp_flood`.
 
 ## Live demo (reviewed 23 December 2026)
 
