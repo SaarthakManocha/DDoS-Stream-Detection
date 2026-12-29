@@ -128,6 +128,29 @@ class Evaluate(unittest.TestCase):
         with self.assertRaises(SystemExit):
             lc.check("x", 42, table, score > 2, right)
 
+    def test_ranking_uses_the_test_flows_and_changes_nothing_else(self):
+        import json
+        from unittest import mock
+        table, score = day(calm=2000)
+        end = table["time"].min() + pd.Timedelta(seconds=2000)
+        _, test, _ = lc.split(table, end)
+        reverse = score.copy()
+        reverse[test] = -np.where(table["is_attack"].to_numpy()[test] == 1, 1.0, 0.0)  # every attack below every normal flow
+        scores = {"svm": {42: score, 43: score}, "winner": {42: reverse, 43: reverse}}
+        with tempfile.TemporaryDirectory() as folder:
+            args = argparse.Namespace(report=folder + "/r.json")
+            before = {"calm_period_ends": f"20-02 {end.time()}, from x", "date": "2026-12-28", "days": {"a": 1}}
+            with open(args.report, "w") as f:
+                json.dump(before, f)
+            with mock.patch.object(lc, "saved_scores", return_value=scores), mock.patch.object(lc, "load_day", return_value=table):
+                lc.ranking(args)
+            with open(args.report) as f:
+                after = json.load(f)
+        got = after.pop("ranking")["days"]["20-02"]
+        self.assertEqual(after, before)
+        self.assertGreater(got["svm"]["median"], 0.99)
+        self.assertEqual(got["winner"]["median"], 0.0)
+
     def test_figure_copes_with_zero(self):
         import json
         _, _, r = self.report()

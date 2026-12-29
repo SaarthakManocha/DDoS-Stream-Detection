@@ -732,3 +732,7 @@ T23 was accepted as a trade. **T26 done, PRELIMINARY: setting the cut-off from l
 - 12 new unit tests; all 113 pass (19 files).
 
 Next: the chat reviews T26. T24 not started.
+
+## 2026-12-29 (Claude Code, twenty-third session)
+T26 was accepted. **T18 (packets per target): code and tests written, not run on real data yet.** What the rules left open is decided in the docstring of src/watch_packets.py. The new `ranking` step of src/local_cutoff.py is not run yet either.
+Seen in the raw 20-02 file before the commit: every duration and packet count is readable, none is negative, the longest flow lasts 120 seconds. No packet count per address or per window was looked at.

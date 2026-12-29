@@ -5,6 +5,7 @@ Run, in this order, Kafka stopped (docker compose run --rm --no-deps spark pytho
      paper     scores of the paper's five models with a score (K-Means has none), loaded as T23 saved them, 5 seeds
      evaluate  old and new cut-off for all six, on both days, and the figure. Reads the saved scores, trains nothing
      figure    the figure alone, from the report
+     ranking   added with T18: how well the scores rank attack above normal flows, whatever the cut-off. Only adds its own part to the report
 T23 saved only seed 42 of the winner, so its five models are built again. Both scoring steps stop unless every count equals T23's report.
 
 What the rules in docs/handoff.md (2026-12-28, T26) leave open was decided here, before the first run:
@@ -242,7 +243,7 @@ def evaluate(args):
     old = {m: {s: 0.0 for s in final.SEEDS} for m in PAPER_MODELS}
     old["winner"] = {s: t23[str(s)]["cut_off_score"] for s in final.SEEDS}
     for day in FOLDERS:
-        scores = {m: {s: np.load(os.path.join(SCORES, day, f"{m}_{s}.npy")) for s in final.SEEDS} for m in ["winner", *PAPER_MODELS]}
+        scores = saved_scores(day)
         calm_end = pd.Timestamp(f"2018-02-20 {first_attack}") if day == "20-02" else None
         r = report["days"][day] = evaluate_day(load_day(day), scores, old, calm_end, drift=day == "03-11")
         show(day, r)
@@ -251,6 +252,35 @@ def evaluate(args):
         f.write("\n")
     print(f"Saved {args.report}")
     figure(args)
+
+
+def ranking_of_day(table, scores, calm_end=None):
+    """Area under the ROC curve on the test flows of evaluate_day, per seed. 0.5 is guessing."""
+    from sklearn.metrics import roc_auc_score
+    _, test, _ = split(table, calm_end)
+    attack = table["is_attack"].to_numpy()[test]
+    found = {m: {str(s): float(roc_auc_score(attack, score[test])) for s, score in by_seed.items()} for m, by_seed in scores.items()}
+    return {m: {**spread(list(x.values())), "seeds": x} for m, x in found.items()}
+
+
+def saved_scores(day):
+    return {m: {s: np.load(os.path.join(SCORES, day, f"{m}_{s}.npy")) for s in final.SEEDS} for m in ["winner", *PAPER_MODELS]}
+
+
+def ranking(args):
+    with open(args.report) as f:
+        report = json.load(f)
+    end = pd.Timestamp("2018-02-20 " + report["calm_period_ends"].split()[1].rstrip(","))
+    days = {day: ranking_of_day(load_day(day), saved_scores(day), end if day == "20-02" else None) for day in FOLDERS}
+    report["ranking"] = {"command": "python " + " ".join(sys.argv), "date": datetime.date.today().isoformat(),
+                         "measure": "area under the ROC curve, test flows of T26, 0.5 is guessing", "days": days}
+    with open(args.report, "w") as f:
+        json.dump(report, f, indent=1)
+        f.write("\n")
+    for day, models in days.items():
+        for m, x in models.items():
+            print(f"  {day} {m:<20} {x['median']:.6f} ({x['lowest']:.6f} to {x['highest']:.6f})")
+    print(f"Added the ranking to {args.report}")
 
 
 def show(day, r):
@@ -315,11 +345,11 @@ LABELS = {("03-11", "svm"): ("new", (-11, 3), "right", "SVM"), ("03-11", "logist
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=("winner", "paper", "evaluate", "figure"))
+    ap.add_argument("step", choices=("winner", "paper", "evaluate", "figure", "ranking"))
     ap.add_argument("--report", default="docs/results/local_cutoff.json")
     ap.add_argument("--figure", default="docs/figures/local_cutoff.png")
     args = ap.parse_args()
-    {"winner": winner, "paper": paper, "evaluate": evaluate, "figure": figure}[args.step](args)
+    {"winner": winner, "paper": paper, "evaluate": evaluate, "figure": figure, "ranking": ranking}[args.step](args)
 
 
 if __name__ == "__main__":
