@@ -77,6 +77,12 @@ class WatchPackets(unittest.TestCase):
         self.assertEqual((alarms["either_one"]["addresses"], alarms["packets"]["on_addresses_never_seen_in_calm_period"]), (2, 1))
         self.assertEqual({a["address"]: a["false_alarms"] for a in alarms["either_one"]["worst_addresses"]}, {"dns": 2, "new": 1})
 
+    def test_false_alarms_on_own_addresses(self):
+        flows = self.day()
+        r = p.facts(flows)
+        got = p.on_own_addresses(p.count_windows(flows, "A"), r["first"], r["first_attack"], own="dn")
+        self.assertEqual(got, {"false_alarms": 3, "on_own_addresses": 2, "own_addresses_flagged": 1})
+
     def test_a_flow_that_ends_after_the_calm_period_does_not_set_its_level(self):
         calm = [(s, 1, "a", 2, 0, 1) for s in range(0, 700, 10)]
         flows = self.flows(calm + [(695, 20, "a", 999, 0, 1), (705, 1, "v", 1, 1, 1), (1500, 1, "v", 1, 1, 1)])

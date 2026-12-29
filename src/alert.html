@@ -135,7 +135,7 @@ function show(s) {
   put("latest", s.latest ? `${s.latest.from} to ${s.latest.to}, ${whole(s.latest.targets)} targets` : "");
   rows("targets", s.targets.length ? s.targets.map(t => [t.address, whole(t.flows), t.calm === null ? "never seen" : t.calm.toFixed(1),
     t.own_limit === null ? "none" : whole(t.own_limit), t.alert ? "▲ Alert" : t.flows > s.limit ? "Busy, but usual for it" : "Below the limit"]) : [["None yet", "", "", "", ""]]);
-  put("missed", `A small UDP flood on the same victim, from ${m.from}, was missed completely: ${m.caught} of its ${m.windows} windows were flagged. ` +
+  put("missed", `A UDP flood of few flows but very many packets on the same victim, from ${m.from}, was missed completely: ${m.caught} of its ${m.windows} windows were flagged. ` +
     `It never sent more than ${m.most_flows} flows in a window, far below the limit of ${whole(s.limit)}. This rule sees many flows, not a few very heavy ones.`);
   rows("points", s.series.map(p => [p[0], whole(p[1])]));
   put("why", !s.busy ? "" : (s.busy === "now" ? "Above the network limit" : "Above the network limit earlier") +

@@ -6,6 +6,7 @@ Run, in this order, Kafka stopped (docker compose run --rm --no-deps spark pytho
      evaluate  old and new cut-off for all six, on both days, and the figure. Reads the saved scores, trains nothing
      figure    the figure alone, from the report
      ranking   added with T18: how well the scores rank attack above normal flows, whatever the cut-off. Only adds its own part to the report
+     udp       added after the review of T18: which share of 20-02's UDP flood each model flags at its old cut-off. Only adds its own part, trains nothing
 T23 saved only seed 42 of the winner, so its five models are built again. Both scoring steps stop unless every count equals T23's report.
 
 What the rules in docs/handoff.md (2026-12-28, T26) leave open was decided here, before the first run:
@@ -283,6 +284,43 @@ def ranking(args):
     print(f"Added the ranking to {args.report}")
 
 
+def udp_of_day(table, scores, old_limits):
+    """The labels call both floods of 20-02 LOIC-HTTP, but one of them is all UDP (protocol 17). Recall of each part at the old cut-off."""
+    attack, udp = table["is_attack"].to_numpy() == 1, table["protocol"].to_numpy() == 17
+    parts = {"udp_flood": attack & udp, "http_flood": attack & ~udp}
+    out = {"flows_in_the_sample": {n: int(p.sum()) for n, p in parts.items()}, "models": {}}
+    for model, by_seed in scores.items():
+        out["models"][model] = {}
+        for name, part in parts.items():
+            caught = {str(s): int((score[part] > old_limits[model][s]).sum()) for s, score in by_seed.items()}
+            middle = spread(list(caught.values()))
+            out["models"][model][name] = {"caught": {**middle, "seeds": caught}, "median_recall": round(middle["median"] / int(part.sum()), 4)}
+    return out
+
+
+def old_cut_offs():
+    with open(T23) as f:
+        t23 = json.load(f)["winner"]["unseen_day"]
+    return {**{m: {s: 0.0 for s in final.SEEDS} for m in PAPER_MODELS}, "winner": {s: t23[str(s)]["cut_off_score"] for s in final.SEEDS}}
+
+
+def udp(args):
+    with open(args.report) as f:
+        report = json.load(f)
+    found = udp_of_day(load_day("20-02", ["protocol"]), saved_scores("20-02"), old_cut_offs())
+    for m, x in found["models"].items():  # both parts together must be the misses already in the report
+        for r in report["days"]["20-02"]["models"][m]["old"]["seeds"]:
+            both = sum(x[part]["caught"]["seeds"][str(r["seed"])] for part in x)
+            if both != sum(found["flows_in_the_sample"].values()) - r["fn"]:
+                raise SystemExit(f"{m}, seed {r['seed']}: {both} attack flows caught, but the report misses {r['fn']}")
+    report["udp_flood"] = {"command": "python " + " ".join(sys.argv), "date": datetime.date.today().isoformat(), "day": "20-02", "cut_off": "old", **found}
+    with open(args.report, "w") as f:
+        json.dump(report, f, indent=1)
+        f.write("\n")
+    print(json.dumps(report["udp_flood"], indent=1))
+    print(f"Added the UDP flood to {args.report}")
+
+
 def show(day, r):
     print(f"\n{day}  {CAVEATS[day]}\n  calibration {r['calibration']}\n  test {r['test']}\n  left out {r['attack_flows_left_out']}\n  mixed in {r['mixed_in']}")
     for model, cuts in r["models"].items():
@@ -345,11 +383,11 @@ LABELS = {("03-11", "svm"): ("new", (-11, 3), "right", "SVM"), ("03-11", "logist
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=("winner", "paper", "evaluate", "figure", "ranking"))
+    ap.add_argument("step", choices=("winner", "paper", "evaluate", "figure", "ranking", "udp"))
     ap.add_argument("--report", default="docs/results/local_cutoff.json")
     ap.add_argument("--figure", default="docs/figures/local_cutoff.png")
     args = ap.parse_args()
-    {"winner": winner, "paper": paper, "evaluate": evaluate, "figure": figure, "ranking": ranking}[args.step](args)
+    {"winner": winner, "paper": paper, "evaluate": evaluate, "figure": figure, "ranking": ranking, "udp": udp}[args.step](args)
 
 
 if __name__ == "__main__":

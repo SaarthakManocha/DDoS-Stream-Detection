@@ -151,6 +151,14 @@ class Evaluate(unittest.TestCase):
         self.assertGreater(got["svm"]["median"], 0.99)
         self.assertEqual(got["winner"]["median"], 0.0)
 
+    def test_udp_flood_is_judged_apart(self):
+        table = pd.DataFrame({"is_attack": [1, 1, 1, 0, 1], "protocol": [17, 17, 6, 17, 6]})
+        scores = {"svm": {42: np.array([1.0, -1, 5, 9, 0]), 43: np.array([1.0, 1, 5, 9, 0])}}
+        got = lc.udp_of_day(table, scores, {"svm": {42: 0.0, 43: 0.0}})
+        self.assertEqual(got["flows_in_the_sample"], {"udp_flood": 2, "http_flood": 2})
+        self.assertEqual(got["models"]["svm"]["udp_flood"], {"caught": {"median": 1.5, "lowest": 1, "highest": 2, "seeds": {"42": 1, "43": 2}}, "median_recall": 0.75})
+        self.assertEqual(got["models"]["svm"]["http_flood"]["caught"]["seeds"], {"42": 1, "43": 1})
+
     def test_figure_copes_with_zero(self):
         import json
         _, _, r = self.report()

@@ -22,6 +22,9 @@ What the rules in docs/handoff.md (2026-12-28, T18) leave open was decided here,
 - Busy minutes, for the false alarms per busy hour, are T15's, from the flows of each way.
 - "At most doubles the 37 false alarms" means at most 74, T15's number, for both ways.
 The script stops unless flows alone, way A, gives T15's numbers.
+
+--own-addresses, added after the review: how many false alarms of the packet rule are on the watched network's own addresses (172.31.x.x). A diagnosis
+made after scoring. It changes no rule and only adds its own part to the report.
 """
 import argparse
 import datetime
@@ -39,6 +42,7 @@ T15 = "docs/results/watch_crowd.json"
 FLOODS = ("http_flood", "udp_flood")  # the two episodes of 20-02, in time order
 WAYS = {"A": "started", "B": "ended"}
 RULES = ("flows", "packets", "either_one")
+OWN = "172.31."
 STATUS = "a repair on a known case: the idea comes from the UDP flood that T15 missed on this day, and no other day has addresses and a calm period"
 
 
@@ -147,6 +151,15 @@ def score_way(windows, first_flow, first_attack):
     return out
 
 
+def on_own_addresses(windows, first_flow, first_attack, own=OWN):
+    """False alarms of the packet rule, and how many of them are on addresses that start with own."""
+    begin, end = int(first_flow // w.SECONDS * w.SECONDS), int(first_attack // w.SECONDS * w.SECONDS)
+    false = flag_all(windows, begin, end)[0].where((F.col("start") >= end) & (F.col("attack_flows") == 0) & F.col("says_packets"))
+    count, inside, addresses = false.agg(F.count("*"), F.sum(F.col("address").startswith(own).cast("int")),
+                                         F.countDistinct(F.when(F.col("address").startswith(own), F.col("address")))).first()
+    return {"false_alarms": count, "on_own_addresses": int(inside or 0), "own_addresses_flagged": addresses}
+
+
 def check_t15(way_a, t15):
     """Flows alone, dated by their start, is T15's rule and must give T15's numbers."""
     floods, alarms = [way_a["floods"][n] for n in FLOODS], way_a["false_alarms"]["flows"]
@@ -202,6 +215,7 @@ def main():
     ap.add_argument("--raw", default=w.DAYS[DAY])
     ap.add_argument("--report", default="docs/results/watch_packets.json")
     ap.add_argument("--driver-memory", default="3g")
+    ap.add_argument("--own-addresses", action="store_true", help="only add the diagnosis made after scoring")
     args = ap.parse_args()
     with open(T15) as f:
         t15 = json.load(f)["days"][DAY]
@@ -210,6 +224,21 @@ def main():
     spark.sparkContext.setLogLevel("ERROR")
     flows = read_flows(spark, args.raw).cache()
     r, ways = facts(flows), {}
+    if args.own_addresses:
+        with open(args.report) as f:
+            report = json.load(f)
+        found = {way: on_own_addresses(count_windows(flows, way).cache(), r["first"], r["first_attack"]) for way in WAYS}
+        for way, x in found.items():
+            if x["false_alarms"] != report["ways"][way]["false_alarms"]["packets"]["count"]:
+                raise SystemExit(f"Way {way}: {x['false_alarms']} false alarms, not the report's number")
+        report["own_addresses"] = {"command": "python " + " ".join(sys.argv), "date": datetime.date.today().isoformat(),
+                                   "status": "a diagnosis made after scoring", "own": OWN + "x.x", "ways": found}
+        with open(args.report, "w") as f:
+            json.dump(report, f, indent=1)
+            f.write("\n")
+        print(json.dumps(report["own_addresses"], indent=1))
+        spark.stop()
+        return
     report = {"command": "python " + " ".join(sys.argv), "date": datetime.date.today().isoformat(), "seed": None, "day": DAY, "status": STATUS,
               "flows": r["flows"], "attack_flows": r["attack_flows"]}
     for way in WAYS:
