@@ -755,4 +755,15 @@ T18 was accepted. Its three follow-ups are done (`python src/local_cutoff.py udp
 - 145 false alarms of the packet rule are on the network's own addresses, for A and B, as the chat counted.
 - The live page no longer calls the missed UDP flood small.
 
-**T25 started: code, tests and open decisions committed before the first run on 03-11.** Tried on 01-12 flows only. No result yet.
+**T25 done, PRELIMINARY: by the rule V3 is faster, 1.41 times V0 at 4 threads. Writing from the tasks alone (V1) is no clear gain, and with one thread it is slower.**
+`python src/fast_test.py`, seed 42, 2026-12-29, 13:24 to 14:21. Code and open decisions committed and pushed before the first run on 03-11 and not changed since; before that a dry run on 01-12 flows.
+- 4 threads, middle of 3: V0 18,497, V1 19,514 (1.06), V2 22,056 (1.19), V3 26,052 (1.41). 1 thread: 14,987, 11,186, 16,304, 11,772.
+- 31 runs, 15,144,000 flows sent: none lost, no prediction different from the batch, no repeats outside the crash test.
+- Time outside Spark's tasks per 20,000 flows, 4 threads: 0.61, 0.28, 0.45, 0.13 s. The tasks themselves take longer when they write: 0.74 s instead of 0.47 s (V1 against V0).
+- Side lines, not deciding: without the Python work after collecting V0 would reach 22,064 and V2 27,172, more than V3. From flow 100,000 on V3 is 1.30 times V0.
+- Delay at 200 a second: V3 0.67 s, V0 0.72 s, so no trade. Crash of V3: 0 lost, 41,634 repeats, 24 s without results.
+- V0 is close to T10 (14,489 and 18,083).
+- The script's first dry run stopped because another project's container was running. It was no longer running before the real runs. During the run on 03-11 the laptop was not completely idle: at 13:44 the state was looked up once, during V3 with 1 thread, round 2.
+- 17 new unit tests; all 139 pass (21 files).
+
+Next: the chat reviews T25. T24 not started, the owner decides.

@@ -29,6 +29,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > Phase 2 has begun. A detector chosen on the first day alone misses 25 attacks on the unseen day instead of 793, but raises 6,862 false alarms instead of 502: a trade, not an improvement (chosen on 01-12, but the ideas were formed by people who had seen 03-11).
 > Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack; three of them did so before. On the unseen day it is a trade, and a repair on a known case.
 > Counting packets as well as flows per target catches that UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (one day, a repair on a known case).
+> A scorer whose Spark tasks write the results themselves is 1.4 times as fast with 4 threads, but only together with bigger batches, and slower with one thread (preliminary). The demo keeps the old way.
 > See [progress](docs/progress.md) and [tasks](docs/tasks.md).
 
 ## The problem
@@ -95,6 +96,7 @@ generates or sends attack traffic.
 | Phase 2: a better detector, chosen on 01-12 alone | Done on real data: fewer missed attacks, far more false alarms, so a trade; chosen on 01-12, but the ideas were formed by people who had seen 03-11 |
 | Phase 2: cut-off set from local normal traffic | Done on real data: on the other network every model then misses practically every attack, as three of the six did before; on the unseen day a trade, and a repair on a known case |
 | Phase 2: packets as well as flows per target | Done on real data: catches the missed UDP flood, but with over 1,100 false alarms instead of 37; a repair on a known case |
+| Phase 2: a faster way out of the scorer | Measured on real data, preliminary: 1.4 times as fast with 4 threads and bigger batches, slower with one thread |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -781,6 +783,43 @@ The reviewer counted the raw file again with separate code: all numbers equal, e
 Repeat it with `src/watch_packets.py` (`--own-addresses` for the diagnosis) and `src/local_cutoff.py udp`. The rule is not in the live demo; its page now says that the missed UDP flood had few flows but very many packets, instead of "small".
 Reports: [packets per target](docs/results/watch_packets.json), [UDP flood per model](docs/results/local_cutoff.json) under `udp_flood`.
 
+## A faster way out of the scorer (phase 2, preliminary, 29 December 2026)
+
+**Letting Spark's tasks write the results themselves is no clear gain on its own. Together with bigger batches it is 1.4 times as fast with 4 threads, and slower with one.** This improves the system, not the algorithm: the model and every answer stay the same.
+
+The speed test above found 0.5 to 0.6 s in every batch of 20,000 flows that threads cannot share, because every result goes to one Python process. Here each task writes its results to a second Kafka topic instead.
+600,000 recorded 03-11 flows wait in Kafka; how many a second are scored? Random Forest, as many partitions as threads, first batch left out, 3 runs each in shuffled order:
+
+| Variant | 4 threads, 3 runs | Middle | Against V0 | 1 thread, middle | Against V0 | Verdict (4 threads) |
+|---|---|---|---|---|---|---|
+| V0: today, results collected in Python, batches of 20,000 | 20,269 / 17,978 / 18,497 | 18,497 | 1 | 14,987 | 1 | |
+| V1: tasks write the results, 20,000 | 17,105 / 19,514 / 20,323 | 19,514 | 1.06 | 11,186 | 0.75 | no clear gain |
+| V2: V0 with 50,000 | 22,056 / 23,288 / 20,702 | 22,056 | 1.19 | 16,304 | 1.09 | no clear gain |
+| **V3: V1 with 50,000** | 24,709 / 26,052 / 26,979 | **26,052** | **1.41** | 11,772 | 0.79 | **faster** |
+
+![Four ways out of the scorer](docs/figures/fast_score.png)
+
+"Faster" was fixed before the run: at 4 threads at least 1.25 times V0, and the slowest run above V0's fastest.
+
+- **Correct first:** 31 runs, 15.1 million flows sent. None lost, none scored twice except in the crash test, and no prediction differs from the batch.
+- **What improved:** with 4 threads the time outside Spark's tasks falls from 0.61 s per 20,000 flows (V0) to 0.28 s (V1), 0.45 s (V2) and 0.13 s (V3).
+- **What got worse:** the tasks now have more to do, because they write every result as text to Kafka. With 4 threads they need 0.74 s per 20,000 flows instead of 0.47 s, which eats most of V1's gain. One thread has nobody to share this with, so V1 and V3 lose there.
+- **Much of today's cost is not the collecting but the Python work after it,** and part of that is the speed test's own bookkeeping, not the demo's work. If that work took no time, V0 would reach 22,064 flows a second and V2 27,172, more than V3.
+  So V3 beats today's program, but this does not show that collecting in Python must be slow. A leaner Python part was not built or tested. This line was planned before the run and does not decide.
+- **Warm-up:** leaving out the first batch leaves out more warm-up for batches of 50,000. Counted from flow 100,000 on, V3 is 1.30 times as fast as V0, V2 1.06 and V1 1.02.
+- **The end points differ.** V0 and V2: the result is in the Python process. V1 and V3: Kafka has stored it, by Kafka's clock. A simple reader running at the same time had the last result at most 0.04 s later, so its speed is practically the same. It shared the 4 cores, which counts against V1 and V3.
+- **V1 and V3 deliver less:** flow ID, prediction and send time. The live page also shows the source address and the truth.
+
+**In normal use nothing is lost.** At the demo's 200 flows a second (1 partition, 2 minutes, first 30 s left out, 3 runs) half of the flows are scored within 0.67 s with V3 and 0.72 s with V0; the reader has them after 0.69 s.
+At this rate a batch holds about 200 flows, so the batch limit plays no part.
+
+**Crash:** V3 with a checkpoint, killed once after 341,634 results: 0 of 600,000 flows lost, 41,634 results repeated, all with the same prediction and removable by flow ID. No result came for 24 seconds. One run.
+
+V0 is close to the earlier speed test: 14,987 and 18,497 now, 14,489 and 18,083 then. The live demo keeps V0, because its page needs the results in Python and it runs at 200 flows a second.
+One laptop, one model, one kind of message.
+
+Report: [faster scorer](docs/results/fast_test.json).
+
 ## Live demo (reviewed 23 December 2026)
 
 One run on 23 December 2026 from a clean start: 5,000 recorded 03-11 flows (seed 42) sent to Kafka at 200
@@ -991,6 +1030,13 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    docker compose run --rm --no-deps spark python src/speed_figures.py
    ```
 
+   Faster scorer, about an hour (needs the first two lines above; the first line here runs on Windows, plugged in and left alone):
+
+   ```
+   python src/fast_test.py
+   docker compose run --rm --no-deps spark python src/fast_score.py figure
+   ```
+
 4. Run the live demo:
 
    ```
@@ -1063,6 +1109,8 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/speed_test.py` | Speed, waiting flows and scaling with threads: starts every run and applies the rule. Runs on Windows |
 | `src/speed_tools.py` | Its parts inside the container: prepares and sends the flows, counts the waiting ones, evaluates a run |
 | `src/speed_figures.py` | Draws the two charts of the speed test |
+| `src/fast_test.py` | Phase 2: times four ways of getting the results out of Spark, their delay and a crash. Runs on Windows |
+| `src/fast_score.py` | Its parts inside the container: the scorer whose tasks write the results, a reader, the evaluation and the chart |
 | `src/system_config.py` | Writes the machine and software versions to docs/system-config.md |
 | `src/check_repeat.py` | Trains the same models several times to see whether the counts move; `--paper` does it in the paper's setup |
 | `src/cutoffs.py` | Compares the models at equal false positive rates (diagnosis only) |

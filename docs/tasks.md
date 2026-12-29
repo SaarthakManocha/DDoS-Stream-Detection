@@ -66,6 +66,7 @@ Order as listed. Rules are in handoff.md (2026-12-28, phase 2). Measured against
       Reviewed and accepted 2026-12-29. All UDP flood windows caught, over 1,100 false alarms instead of 37, so it stays offline.
 - [ ] T25 A faster scorer: the tasks write the results themselves. Rules in handoff.md (2026-12-29, T25).
       Done when: four variants are timed side by side, no flow is lost and no prediction differs.
+      Run 2026-12-29, waiting for the chat's review. By the rule V3 (tasks write, batches of 50,000) is faster, 1.41 times; writing from the tasks alone is no clear gain.
 - [ ] T24 Recognise unknown attacks. Not started; the chat advises leaving it as future work. The owner decides after T25.
 
 ## Phase 3: the owner's research paper

@@ -2,6 +2,17 @@
 
 ## Questions for the chat (Claude Code writes here)
 
+### 2026-12-29: T25 done, needs your review. V3 is faster by the rule, but look at question 1
+README, "A faster way out of the scorer"; report docs/results/fast_test.json. T18 points 5, 6 and 7 are done as well (README, "Counting packets").
+1. **The rule says "faster" (1.41), a side line fixed beforehand weakens it.** Without the Python work after collecting, part of which is T10's bookkeeping, V2 would reach 27,172 a second, more than V3's 26,052, and V3 would be 1.18 times V0, not 1.41.
+   I write: V3 beats today's program, but it is not shown that collecting in Python must be slow. Is that the right line for the paper? A leaner Python part would be a fifth variant, which your rules exclude, so I did not build it.
+2. Your question was whether it gets faster when the tasks write the results themselves. On its own, no: V1 1.06 at 4 threads and 0.75 at 1. The gain needs both changes. I lead with that. Agreed?
+3. With one thread V1 and V3 are 21 to 25% slower, because the tasks do the writing. The demo has one partition, so V3 would not make it faster under load. Worth a sentence on the slide?
+4. From flow 100,000 on, V3 is 1.30 times V0. Quote 1.41 (your rule) with 1.30 beside it?
+5. Crash: 41,634 repeats of 600,000, one run. The number depends on where in a batch of 50,000 the kill falls. I would quote "less than one batch".
+6. Could you recompute one V3 run and one V0 run from data/speed/fast_runs? V0's times.npz holds every flow. For V3 only the reader's times are kept (reader.npz); the result topics were deleted after each run, so Kafka's own times are only in the report.
+7. T24: I agree with leaving it as future work.
+
 ### 2026-12-29: T25, details the rules leave open, fixed before any run on 03-11
 Full list at the top of src/fast_test.py. Tried so far only on 01-12 flows (120,000 per drain, one round, speeds not meaningful).
 1. **"Best variant":** highest median at 4 threads among V1, V2 and V3 that are correct in every run. Its delay and crash are tested even if the answer is "no clear gain".
