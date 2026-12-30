@@ -919,10 +919,11 @@ The same with 60-second windows, which the next test needs because CIC-IDS2017 h
 | Autoencoder | 63 of 64 | 14 of 14 | 181 | 17.6 | 13 | 712 | 0.999 |
 
 - **The choice is close to an edge.** With margin 1 there is 1 false alarm instead of 74, but 343 of 378 HTTP windows (91%) instead of all. The plan asks for 95%, so margin 0 won.
+- **With 60-second windows the chosen setting is a poor one:** 176 false alarms against 17 for counting flows, about ten times as many. Margin 2 would catch the same 63 of 64 and 14 of 14 windows with none. The setting was chosen on 10-second windows and is used for both lengths, so it stays. The next test on CIC-IDS2017 uses 60 seconds, so this may well decide it.
 - **The flow limit is very low for a quiet address.** The highest calm level was only 0.11 doublings, so about 56 flows in 10 seconds are enough. The plan says a quiet address needs far more than the network's level (684 flows). With margin 0 that is not so for flows. It does hold for packets (about 8,600 against 1,532).
 - **Stage 2 stops too early at 10 seconds.** It marks sources only until the rest is at or below normal plus the network's level, so up to 686 flows a window to the victim stay unmarked. The HTTP flood has about 1,500. With 60 seconds that rest hardly matters: 227 missed flows instead of 38,025.
 - **Stage 2 also has a good side:** for 68 of the 74 false alarms it marks nobody, so few normal flows are flagged (18).
-- **Both floods need both signals.** F alone misses the UDP flood, P alone the HTTP flood. S never helped: it only added false alarms.
+- **With 10-second windows both floods need both signals.** F alone misses the UDP flood, P alone the HTTP flood. With 60 seconds P alone catches both. S never helped: it only added false alarms.
 - **The Isolation Forest catches nothing.** It cannot score a value beyond what it was fitted on much higher than one at the edge, and the cut-off is the highest calm score. The autoencoder depends on its seed: 6 to 822 false alarms with 10-second windows.
 - **Entropy catches everything because it is nearly always in alarm:** 2,882 of about 3,700 windows are false. Its margin of 0.01 comes from a paper with 1-second windows of a much larger network.
 - First alert: 6 seconds after the first flow of the HTTP flood, 123 seconds after that of the UDP flood, whose flows last about two minutes and are counted when they end.
