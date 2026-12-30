@@ -73,6 +73,15 @@ Order as listed. Rules fixed 2026-12-28, phase 2. Measured against the tag `pape
       Building is finished with this. Phase 3 follows.
 - T24 Recognise unknown attacks: not done, future work.
 
+## Phase 2b: a detector of our own, tested on two more networks
+Rules in detector-plan.md, fixed 2026-12-30 before any test run.
+- [ ] T28 Build the two-stage detector and its rivals, set them on 20-02 only, freeze them.
+      Done when: all 32 settings are in one table, the unit tests pass and the tag `detector-frozen` is pushed.
+      Run 2026-12-30, waiting for review. Set to flows and packets, margin 0, one window: both floods caught, 74 false alarms against 37 for counting flows.
+- [ ] T29 One run on CIC-IDS2017 and BOUN.
+      Done when: detector and rivals stand in one table per network, with the verdicts of the plan.
+- [ ] T30 What each part contributes, and the live version.
+
 ## Phase 3: the research paper
 - [ ] T11 Paper for the faculty: setup, system configuration, results tables, inferences, improvements over the original.
 - [ ] T6 Slides.

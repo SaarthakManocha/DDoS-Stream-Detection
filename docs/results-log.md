@@ -6,7 +6,7 @@ A Kafka and Spark pipeline that classifies network flows as benign or DDoS attac
 first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
-> **Status, 29 December 2026:** both days of the real dataset, 70.4 million flows, are
+> **Status, 30 December 2026:** both days of the real dataset, 70.4 million flows, are
 > cleaned and sampled. Three models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
@@ -32,7 +32,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > Setting the cut-off from the watched network's own normal traffic does not carry the models to another network: false alarms fall there, but all six then miss practically every attack; three of them did so before. On the unseen day it is a trade, and a repair on a known case.
 > Counting packets as well as flows per target catches that UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (one day, a repair on a known case).
 > A scorer whose Spark tasks write the results themselves is 1.4 times as fast with 4 threads, but only together with bigger batches, and slower with one thread. The demo keeps the old way.
-> Showing two models how much traffic a flow's target gets helps them on the other network, but only a little: they stay far behind simple counting without a model (a repair on a known case). Building is finished; the paper and the slides follow.
+> Showing two models how much traffic a flow's target gets helps them on the other network, but only a little: they stay far behind simple counting without a model (a repair on a known case).
+> A detector of our own is built and frozen, to be tested on two more networks. On its development day it catches both floods, but with 74 false alarms instead of the 37 of counting flows (preliminary, no proof).
 > See the [task list](tasks.md).
 
 ## The problem
@@ -101,6 +102,7 @@ generates or sends attack traffic.
 | Phase 2: packets as well as flows per target | Done on real data: catches the missed UDP flood, but with over 1,100 false alarms instead of 37; a repair on a known case |
 | Phase 2: a faster way out of the scorer | Measured on real data: 1.4 times as fast with 4 threads and bigger batches, slower with one thread |
 | Phase 2: traffic per target as extra columns for the models | Done on real data: helps a little on the other network, but far behind counting without a model; a repair on a known case |
+| A two-stage detector for new networks | Set on 20-02 and frozen, preliminary: both floods caught, but twice the false alarms of counting flows. Not tested yet |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -841,9 +843,94 @@ The three answers, by rules fixed before the run:
 - **"All 5 seeds" says little for Logistic Regression,** which hardly changes between seeds. For XGBoost the narrowest win is only 0.001, but its worst run with both sets still beats its best with flow only.
 - 297 of the 103,937 calm flows that set the local cut-off end after the flood began, so their context comes from a window with attack traffic in it. For flows to other targets only the share changes, a little downwards. They were kept, as fixed before the run.
 
-Flow only gives exactly the earlier numbers, and limits and false alarms of both counting rules are those of the section above. The live demo is unchanged. This was the last experiment. The reviewer counted both days again from the raw files, recomputed every result at the usual cut-off and trained own models with other libraries: same numbers, same picture.
+Flow only gives exactly the earlier numbers, and limits and false alarms of both counting rules are those of the section above. The live demo is unchanged. The reviewer counted both days again from the raw files, recomputed every result at the usual cut-off and trained own models with other libraries: same numbers, same picture.
 
 Report: [context features](results/context_features.json).
+
+## A two-stage detector: development on 20-02 (T28, preliminary, 30 December 2026)
+
+**This is the development day, so nothing here is proof.** The detector catches every 10-second window of both floods, but raises 74 false alarms where counting flows raises 37, and its second stage leaves 38% of the attack flows unmarked.
+By the plan's own test for a new network (no more false alarms than counting flows) it would fail on this day.
+
+The rules were written and pushed before any run: [plan](detector-plan.md). Points it left open are settled in its last section. The state is tagged `detector-frozen`; the test on two more networks comes after that and has not run.
+
+Stage 1 compares flows (F), forward packets (P) and distinct sources (S) of every target with its normal level, in doublings. Stage 2 marks the sources that cause an alert. In all, 32 settings were tried on 20-02:
+
+| Signals | Margin | Windows in a row | 10 s: HTTP, of 378 | UDP, of 49 | False alarms | 60 s: HTTP, of 64 | UDP, of 14 | False alarms |
+|---|---|---|---|---|---|---|---|---|
+| **F, P** | **0** | **1** | 378 | 49 | 74 | 63 | 14 | 176 |
+| F, P | 0 | 2 | 377 | 42 | 26 | 62 | 13 | 116 |
+| F, P | 1 | 1 | 343 | 49 | 1 | 63 | 14 | 3 |
+| F, P | 1 | 2 | 318 | 42 | 0 | 62 | 13 | 1 |
+| F, P | 2 | 1 | 20 | 49 | 0 | 63 | 14 | 0 |
+| F, P | 2 | 2 | 2 | 42 | 0 | 62 | 13 | 0 |
+| F, P | 3 | 1 | 0 | 49 | 0 | 62 | 14 | 0 |
+| F, P | 3 | 2 | 0 | 42 | 0 | 61 | 13 | 0 |
+| F, P, S | 0 | 1 | 378 | 49 | 76 | 63 | 14 | 227 |
+| F, P, S | 0 | 2 | 377 | 42 | 26 | 62 | 13 | 135 |
+| F, P, S | 1 | 1 | 343 | 49 | 1 | 63 | 14 | 3 |
+| F, P, S | 1 | 2 | 318 | 42 | 0 | 62 | 13 | 1 |
+| F, P, S | 2 | 1 | 20 | 49 | 0 | 63 | 14 | 0 |
+| F, P, S | 2 | 2 | 2 | 42 | 0 | 62 | 13 | 0 |
+| F, P, S | 3 | 1 | 0 | 49 | 0 | 62 | 14 | 0 |
+| F, P, S | 3 | 2 | 0 | 42 | 0 | 61 | 13 | 0 |
+| P | 0 | 1 | 0 | 49 | 6 | 63 | 14 | 6 |
+| P | 0 | 2 | 0 | 42 | 0 | 62 | 13 | 0 |
+| P | 1 | 1 | 0 | 49 | 1 | 26 | 14 | 1 |
+| P | 1 | 2 | 0 | 42 | 0 | 4 | 13 | 0 |
+| P | 2 | 1 | 0 | 49 | 0 | 0 | 14 | 0 |
+| P | 2 | 2 | 0 | 42 | 0 | 0 | 13 | 0 |
+| P | 3 | 1 | 0 | 49 | 0 | 0 | 14 | 0 |
+| P | 3 | 2 | 0 | 42 | 0 | 0 | 13 | 0 |
+| F | 0 | 1 | 378 | 1 | 69 | 63 | 1 | 171 |
+| F | 0 | 2 | 377 | 0 | 26 | 62 | 0 | 116 |
+| F | 1 | 1 | 343 | 0 | 0 | 63 | 0 | 2 |
+| F | 1 | 2 | 318 | 0 | 0 | 62 | 0 | 1 |
+| F | 2 | 1 | 20 | 0 | 0 | 63 | 0 | 0 |
+| F | 2 | 2 | 2 | 0 | 0 | 62 | 0 | 0 |
+| F | 3 | 1 | 0 | 0 | 0 | 62 | 0 | 0 |
+| F | 3 | 2 | 0 | 0 | 0 | 61 | 0 | 0 |
+
+The rule: of all settings that catch 95% of the windows of both floods, the one with the fewest false alarms, on 10-second windows. That is F and P, margin 0, one window. The 60-second columns are information and chose nothing.
+
+All methods, 10-second windows. The rivals with seeds show the median of 5 (42 to 46). Per flow: 100,000 attack and 396,063 normal flows, as in the earlier sections.
+
+| Method | HTTP flood windows | UDP flood windows | False alarms | per hour | Missed attack flows | Falsely flagged flows | Balanced accuracy |
+|---|---|---|---|---|---|---|---|
+| **Two-stage detector** | 378 of 378 | 49 of 49 | 74 | 7.2 | 38,025 | 18 | 0.810 |
+| Counting flows | 376 of 378 | 0 of 49 | 37 | 3.6 | 268 | 2,655 | 0.995 |
+| Counting packets | 377 of 378 | 49 of 49 | 1,135 | 110.5 | 13 | 5,514 | 0.993 |
+| Entropy (names no target) | 378 of 378 | 49 of 49 | 2,882 | 280.6 |  |  |  |
+| Isolation Forest | 0 of 378 | 0 of 49 | 0 | 0.0 | 100,000 | 0 | 0.500 |
+| Autoencoder | 336 of 378 | 49 of 49 | 821 | 79.9 | 5,441 | 945 | 0.973 |
+| XGBoost, trained on 01-12 |  |  |  |  | 53,865 | 67,328 | 0.644 |
+| Random Forest, trained on 01-12 |  |  |  |  | 55,338 | 68,819 | 0.628 |
+| Logistic Regression, trained on 01-12 |  |  |  |  | 99,999 | 51,149 | 0.435 |
+
+The same with 60-second windows, which the next test needs because CIC-IDS2017 has times to the minute only:
+
+| Method | HTTP flood windows | UDP flood windows | False alarms | per hour | Missed attack flows | Falsely flagged flows | Balanced accuracy |
+|---|---|---|---|---|---|---|---|
+| **Two-stage detector** | 63 of 64 | 14 of 14 | 176 | 17.1 | 227 | 215 | 0.999 |
+| Counting flows | 63 of 64 | 0 of 14 | 17 | 1.7 | 152 | 4,444 | 0.994 |
+| Counting packets | 63 of 64 | 14 of 14 | 100 | 9.7 | 13 | 5,545 | 0.993 |
+| Entropy (names no target) | 64 of 64 | 14 of 14 | 378 | 36.8 |  |  |  |
+| Isolation Forest | 0 of 64 | 0 of 14 | 91 | 8.8 | 100,000 | 16,803 | 0.479 |
+| Autoencoder | 63 of 64 | 14 of 14 | 181 | 17.6 | 13 | 712 | 0.999 |
+
+- **The choice is close to an edge.** With margin 1 there is 1 false alarm instead of 74, but 343 of 378 HTTP windows (91%) instead of all. The plan asks for 95%, so margin 0 won.
+- **The flow limit is very low for a quiet address.** The highest calm level was only 0.11 doublings, so about 56 flows in 10 seconds are enough. The plan says a quiet address needs far more than the network's level (684 flows). With margin 0 that is not so for flows. It does hold for packets (about 8,600 against 1,532).
+- **Stage 2 stops too early at 10 seconds.** It marks sources only until the rest is at or below normal plus the network's level, so up to 686 flows a window to the victim stay unmarked. The HTTP flood has about 1,500. With 60 seconds that rest hardly matters: 227 missed flows instead of 38,025.
+- **Stage 2 also has a good side:** for 68 of the 74 false alarms it marks nobody, so few normal flows are flagged (18).
+- **Both floods need both signals.** F alone misses the UDP flood, P alone the HTTP flood. S never helped: it only added false alarms.
+- **The Isolation Forest catches nothing.** It cannot score a value beyond what it was fitted on much higher than one at the edge, and the cut-off is the highest calm score. The autoencoder depends on its seed: 6 to 822 false alarms with 10-second windows.
+- **Entropy catches everything because it is nearly always in alarm:** 2,882 of about 3,700 windows are false. Its margin of 0.01 comes from a paper with 1-second windows of a much larger network.
+- First alert: 6 seconds after the first flow of the HTTP flood, 123 seconds after that of the UDP flood, whose flows last about two minutes and are counted when they end.
+
+Checks: both counting rules give the windows and false alarms of the packets experiment and the per-flow answers of the context experiment. The three models give their earlier numbers. Limits, windows, false alarms and marked flows of the detector were computed again with separate code: identical.
+Of the new files only columns, times and unreadable rows were read: 1,448,366 flows and 17,382,940 packets, all with a readable time and both addresses ([check](results/new_networks_check.json)).
+
+Reports: [settings](results/two_stage_choice.json), [development day](results/two_stage_development.json). 95% ranges are in the second one.
 
 ## A faster way out of the scorer (phase 2, reviewed 29 December 2026)
 
@@ -1054,6 +1141,15 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    docker compose run --rm --no-deps spark python src/context_features.py evaluate
    ```
 
+   The two-stage detector on its development day, about 6 minutes (needs the steps above and the reports of `src/watch_packets.py` and `src/local_cutoff.py`; `check` also needs the new files, see the [plan](detector-plan.md)):
+
+   ```
+   docker compose run --rm --no-deps spark python src/two_stage.py check
+   docker compose run --rm --no-deps spark python src/two_stage.py count
+   docker compose run --rm --no-deps spark python src/two_stage.py choose
+   docker compose run --rm --no-deps spark python src/two_stage.py develop
+   ```
+
    The paper's own experiment, its figures and the system configuration (the last line runs on Windows):
 
    ```
@@ -1189,6 +1285,7 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/speed_tools.py` | Its parts inside the container: prepares and sends the flows, counts the waiting ones, evaluates a run |
 | `src/speed_figures.py` | Draws the two charts of the speed test |
 | `src/context_features.py` | Phase 2: counts the traffic per target on the raw files, gives it to two models as extra columns, and compares them with counting alone |
+| `src/two_stage.py` | The two-stage detector and its rivals: readers, the 32 settings, development day, and the single test run |
 | `src/fast_test.py` | Phase 2: times four ways of getting the results out of Spark, their delay and a crash. Runs on Windows |
 | `src/fast_score.py` | Its parts inside the container: the scorer whose tasks write the results, a reader, the evaluation and the chart |
 | `src/system_config.py` | Writes the machine and software versions to docs/system-config.md |
