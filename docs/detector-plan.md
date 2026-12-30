@@ -83,4 +83,28 @@ Rivals 2 and 3 use library defaults or the values of the source, written down be
 5. After the review: parts, live version on Kafka and Spark.
 
 ## Changes
-None.
+Nothing above is changed. On 30 December 2026, before the tag `detector-frozen`, these points were settled that the plan leaves open.
+Points 1 to 10 were in the code before the 32 settings were computed. The script is src/two_stage.py.
+
+1. **Percentiles** use linear interpolation. For b_x(a) all calm windows count, those without traffic as 0.
+2. **Thirds:** the first two thirds are rounded down to whole windows (423 of 635 on 20-02; 5 of 8 on BOUN).
+3. **k windows in a row:** the same signal in neighbouring windows of one address. Only the last of them is an alert, earlier ones are not marked afterwards.
+4. **Choice:** made on 20-02 with 10-second windows. That one setting is used on every network, also with 60-second windows. The 32 rows with 60 seconds are information.
+   A tie that is left after the plan's rule goes to the set listed first. If no setting reached 95%, ties would be settled by false alarms, then the same rule.
+5. **Stage 2:** if only S gives the alert, the larger excess of F and P is taken all the same. Sources with equal traffic are taken in the order of their address.
+   An alert can need no source at all, if the target's traffic is at or below b + c.
+6. **Attack windows** are windows of the victim only: 172.31.69.25, 192.168.10.50, 10.50.199.86. Attack flows to another address make no attack window, and an alert there is false.
+   So is an alert in the Heartbleed windows. Heartbleed flows stay in the traffic, but no answer about them is judged. On 20-02 the UDP flood is protocol 17.
+7. **BOUN attack packets** are packets to the victim between the start and end times that the publisher prints (tables 1 and 2 of the description). One of them is enough for an
+   attack window. The third TCP attack starts at 279.97 s, so the window 270 to 280 s counts with 0.03 s of attack. By these times there are 13 TCP and 12 UDP attack windows.
+8. **T15's rule on BOUN:** T15 refuses a calm period under 10 minutes. Here the same two conditions are used on 80 s.
+9. **Rivals.** Entropy: weight 0.13 and margin 0.01, the values of the source (section 7.1.3), which used 1-second windows; here they are 10 and 60 s. Counted on packets, forward packets
+   for flow data. An alarm freezes the average and so the limit. It starts at the first calm window and runs on, on CIC-IDS2017 from Monday to Wednesday to Friday. One destination alone: entropy 0.
+   Isolation Forest: scikit-learn 1.5.2 defaults. Autoencoder: scikit-learn's MLPRegressor with 3 hidden units (half of the 6 inputs) and scaled inputs, otherwise defaults; score: mean squared
+   error. Both are fitted on the first two thirds of the calm period, with b and c from there, so that the last third is new to them when it sets the cut-off. They are not fitted again.
+10. **Verdicts.** "90% of the attack windows of the floods" is counted over all flood windows of a network together; each flood is shown beside it. The two BOUN recordings are one network.
+   For the rivals with 5 seeds the medians count. "Better than counting flows" and "better than the learned rivals" look at the two new networks and at floods only. The last one is yes only if it
+   is yes against both rivals, so nobody has to choose "the better" one.
+11. **Per flow:** on 20-02 the 496,063 prepared test flows of the earlier experiments, on CIC-IDS2017 all flows of the two test files. A rival that names a target flags all its flows in that window.
+12. **95% ranges:** 1,000 draws of 5-minute blocks, seed 42. For methods with seeds: the run with seed 42. A draw without a given attack is left out for that attack.
+13. **CIC-IDS2017 times:** the first attack flow is known to the minute only, so the time to the first alert is a multiple of 60 s. Repeated rows are kept, as on the other days.

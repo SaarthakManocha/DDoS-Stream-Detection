@@ -1,0 +1,61 @@
+{
+ "command": "python src/two_stage.py check",
+ "date": "2026-12-30",
+ "what": "columns, times and unreadable rows only, read before the tag detector-frozen",
+ "files": {
+  "Monday-WorkingHours.pcap_ISCX.csv": {
+   "rows": 529918,
+   "unreadable_times": 0,
+   "first": "2017-07-03 08:55:58",
+   "last": "2017-07-03 17:01:34",
+   "without_destination": 0,
+   "without_source": 0,
+   "unreadable_or_negative_packets": 0,
+   "unreadable_or_negative_durations": 15,
+   "unknown_labels": 0,
+   "as_expected": true
+  },
+  "Wednesday-workingHours.pcap_ISCX.csv": {
+   "rows": 692703,
+   "unreadable_times": 0,
+   "first": "2017-07-05 08:42:00",
+   "last": "2017-07-05 17:10:00",
+   "without_destination": 0,
+   "without_source": 0,
+   "unreadable_or_negative_packets": 0,
+   "unreadable_or_negative_durations": 21,
+   "unknown_labels": 0,
+   "as_expected": true
+  },
+  "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": {
+   "rows": 225745,
+   "unreadable_times": 0,
+   "first": "2017-07-07 15:30:00",
+   "last": "2017-07-07 17:02:00",
+   "without_destination": 0,
+   "without_source": 0,
+   "unreadable_or_negative_packets": 0,
+   "unreadable_or_negative_durations": 2,
+   "unknown_labels": 0,
+   "as_expected": true
+  },
+  "BOUN_TCP_Anon.csv": {
+   "rows": 9335605,
+   "unreadable_times": 0,
+   "first": 0.0,
+   "last": 482.662914,
+   "without_destination": 0,
+   "without_source": 0,
+   "as_expected": true
+  },
+  "BOUN_UDP_Anon.csv": {
+   "rows": 8047335,
+   "unreadable_times": 0,
+   "first": 0.0,
+   "last": 484.638749,
+   "without_destination": 0,
+   "without_source": 0,
+   "as_expected": true
+  }
+ }
+}

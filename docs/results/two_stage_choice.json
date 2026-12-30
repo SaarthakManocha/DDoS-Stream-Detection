@@ -1,0 +1,1446 @@
+{
+ "command": "python src/two_stage.py choose",
+ "date": "2026-12-30",
+ "status": "development day, chosen on 20-02 with 10-second windows only",
+ "setting": {
+  "signals": [
+   "F",
+   "P"
+  ],
+  "margin": 0,
+  "in_a_row": 1
+ },
+ "reaches_95_percent_on_both_floods": true,
+ "10_seconds": {
+  "calm_windows": 635,
+  "highest_calm_level": {
+   "F": 0.11341306571249757,
+   "P": 2.7291950628539365,
+   "S": 0.5831070147485313
+  },
+  "network_levels": {
+   "F": 684.0,
+   "P": 1532.3099999999395,
+   "S": 70.0
+  },
+  "network_levels_first_two_thirds": {
+   "F": 668.9539999999979,
+   "P": 1601.0,
+   "S": 68.3179999999993
+  },
+  "rows": [
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 0,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 378,
+     "share": 1.0,
+     "seconds_to_first_alert": 6.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 74,
+    "false_alarms_per_hour": 7.205842575060861
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 0,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 377,
+     "share": 0.9973544973544973,
+     "seconds_to_first_alert": 16.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 26,
+    "false_alarms_per_hour": 2.531782526372735
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 1,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 343,
+     "share": 0.9074074074074074,
+     "seconds_to_first_alert": 96.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09737625101433595
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 1,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 318,
+     "share": 0.8412698412698413,
+     "seconds_to_first_alert": 106.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 2,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 20,
+     "share": 0.05291005291005291,
+     "seconds_to_first_alert": 106.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 2,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 2,
+     "share": 0.005291005291005291,
+     "seconds_to_first_alert": 116.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 3,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 3,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 0,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 378,
+     "share": 1.0,
+     "seconds_to_first_alert": 6.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 76,
+    "false_alarms_per_hour": 7.400595077089532
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 0,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 377,
+     "share": 0.9973544973544973,
+     "seconds_to_first_alert": 16.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 26,
+    "false_alarms_per_hour": 2.531782526372735
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 1,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 343,
+     "share": 0.9074074074074074,
+     "seconds_to_first_alert": 96.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09737625101433595
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 1,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 318,
+     "share": 0.8412698412698413,
+     "seconds_to_first_alert": 106.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 2,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 20,
+     "share": 0.05291005291005291,
+     "seconds_to_first_alert": 106.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 2,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 2,
+     "share": 0.005291005291005291,
+     "seconds_to_first_alert": 116.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 3,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 3,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 0,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 6,
+    "false_alarms_per_hour": 0.5842575060860157
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 0,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 1,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09737625101433595
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 1,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 2,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 2,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 3,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 49,
+     "share": 1.0,
+     "seconds_to_first_alert": 123.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 3,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 42,
+     "share": 0.8571428571428571,
+     "seconds_to_first_alert": 133.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 0,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 378,
+     "share": 1.0,
+     "seconds_to_first_alert": 6.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 1,
+     "share": 0.02040816326530612,
+     "seconds_to_first_alert": 903.0
+    },
+    "false_alarms": 69,
+    "false_alarms_per_hour": 6.718961319989181
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 0,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 377,
+     "share": 0.9973544973544973,
+     "seconds_to_first_alert": 16.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 26,
+    "false_alarms_per_hour": 2.531782526372735
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 1,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 343,
+     "share": 0.9074074074074074,
+     "seconds_to_first_alert": 96.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 1,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 318,
+     "share": 0.8412698412698413,
+     "seconds_to_first_alert": 106.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 2,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 20,
+     "share": 0.05291005291005291,
+     "seconds_to_first_alert": 106.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 2,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 2,
+     "share": 0.005291005291005291,
+     "seconds_to_first_alert": 116.0
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 3,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 3,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 378,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 49,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   }
+  ]
+ },
+ "60_seconds_for_information": {
+  "calm_windows": 105,
+  "highest_calm_level": {
+   "F": 0.1435948991323632,
+   "P": 1.4665054497127303,
+   "S": 0.218809527491534
+  },
+  "network_levels": {
+   "F": 591.3999999999942,
+   "P": 5101.559999999969,
+   "S": 175.27999999999884
+  },
+  "network_levels_first_two_thirds": {
+   "F": 595.6480000000447,
+   "P": 5323.300000000279,
+   "S": 175.0
+  },
+  "rows": [
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 0,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 63,
+     "share": 0.984375,
+     "seconds_to_first_alert": 66.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 176,
+    "false_alarms_per_hour": 17.115072933549435
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 0,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 116,
+    "false_alarms_per_hour": 11.280388978930308
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 1,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 63,
+     "share": 0.984375,
+     "seconds_to_first_alert": 66.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 3,
+    "false_alarms_per_hour": 0.29173419773095627
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 1,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09724473257698542
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 2,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 63,
+     "share": 0.984375,
+     "seconds_to_first_alert": 66.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 2,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 3,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P"
+    ],
+    "margin": 3,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 61,
+     "share": 0.953125,
+     "seconds_to_first_alert": 186.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 0,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 63,
+     "share": 0.984375,
+     "seconds_to_first_alert": 66.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 227,
+    "false_alarms_per_hour": 22.074554294975687
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 0,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 135,
+    "false_alarms_per_hour": 13.128038897893031
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 1,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 63,
+     "share": 0.984375,
+     "seconds_to_first_alert": 66.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 3,
+    "false_alarms_per_hour": 0.29173419773095627
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 1,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09724473257698542
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 2,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 63,
+     "share": 0.984375,
+     "seconds_to_first_alert": 66.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 2,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 3,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F",
+     "P",
+     "S"
+    ],
+    "margin": 3,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 61,
+     "share": 0.953125,
+     "seconds_to_first_alert": 186.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 0,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 63,
+     "share": 0.984375,
+     "seconds_to_first_alert": 66.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 6,
+    "false_alarms_per_hour": 0.5834683954619125
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 0,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 1,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 26,
+     "share": 0.40625,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09724473257698542
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 1,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 4,
+     "share": 0.0625,
+     "seconds_to_first_alert": 726.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 2,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 2,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 3,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 14,
+     "share": 1.0,
+     "seconds_to_first_alert": 163.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "P"
+    ],
+    "margin": 3,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 13,
+     "share": 0.9285714285714286,
+     "seconds_to_first_alert": 223.0
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 0,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 63,
+     "share": 0.984375,
+     "seconds_to_first_alert": 66.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 1,
+     "share": 0.07142857142857142,
+     "seconds_to_first_alert": 943.0
+    },
+    "false_alarms": 171,
+    "false_alarms_per_hour": 16.628849270664507
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 0,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 116,
+    "false_alarms_per_hour": 11.280388978930308
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 1,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 63,
+     "share": 0.984375,
+     "seconds_to_first_alert": 66.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 2,
+    "false_alarms_per_hour": 0.19448946515397084
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 1,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09724473257698542
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 2,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 63,
+     "share": 0.984375,
+     "seconds_to_first_alert": 66.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 2,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 3,
+    "in_a_row": 1,
+    "http_flood": {
+     "windows": 64,
+     "caught": 62,
+     "share": 0.96875,
+     "seconds_to_first_alert": 126.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "signals": [
+     "F"
+    ],
+    "margin": 3,
+    "in_a_row": 2,
+    "http_flood": {
+     "windows": 64,
+     "caught": 61,
+     "share": 0.953125,
+     "seconds_to_first_alert": 186.0
+    },
+    "udp_flood": {
+     "windows": 14,
+     "caught": 0,
+     "share": 0.0,
+     "seconds_to_first_alert": null
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0
+   }
+  ]
+ }
+}
