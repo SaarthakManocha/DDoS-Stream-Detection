@@ -108,3 +108,28 @@ Points 1 to 10 were in the code before the 32 settings were computed. The script
 11. **Per flow:** on 20-02 the 496,063 prepared test flows of the earlier experiments, on CIC-IDS2017 all flows of the two test files. A rival that names a target flags all its flows in that window.
 12. **95% ranges:** 1,000 draws of 5-minute blocks, seed 42. For methods with seeds: the run with seed 42. A draw without a given attack is left out for that attack.
 13. **CIC-IDS2017 times:** the first attack flow is known to the minute only, so the time to the first alert is a multiple of 60 s. Repeated rows are kept, as on the other days.
+
+## Version 2, written on 30 December 2026 after the review of the development day, before any run on the new networks
+Version 1 stays tagged as `detector-frozen` and its 32 rows stay published. It was not run on the test data. Everything below was decided with the results on 20-02
+in view, which is what a development day is for. Version 2 gets the tag `detector-frozen-2`. What is not named here stays as above.
+
+**Why.** The list of margins jumped from 0 to 1 doubling. Margin 0 gave 74 false alarms (176 with 60-second windows), margin 1 lost 35 windows of the HTTP flood; the useful values lie between.
+And stage 2 stopped while up to c_F = 684 flows were still left, so it missed 38% of the attack flows with 10-second windows.
+
+1. **Margins:** d in {0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2}. **Signals:** {F, P}, {F}, {P}. S is dropped: it never caught a window that F and P missed. **k = 1** only. 24 settings.
+2. **Choice:** one setting for both window lengths. Among the settings that catch at least 95% of the windows of both floods at 10 s and at 60 s, the one with the fewest
+   false alarms, both lengths added. Tie: larger d.
+3. **Stage 2:** mark sources from the top until the rest is at or below b_x(a), the target's own usual level, without c_x. Known price: at a target with no traffic in the calm
+   period every source of an alerted window is marked, normal visitors too. Report how many normal flows to the victim are flagged. Limit of 1,000 sources as before.
+4. **BOUN attack windows:** a window counts as an attack window if at least 1 second of it lies inside an attack. With less, it counts neither for nor against: an alert for the victim there is
+   neither right nor false. This concerns 270 to 280 s of the TCP file (0.03 s). Leaves 12 TCP and 12 UDP windows.
+5. **"Better than" (counting flows, and each learned rival):** on both new networks at least as many flood windows caught and at most as many false alarms, and strictly better in at least one of these numbers.
+   Before, equal catches with fewer false alarms would not have counted. "Works on a new network" is unchanged.
+6. **The rivals get a development day too**, otherwise a win over them is cheap. One setting for both window lengths, medians of the 5 seeds, chosen as follows: among the settings with at most 10 false
+   alarms per hour at both lengths, the highest mean share of the four (two floods, two lengths). Tie: fewer false alarms, then the first in the list. If none stays under 10: the fewest false alarms.
+   - Entropy: weight {0.05, 0.13, 0.3}, margin {0.01, 0.02, 0.05, 0.1, 0.2}.
+   - Isolation Forest: samples per tree {256, 4096}. Autoencoder: hidden units {2, 3, 4}. Both: cut-off at the 99.9th or 99.99th percentile of the scores in the last third of the calm period, their maximum, 2 or 5 times the maximum.
+   - The version with the source's values or the library's defaults stays in the report as a second line. The verdict uses the set version.
+7. **"Without c" in the later test of the parts** means c_x = 1.
+
+**Expected on 20-02**, computed separately from the saved tables before this was written: {F, P}, d = 0.75. 10 s: 377 of 378 and 49 of 49 windows, 1 false alarm. 60 s: 63 of 64 and 14 of 14, 4 false alarms.
