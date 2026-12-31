@@ -81,6 +81,7 @@ Rules in detector-plan.md, fixed 2026-12-30 before any test run.
       Version 2 (finer margins, stage 2 to the target's own level, rivals set too), 2026-12-31: margin 0.75, 1 false alarm. Tag `detector-frozen-2`.
 - [ ] T29 One run on CIC-IDS2017 and BOUN.
       Done when: detector and rivals stand in one table per network, with the verdicts of the plan.
+      Run 2026-12-31, waiting for review. Works on BOUN, not on CIC-IDS2017 (44 of 50 windows, 45 needed). Not better than counting flows.
 - [ ] T30 What each part contributes, and the live version.
 
 ## Phase 3: the research paper

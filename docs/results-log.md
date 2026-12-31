@@ -33,7 +33,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > Counting packets as well as flows per target catches that UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (one day, a repair on a known case).
 > A scorer whose Spark tasks write the results themselves is 1.4 times as fast with 4 threads, but only together with bigger batches, and slower with one thread. The demo keeps the old way.
 > Showing two models how much traffic a flow's target gets helps them on the other network, but only a little: they stay far behind simple counting without a model (a repair on a known case).
-> A detector of our own is built and frozen, to be tested on two more networks. On its development day it catches both floods with 1 false alarm, where counting flows misses one flood and has 37 (version 2, preliminary, no proof).
+> A detector of our own was frozen and then tested once on two more networks: it works on one (24 of 24 flood windows, 7 false alarms against 78 for counting flows) and fails on the other by one window (44 of 50, 88% instead of 90%). By the rule fixed before, it is not better than counting flows (preliminary).
 > See the [task list](tasks.md).
 
 ## The problem
@@ -102,7 +102,7 @@ generates or sends attack traffic.
 | Phase 2: packets as well as flows per target | Done on real data: catches the missed UDP flood, but with over 1,100 false alarms instead of 37; a repair on a known case |
 | Phase 2: a faster way out of the scorer | Measured on real data: 1.4 times as fast with 4 threads and bigger batches, slower with one thread |
 | Phase 2: traffic per target as extra columns for the models | Done on real data: helps a little on the other network, but far behind counting without a model; a repair on a known case |
-| A two-stage detector for new networks | Version 2 set on 20-02 and frozen, preliminary: both floods caught, 1 false alarm. Not tested yet |
+| A two-stage detector for new networks | Tested once on two new networks, preliminary: works on BOUN, fails on CIC-IDS2017 by one window; not better than counting flows by the rule fixed before |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -847,6 +847,83 @@ Flow only gives exactly the earlier numbers, and limits and false alarms of both
 
 Report: [context features](results/context_features.json).
 
+## The two-stage detector on two networks it had never seen (T29, preliminary, 31 December 2026)
+
+**The detector works on one of the two new networks and fails on the other by one window. It is not better than counting flows by the rule fixed before the test.** It was run once, after the tag `detector-frozen-2`, and the result file was committed before it was interpreted.
+
+| Verdict, rules in the [plan](detector-plan.md) | CIC-IDS2017 | BOUN |
+|---|---|---|
+| At least 90% of the flood windows | **no**: 44 of 50, 88% (45 needed) | yes: 24 of 24 |
+| No more false alarms than counting flows | yes: 21 against 26 | yes: 7 against 78 |
+| **Works on a new network** | **no** | **yes** |
+
+| Better on both networks than | Answer | Why |
+|---|---|---|
+| Counting flows | **no** | CIC-IDS2017: 44 windows against 46 |
+| Autoencoder | **no** | CIC-IDS2017: more windows (44 against 36) but also more false alarms (21 against 5) |
+| Isolation Forest | **no** | The forest never gives an alarm and catches nothing, so it has no false alarms. This flaw of the rule was written down before the test |
+
+### CIC-IDS2017: Wednesday and Friday afternoon, 60-second windows, 10 hours
+Rivals with seeds: medians of 5.
+
+| Method | Hulk | GoldenEye | DDoS | **Floods, of 50** | Slowloris | Slowhttptest | False alarms | per hour |
+|---|---|---|---|---|---|---|---|---|
+| **Two-stage detector** | 18 of 21 | 5 of 8 | 21 of 21 | 44 | 0 of 27 | 3 of 19 | 21 | 2.1 |
+| Counting flows | 18 of 21 | 7 of 8 | 21 of 21 | 46 | 0 of 27 | 4 of 19 | 26 | 2.6 |
+| Counting packets | 18 of 21 | 8 of 8 | 21 of 21 | 47 | 1 of 27 | 4 of 19 | 104 | 10.4 |
+| Entropy, set | 19 of 21 | 6 of 8 | 20 of 21 | 45 | 3 of 27 | 2 of 19 | 37 | 3.7 |
+| Entropy, values of the source | 20 of 21 | 8 of 8 | 21 of 21 | 49 | 27 of 27 | 19 of 19 | 488 | 48.6 |
+| Isolation Forest, set | 0 of 21 | 0 of 8 | 0 of 21 | 0 | 0 of 27 | 0 of 19 | 0 | 0.0 |
+| Isolation Forest, defaults | 0 of 21 | 0 of 8 | 0 of 21 | 0 | 0 of 27 | 0 of 19 | 5 | 0.5 |
+| Autoencoder, set | 18 of 21 | 0 of 8 | 18 of 21 | 36 | 0 of 27 | 0 of 19 | 5 | 0.5 |
+| Autoencoder, unset | 18 of 21 | 0 of 8 | 20 of 21 | 38 | 0 of 27 | 0 of 19 | 14 | 1.4 |
+
+| Method | Missed attack flows | Falsely flagged flows | of them to the victim | Balanced accuracy |
+|---|---|---|---|---|
+| **Two-stage detector** | 10,389 | 30,820 | 0 | 0.958 |
+| Counting flows | 8,058 | 40,589 | 474 | 0.952 |
+| Counting packets | 7,345 | 46,670 | 491 | 0.947 |
+| Isolation Forest, set | 380,688 | 0 | 0 | 0.500 |
+| Isolation Forest, defaults | 380,688 | 1,149 | 0 | 0.499 |
+| Autoencoder, set | 31,988 | 351 | 342 | 0.958 |
+| Autoencoder, unset | 23,283 | 4,424 | 375 | 0.965 |
+| XGBoost, trained on 01-12 | 348,113 | 98,148 | 4,479 | 0.451 |
+| Random Forest, trained on 01-12 | 363,631 | 90,637 | 3,809 | 0.442 |
+| Logistic Regression, trained on 01-12 | 309,858 | 97,963 | 1,742 | 0.502 |
+
+### BOUN: two recordings of 8 minutes, 10-second windows
+| Method | TCP file, of 12 | False alarms | UDP file, of 12 | False alarms | **Both, of 24** | **False alarms** |
+|---|---|---|---|---|---|---|
+| **Two-stage detector** | 12 | 2 | 12 | 5 | 24 | 7 |
+| Counting flows | 12 | 46 | 12 | 32 | 24 | 78 |
+| Counting packets | 8 | 24 | 9 | 9 | 17 | 33 |
+| Entropy, set | 0 | 0 | 0 | 0 | 0 | 0 |
+| Entropy, values of the source | 4 | 5 | 10 | 7 | 14 | 12 |
+| Isolation Forest, set | 0 | 0 | 0 | 0 | 0 | 0 |
+| Isolation Forest, defaults | 0 | 0 | 0 | 23 | 0 | 23 |
+| Autoencoder, set | 12 | 15 | 12 | 4 | 24 | 19 |
+| Autoencoder, unset | 12 | 39 | 12 | 58 | 24 | 97 |
+
+### What failed first
+- **The weak minutes of the floods.** At the web server the limit was about 926 flows a minute. The detector missed three minutes of GoldenEye with 312 to 776 attack flows, and three of Hulk with 21 to 202, after its main part had ended. Every minute above the limit was caught.
+  Counting flows caught two of the three GoldenEye minutes.
+- **Slow attacks.** Slowloris 0 of 27 and Slowhttptest 3 of 19 windows. They need few flows by design. The plan says that they do not decide, but a user must know it.
+- **Naming the sources on BOUN.** In all 24 right alerts more than 1,000 sources would have been needed, so the detector named none and only said "protect the target". The source addresses there are random, so this is the intended answer, but it does not test stage 2.
+
+### What held
+- Far fewer false alarms on BOUN than counting flows: 7 against 78, with the same windows caught. The normal level came from only 80 seconds.
+- On CIC-IDS2017 stage 2 flagged none of the 6,018 normal flows to the attacked server; counting flows flagged 474. That is easy there: all attacks arrive from one address. Its false alarms still flag 30,820 normal flows to other addresses.
+- The three models trained on 01-12 do not work on this third network either: balanced accuracy 0.44 to 0.50.
+
+### Limits
+- 44 of 50 has a 95% range of 75% to 97%, so the 90% line lies inside it. The verdict stays no.
+- CIC-IDS2017 has one victim, one attacking address and three floods; BOUN has one victim and 14 minutes of test time. Its false alarms per hour (18 and 44) are projected from 7 minutes each.
+- The setting was chosen on one day of one network.
+
+First alert: at the end of the first or second minute on CIC-IDS2017 (times there are known to the minute only), 9 to 10 seconds after the start on BOUN.
+
+Report: [test](results/two_stage_test_v2.json), with 95% ranges and every seed.
+
 ## The two-stage detector, version 2: development on 20-02 (preliminary, 31 December 2026)
 
 **Still the development day, so still no proof.** After the review of version 1 its margins got a finer list, stage 2 now stops at the target's own usual level, and the rivals were set on this day too.
@@ -1222,6 +1299,7 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    ```
 
    This is version 2 and takes about 15 minutes. For version 1 check out the tag `detector-frozen` first.
+   The test on CIC-IDS2017 and BOUN is `src/two_stage.py test`. It refuses to run without the tag `detector-frozen-2` and while its report exists.
 
    The paper's own experiment, its figures and the system configuration (the last line runs on Windows):
 
