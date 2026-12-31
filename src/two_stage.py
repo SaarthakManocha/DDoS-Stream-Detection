@@ -1,11 +1,11 @@
-"""T28 and T29: the two-stage detector and its rivals. The rules are in docs/detector-plan.md, open points in its section "Changes".
+"""T28 and T29: the two-stage detector and its rivals. The rules are in docs/detector-plan.md; this is its version 2. Version 1 is under the tag detector-frozen.
 
 Run, in this order, Kafka stopped (docker compose run --rm --no-deps spark python src/two_stage.py ...):
      check      columns, times and unreadable rows of the new files. No count per target or window, no detector
      count      20-02: flows, forward packets and sources per target and window, for 10 and for 60 seconds
-     choose     the 32 settings on 20-02. The winner on 10-second windows is the setting for every network
+     choose     on 20-02: the 24 settings of the detector and those of the rivals. One setting for both window lengths and every network
      develop    the detector with that setting, and all rivals, on 20-02. Development day, never proof
-     test       CIC-IDS2017 and BOUN, once. Refuses to run without the tag detector-frozen or when its report exists
+     test       CIC-IDS2017 and BOUN, once. Refuses to run without the tag detector-frozen-2 or when its report exists
 
 A target is a destination address. All names of attacks and labels serve to find the calm period and to judge, never to detect.
 """
@@ -21,17 +21,24 @@ import numpy as np
 import pandas as pd
 
 DATA = "data/two_stage"
-CHECK, CHOICE = "docs/results/new_networks_check.json", "docs/results/two_stage_choice.json"
-DEVELOPMENT, TEST = "docs/results/two_stage_development.json", "docs/results/two_stage_test.json"
+CHECK, CHOICE = "docs/results/new_networks_check.json", "docs/results/two_stage_choice_v2.json"
+DEVELOPMENT, TEST = "docs/results/two_stage_development_v2.json", "docs/results/two_stage_test_v2.json"
 T18, T26, T27 = "docs/results/watch_packets.json", "docs/results/local_cutoff.json", "docs/results/context_features.json"
-TAG = "detector-frozen"
+TAG = "detector-frozen-2"
 
 SIGNALS = {"F": "flows", "P": "packets", "S": "sources"}
-SETS, MARGINS, IN_A_ROW = (("F", "P"), ("F", "P", "S"), ("P",), ("F",)), (0, 1, 2, 3), (1, 2)
+SETS, MARGINS, LENGTHS = (("F", "P"), ("F",), ("P",)), (0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2), ("20-02", "20-02_60s")
 OWN_LEVEL, NETWORK_LEVEL, ENOUGH, MOST_SOURCES = 0.99, 0.999, 0.95, 1000
 SEEDS = [42, 43, 44, 45, 46]
-WEIGHT, MARGIN = 0.13, 0.01      # Ding, Savi, Siracusa: section 7.1.3
-HIDDEN = 3                       # autoencoder: half of its 6 inputs
+CUTS = ("99.9%", "99.99%", "max", "2 max", "5 max")  # of the scores in the last third of the calm period
+# Every setting of the rivals, in the order that settles ties. Entropy: weight and margin. Learned: samples per tree or hidden units, and the cut-off.
+RIVAL_SETTINGS = {"entropy": tuple(itertools.product((0.05, 0.13, 0.3), (0.01, 0.02, 0.05, 0.1, 0.2))),
+                  "isolation_forest": tuple(itertools.product((256, 4096), CUTS)), "autoencoder": tuple(itertools.product((2, 3, 4), CUTS))}
+# The values of the source (Ding, Savi, Siracusa: section 7.1.3), the library's defaults, and half of the 6 inputs. Reported as a second line.
+UNSET = {"entropy": (0.13, 0.01), "isolation_forest": (256, "max"), "autoencoder": (3, "max")}
+MOST_PER_HOUR = 10               # false alarms a rival's setting may give
+# 20-02 must give this, computed separately before the code was changed: windows of the HTTP and the UDP flood, false alarms
+GATE = {"setting": {"signals": ["F", "P"], "margin": 0.75, "in_a_row": 1}, "20-02": (377, 378, 49, 49, 1), "20-02_60s": (63, 64, 14, 14, 4)}
 DRAWS, BLOCK = 1000, 300
 FLOW_MODELS = ("xgboost", "random_forest", "logistic_regression")
 
@@ -51,6 +58,7 @@ BOUN_ATTACKS = {"boun_tcp": {"tcp_1000": (80.22269, 102.20233), "tcp_1500": (180
                 "boun_udp": {"udp_1000": (80.87054, 102.68198), "udp_1500": (180.94241, 203.55186), "udp_2000": (280.59444, 303.16265),
                              "udp_2500": (381.01394, 403.65057)}}
 BOUN_CALM = 80
+LEAST_SECONDS = 1  # a BOUN window with less of an attack in it counts neither for nor against
 # seconds: length of a window. floods: the attacks that decide.
 SETUP = {"20-02": {"seconds": 10, "victim": "172.31.69.25", "floods": ("http_flood", "udp_flood")},
          "20-02_60s": {"seconds": 60, "victim": "172.31.69.25", "floods": ("http_flood", "udp_flood")},
@@ -297,7 +305,7 @@ def second_stage(targets, relative, alert, learned, setting, sources):
     usable = [x for x in ("F", "P") if x in setting["signals"]]
     excess = np.column_stack([relative[x][alert] - limits[x] for x in usable])
     pick, chosen = excess.argmax(axis=1), targets.loc[alert, ["start", "address"]].reset_index(drop=True)
-    allowed = np.column_stack([learned.levels.usual(chosen["address"].to_numpy(), x) + learned.levels.network[x] for x in usable])
+    allowed = np.column_stack([learned.levels.usual(chosen["address"].to_numpy(), x) for x in usable])
     chosen["signal"] = [SIGNALS[usable[i]] for i in pick]
     chosen["allowed"] = allowed[np.arange(len(chosen)), pick]
     return causes(chosen, sources)
@@ -318,7 +326,7 @@ def counting(targets, calm, seconds, column):
     return (np.isnan(own) | (values > own)) & (values > limit), limit
 
 
-def entropy_alarms(targets, weight=WEIGHT, margin=MARGIN):
+def entropy_alarms(targets, weight, margin):
     """{window: alarm}. Normalised entropy of the destinations' packets. An alarm freezes the average and with it the limit. One target alone: 0."""
     table = targets[targets["packets"] > 0]
     share = table["packets"] / table.groupby("start")["packets"].transform("sum")
@@ -333,8 +341,13 @@ def entropy_alarms(targets, weight=WEIGHT, margin=MARGIN):
     return out
 
 
-def learned_rivals(targets, learned):
-    """{name: {seed: flags}}. Fitted on the first two thirds of the calm period, cut-off: the highest score in its last third."""
+def cut_off(scores, cut):
+    top = {"99.9%": 99.9, "99.99%": 99.99}
+    return float(np.percentile(scores, top[cut])) if cut in top else float(scores.max()) * {"max": 1, "2 max": 2, "5 max": 5}[cut]
+
+
+def learned_rivals(targets, learned, wanted):
+    """wanted: {rival: settings}. {(rival, setting): {seed: flags}}. Fitted on the first two thirds of the calm period, cut-off from its last third."""
     from sklearn.ensemble import IsolationForest
     from sklearn.neural_network import MLPRegressor
     from sklearn.preprocessing import StandardScaler
@@ -343,12 +356,17 @@ def learned_rivals(targets, learned):
     start = targets["start"].to_numpy()
     early, late = (start >= learned.calm[0]) & (start < learned.middle), (start >= learned.middle) & (start < learned.calm[1])
     scaler = StandardScaler().fit(x[early])
-    z, out = scaler.transform(x), {"isolation_forest": {}, "autoencoder": {}}
+    z, out = scaler.transform(x), {(rival, tuple(s)): {} for rival, settings in wanted.items() for s in settings}
     for seed in SEEDS:
-        forest = IsolationForest(random_state=seed, n_jobs=4).fit(x[early])
-        coder = MLPRegressor(hidden_layer_sizes=(HIDDEN,), random_state=seed).fit(z[early], z[early])
-        for name, score in (("isolation_forest", -forest.score_samples(x)), ("autoencoder", ((coder.predict(z) - z) ** 2).mean(axis=1))):
-            out[name][seed] = score > score[late].max()
+        for rival, size in dict.fromkeys((rival, setting[0]) for rival, setting in out):
+            if rival == "isolation_forest":
+                score = -IsolationForest(max_samples=min(size, int(early.sum())), random_state=seed, n_jobs=4).fit(x[early]).score_samples(x)
+            else:
+                coder = MLPRegressor(hidden_layer_sizes=(size,), random_state=seed).fit(z[early], z[early])
+                score = ((coder.predict(z) - z) ** 2).mean(axis=1)
+            for key in out:
+                if key[0] == rival and key[1][0] == size:
+                    out[key][seed] = score > cut_off(score[late], key[1][1])
         print(f"  learned rivals, seed {seed} done", flush=True)
     return out
 
@@ -361,12 +379,17 @@ class Judge:
         setup = SETUP[name]
         self.seconds, self.victim, self.floods, self.test = setup["seconds"], setup["victim"], setup["floods"], periods["test"]
         self.attacks = attacks[(attacks["address"] == self.victim) & (attacks["attack"] != NOT_A_FLOOD)]
+        times = BOUN_ATTACKS.get(name, {})
+        inside = [min(s + self.seconds, times[a][1]) - max(s, times[a][0]) if a in times else self.seconds
+                  for s, a in zip(self.attacks["start"], self.attacks["attack"])]
+        enough = np.array(inside) >= LEAST_SECONDS
         if set(self.floods) - set(self.attacks["attack"]):
             raise SystemExit(f"{name}: no windows for {set(self.floods) - set(self.attacks['attack'])}")
         self.hours = sum(b - a for a, b in self.test) / 3600
-        self.windows = {a: set(x["start"]) for a, x in self.attacks.groupby("attack")}
+        self.windows = {a: set(x["start"]) for a, x in self.attacks[enough].groupby("attack")}
         self.flood_windows = set().union(*(self.windows[a] for a in self.floods))
         self.right = set().union(*self.windows.values())
+        self.uncounted = set(self.attacks["start"][~enough]) - self.right
         length, starts = max(BLOCK, self.seconds), []
         for a, b in self.test:
             starts += [(s, min(s + length, b)) for s in range(a, b, length)]
@@ -383,10 +406,13 @@ class Judge:
         keep = self.in_test(starts)
         starts = np.asarray(starts)[keep]
         to_victim = np.ones(len(starts), bool) if addresses is None else np.asarray(addresses)[keep] == self.victim
+        counts = ~(to_victim & np.isin(starts, list(self.uncounted)))
+        starts, to_victim = starts[counts], to_victim[counts]
         hits = set(starts[to_victim]) & self.right
         wrong = starts[~(to_victim & np.isin(starts, list(self.right)))]
         out = {"attacks": {}, "false_alarms": len(wrong), "false_alarms_per_hour": len(wrong) / self.hours,
-               "false_alarms_on_the_victim": int(len(wrong) - (~to_victim).sum()) if addresses is not None else None, "scored_hours": self.hours}
+               "false_alarms_on_the_victim": int(len(wrong) - (~to_victim).sum()) if addresses is not None else None, "scored_hours": self.hours,
+               "alerts_not_counted": int((~counts).sum())}
         for a, windows in self.windows.items():
             caught, first = windows & hits, float(self.attacks.loc[self.attacks["attack"] == a, "first"].min())
             out["attacks"][a] = {"windows": len(windows), "caught": len(caught), "share": len(caught) / len(windows), "decides": a in self.floods,
@@ -482,9 +508,10 @@ def member(flows, table, columns):
     return pd.MultiIndex.from_frame(flows[columns]).isin(pd.MultiIndex.from_frame(table[columns]))
 
 
-def run_all(name, setting, flows=None):
+def run_all(name, choice, flows=None):
     """The detector and every rival that works on windows, on one data set. flows: also one answer per flow."""
     targets, attacks, periods = load(name)
+    setting, rivals = choice["setting"], {r: tuple(s) for r, s in choice["rivals"].items()}
     judge, learned = Judge(name, attacks, periods), Learned(targets, periods["calm"], SETUP[name]["seconds"])
     print(f"{name}: {len(targets):,} targets and windows", flush=True)
     short = name in BOUN_FILES
@@ -506,22 +533,27 @@ def run_all(name, setting, flows=None):
     marked, happened = second_stage(targets, relative, tested, learned, setting, sources)
     right = (happened["address"] == judge.victim) & happened["start"].isin(judge.right)
     ours = finished(result(tested, None if flows is None else member(flows, marked, ["start", "address", "source"])))
+    counted = ~((happened["address"] == judge.victim) & happened["start"].isin(judge.uncounted))
     ours["limits"], ours["network_levels"] = learned.limits(setting["margin"]), learned.levels.network
     ours["level_of_the_victim"] = {x: float(learned.levels.usual([judge.victim], x)[0]) for x in SIGNALS}
     ours["stage_2"] = {kind: {"alerts": len(x), "by_signal": x["signal"].value_counts().to_dict(), "no_source_needed": int((x["needed"] == 0).sum()),
                               "many_sources": int((x["needed"] > MOST_SOURCES).sum()), "median_sources_needed": float(x["needed"].median()) if len(x) else None}
-                       for kind, x in (("right_alerts", happened[right]), ("false_alarms", happened[~right]))}
+                       for kind, x in (("right_alerts", happened[right]), ("false_alarms", happened[~right & counted]))}
     out = {"calm_windows": learned.levels.windows, "blocks_drawn_again": None if short else len(judge.blocks), "methods": {"two_stage": ours}}
     for column in ("flows", "packets"):
         flags, limit = counting(targets, periods["calm"], SETUP[name]["seconds"], column)
         out["methods"][f"counting_{column}"] = {**finished(result(flags)), "limit": limit}
-    alarms = entropy_alarms(targets)
-    out["methods"]["entropy"] = finished(judge.by_window([s for s, x in alarms.items() if x]))
-    for rival, by_seed in learned_rivals(targets, learned).items():
-        runs = {s: result(f) for s, f in by_seed.items()}
-        out["methods"][rival] = over_seeds(runs)
-        if not short:
-            out["methods"][rival]["range_95_seed_42"] = judge.ranges(runs[SEEDS[0]])
+    for label, setting in (("entropy", rivals["entropy"]), ("entropy_unset", UNSET["entropy"])):
+        alarms = entropy_alarms(targets, *setting)
+        out["methods"][label] = {**finished(judge.by_window([s for s, x in alarms.items() if x])), "setting": setting}
+    learned_names = ("isolation_forest", "autoencoder")
+    flags = learned_rivals(targets, learned, {r: dict.fromkeys((rivals[r], UNSET[r])) for r in learned_names})
+    for rival in learned_names:
+        for label, setting in ((rival, rivals[rival]), (f"{rival}_unset", UNSET[rival])):
+            runs = {s: result(f) for s, f in flags[rival, setting].items()}
+            out["methods"][label] = {**over_seeds(runs), "setting": setting}
+            if not short:
+                out["methods"][label]["range_95_seed_42"] = judge.ranges(runs[SEEDS[0]])
     return out, judge
 
 
@@ -542,51 +574,97 @@ def save(path, report):
 
 
 def settings_table(name):
+    """The detector's 24 rows and the rows of the rivals for one window length. Rivals with seeds: medians."""
     targets, attacks, periods = load(name)
     judge, learned = Judge(name, attacks, periods), Learned(targets, periods["calm"], SETUP[name]["seconds"])
     relative, rows = relatives(targets, learned), []
-    for signals, margin, k in itertools.product(SETS, MARGINS, IN_A_ROW):
-        setting = {"signals": list(signals), "margin": margin, "in_a_row": k}
-        x = targets[alerts(targets, relative, learned, setting)]
-        r = judge.by_window(x["start"].to_numpy(), x["address"].to_numpy())
-        rows.append({**setting, **{a: {k: r["attacks"][a][k] for k in ("windows", "caught", "share", "seconds_to_first_alert")} for a in judge.floods},
-                     "false_alarms": r["false_alarms"], "false_alarms_per_hour": r["false_alarms_per_hour"]})
-    return rows, {"calm_windows": learned.levels.windows, "highest_calm_level": learned.highest, "network_levels": learned.levels.network,
-                  "network_levels_first_two_thirds": learned.early_levels.network}
+
+    def judged(flags):
+        x = targets[flags]
+        return judge.by_window(x["start"].to_numpy(), x["address"].to_numpy())
+
+    def row(results):
+        middle = lambda pick: statistics.median(pick(r) for r in results)
+        return {**{a: {"windows": results[0]["attacks"][a]["windows"], **{k: middle(lambda r: r["attacks"][a][k]) for k in ("caught", "share")}}
+                   for a in judge.floods}, **{k: middle(lambda r: r[k]) for k in ("false_alarms", "false_alarms_per_hour")}}
+    for signals, margin in itertools.product(SETS, MARGINS):
+        setting = {"signals": list(signals), "margin": margin, "in_a_row": 1}
+        rows.append({**setting, **row([judged(alerts(targets, relative, learned, setting))])})
+    rivals = {"entropy": [{"setting": s, **row([judge.by_window([w for w, x in entropy_alarms(targets, *s).items() if x])])} for s in RIVAL_SETTINGS["entropy"]]}
+    flags = learned_rivals(targets, learned, {r: RIVAL_SETTINGS[r] for r in ("isolation_forest", "autoencoder")})
+    for (rival, setting), by_seed in flags.items():
+        rivals.setdefault(rival, []).append({"setting": setting, **row([judged(f) for f in by_seed.values()])})
+    return {"calm_windows": learned.levels.windows, "highest_calm_level": learned.highest, "network_levels": learned.levels.network, "rows": rows, "rivals": rivals}
 
 
-def best(rows, floods):
-    """The plan's choice. Without a row that reaches 95% on both floods: the highest smaller share, then the same order."""
-    smaller = lambda r: min(r[f]["share"] for f in floods)
-    order = lambda r: (r["false_alarms"], r["in_a_row"], len(r["signals"]), -r["margin"], SETS.index(tuple(r["signals"])))
-    good = [r for r in rows if smaller(r) >= ENOUGH]
-    pick = min(good or [r for r in rows if smaller(r) == max(map(smaller, rows))], key=order)
+def shares(pair, floods=SETUP["20-02"]["floods"]):
+    return [r[f]["share"] for r in pair for f in floods]
+
+
+def both(pair, what="false_alarms"):
+    return sum(r[what] for r in pair)
+
+
+def best(short, long):
+    """The plan's choice over both window lengths. Without a row that reaches 95% everywhere: the highest smallest share, then the same order."""
+    pairs = list(zip(short, long))
+    good = [p for p in pairs if min(shares(p)) >= ENOUGH]
+    top = max(min(shares(p)) for p in pairs)
+    pick = min(good or [p for p in pairs if min(shares(p)) == top], key=lambda p: (both(p), -p[0]["margin"]))[0]
     return {k: pick[k] for k in ("signals", "margin", "in_a_row")}, bool(good)
 
 
+def best_rival(short, long):
+    """At most 10 false alarms an hour at both lengths: the highest mean share, then fewer false alarms, then the first. None: the fewest false alarms."""
+    pairs = list(zip(short, long))
+    quiet = [p for p in pairs if max(r["false_alarms_per_hour"] for r in p) <= MOST_PER_HOUR]
+    pick = min(quiet, key=lambda p: (-round(sum(shares(p)) / 4, 12), both(p))) if quiet else min(pairs, key=both)
+    return pick[0]["setting"], bool(quiet)
+
+
+def gate(setting, tables):
+    """What differs from the numbers the plan expects."""
+    wrong = [] if setting == GATE["setting"] else [f"setting {setting}"]
+    for name in LENGTHS:
+        r = next(r for r in tables[name]["rows"] if {k: r[k] for k in GATE["setting"]} == GATE["setting"])
+        found = (r["http_flood"]["caught"], r["http_flood"]["windows"], r["udp_flood"]["caught"], r["udp_flood"]["windows"], r["false_alarms"])
+        if found != GATE[name]:
+            wrong.append(f"{name}: {found}, expected {GATE[name]}")
+    return wrong
+
+
 def choose(args):
-    rows, facts = settings_table("20-02")
-    longer, longer_facts = settings_table("20-02_60s")
-    setting, reached = best(rows, SETUP["20-02"]["floods"])
-    save(CHOICE, {"status": "development day, chosen on 20-02 with 10-second windows only", "setting": setting, "reaches_95_percent_on_both_floods": reached,
-                  "10_seconds": {**facts, "rows": rows}, "60_seconds_for_information": {**longer_facts, "rows": longer}})
-    for name, table in (("10 s", rows), ("60 s", longer)):
-        for r in table:
-            print(f"{name} {'+'.join(r['signals']):<6} d {r['margin']} k {r['in_a_row']} | http {r['http_flood']['caught']}/{r['http_flood']['windows']} "
-                  f"udp {r['udp_flood']['caught']}/{r['udp_flood']['windows']} false {r['false_alarms']:,}")
-    print("Chosen:", setting, "| 95% on both:", reached)
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(len(LENGTHS)) as pool:
+        tables = dict(zip(LENGTHS, pool.map(settings_table, LENGTHS)))
+    short, long = (tables[n] for n in LENGTHS)
+    setting, reached = best(short["rows"], long["rows"])
+    rivals = {r: best_rival(short["rivals"][r], long["rivals"][r]) for r in RIVAL_SETTINGS}
+    wrong = gate(setting, tables)
+    save(CHOICE, {"status": "development day, chosen on 20-02 with 10- and 60-second windows together", "setting": setting,
+                  "reaches_95_percent_everywhere": reached, "rivals": {r: s for r, (s, _) in rivals.items()},
+                  "rivals_stay_under_10_false_alarms_per_hour": {r: q for r, (_, q) in rivals.items()}, "differs_from_the_plan": wrong, "tables": tables})
+    text = lambda r: f"http {r['http_flood']['caught']}/{r['http_flood']['windows']} udp {r['udp_flood']['caught']}/{r['udp_flood']['windows']} false {r['false_alarms']:,}"
+    for a, b in zip(short["rows"], long["rows"]):
+        print(f"{'+'.join(a['signals']):<4} d {a['margin']:<5}| 10 s {text(a)} | 60 s {text(b)}")
+    for rival in RIVAL_SETTINGS:
+        for a, b in zip(short["rivals"][rival], long["rivals"][rival]):
+            print(f"{rival} {a['setting']} | 10 s {text(a)} | 60 s {text(b)}")
+    print("Chosen:", setting, "| 95% everywhere:", reached, "| rivals:", rivals)
+    print("GATE:", "holds" if not wrong else f"FAILS {wrong}")
 
 
 def chosen():
     with open(CHOICE) as f:
-        return json.load(f)["setting"]
+        choice = json.load(f)
+    return {k: choice[k] for k in ("setting", "rivals")}
 
 
 def develop(args):
-    report = {"status": "development day: the detector was set on this day, so nothing here is proof", "setting": chosen(), "data": {}}
-    for name in ("20-02", "20-02_60s"):
+    report = {"status": "development day: the detector was set on this day, so nothing here is proof", **chosen(), "data": {}}
+    for name in LENGTHS:
         flows, test = flows_2018(SETUP[name]["seconds"])
-        out, judge = run_all(name, report["setting"], flows)
+        out, judge = run_all(name, report, flows)
         if name == "20-02":
             check_old(out["methods"])
             saved = {m: {s: np.load(f"data/local_cutoff/20-02/{m}_{s}.npy")[test] > 0 for s in SEEDS} for m in FLOW_MODELS}
@@ -624,7 +702,7 @@ def show(report):
         for method, r in data["methods"].items():
             text = " ".join(f"{a} {middle(x['caught'])}/{x['windows']}" for a, x in r.get("attacks", {}).items())
             flows = r.get("flows")
-            print(f"{name:<10} {method:<20} {text} | false {middle(r.get('false_alarms'))}"
+            print(f"{name:<10} {method:<23} {text} | false {middle(r.get('false_alarms'))}"
                   + (f" | per flow: false {middle(flows['fp'])} missed {middle(flows['fn'])} balanced {middle(flows['balanced_accuracy']):.4f}" if flows else ""))
 
 
@@ -654,8 +732,8 @@ def verdicts(data):
 
     def better(other):
         pairs = [(ours[n], table[other][n]) for n in networks]
-        return (any(a["caught"] > b["caught"] for a, b in pairs) and all(a["caught"] >= b["caught"] for a, b in pairs)
-                and all(a["false_alarms"] <= b["false_alarms"] for a, b in pairs))
+        return (all(a["caught"] >= b["caught"] and a["false_alarms"] <= b["false_alarms"] for a, b in pairs)
+                and any(a["caught"] > b["caught"] or a["false_alarms"] < b["false_alarms"] for a, b in pairs))
     works = {n: bool(ours[n]["caught"] >= 0.9 * ours[n]["windows"] and ours[n]["false_alarms"] <= table["counting_flows"][n]["false_alarms"]) for n in networks}
     learned = {r: better(r) for r in ("isolation_forest", "autoencoder")}
     return {"numbers": table, "works_on_a_new_network": works, "better_than_counting_flows": better("counting_flows"),
@@ -693,9 +771,9 @@ def test(args):
         count_boun(spark, name)
     flows, answers = ids_models(spark)
     spark.stop()
-    report = {"status": "test, one run after the tag", "setting": chosen(), "data": {}}
+    report = {"status": "test, one run after the tag", **chosen(), "data": {}}
     for name in ("ids2017", *BOUN_FILES):
-        report["data"][name], judge = run_all(name, report["setting"], flows if name == "ids2017" else None)
+        report["data"][name], judge = run_all(name, report, flows if name == "ids2017" else None)
         if name == "ids2017":
             add_flow_models(report["data"][name], judge, flows, answers)
     report["verdicts"] = verdicts(report["data"])

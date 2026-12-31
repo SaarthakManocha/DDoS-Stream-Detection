@@ -1,0 +1,2450 @@
+{
+ "command": "python src/two_stage.py choose",
+ "date": "2026-12-31",
+ "status": "development day, chosen on 20-02 with 10- and 60-second windows together",
+ "setting": {
+  "signals": [
+   "F",
+   "P"
+  ],
+  "margin": 0.75,
+  "in_a_row": 1
+ },
+ "reaches_95_percent_everywhere": true,
+ "rivals": {
+  "entropy": [
+   0.13,
+   0.2
+  ],
+  "isolation_forest": [
+   256,
+   "2 max"
+  ],
+  "autoencoder": [
+   4,
+   "2 max"
+  ]
+ },
+ "rivals_stay_under_10_false_alarms_per_hour": {
+  "entropy": true,
+  "isolation_forest": true,
+  "autoencoder": true
+ },
+ "differs_from_the_plan": [],
+ "tables": {
+  "20-02": {
+   "calm_windows": 635,
+   "highest_calm_level": {
+    "F": 0.11341306571249757,
+    "P": 2.7291950628539365,
+    "S": 0.5831070147485313
+   },
+   "network_levels": {
+    "F": 684.0,
+    "P": 1532.3099999999395,
+    "S": 70.0
+   },
+   "rows": [
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 0,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 378,
+      "share": 1.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 74,
+     "false_alarms_per_hour": 7.205842575060861
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 0.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9973544973544973
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 11,
+     "false_alarms_per_hour": 1.0711387611576955
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 0.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9973544973544973
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09737625101433595
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 0.75,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9973544973544973
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09737625101433595
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 1,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 343,
+      "share": 0.9074074074074074
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09737625101433595
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 1.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 321,
+      "share": 0.8492063492063492
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09737625101433595
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 1.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 226,
+      "share": 0.5978835978835979
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09737625101433595
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 2,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 20,
+      "share": 0.05291005291005291
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 0,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 378,
+      "share": 1.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 1,
+      "share": 0.02040816326530612
+     },
+     "false_alarms": 69,
+     "false_alarms_per_hour": 6.718961319989181
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 0.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9973544973544973
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 8,
+     "false_alarms_per_hour": 0.7790100081146876
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 0.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9973544973544973
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 0.75,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9973544973544973
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 1,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 343,
+      "share": 0.9074074074074074
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 1.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 321,
+      "share": 0.8492063492063492
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 1.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 226,
+      "share": 0.5978835978835979
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 2,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 20,
+      "share": 0.05291005291005291
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 0,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 6,
+     "false_alarms_per_hour": 0.5842575060860157
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 0.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 3,
+     "false_alarms_per_hour": 0.29212875304300784
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 0.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09737625101433595
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 0.75,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09737625101433595
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 1,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09737625101433595
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 1.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09737625101433595
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 1.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09737625101433595
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 2,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 378,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    }
+   ],
+   "rivals": {
+    "entropy": [
+     {
+      "setting": [
+       0.05,
+       0.01
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 378,
+       "share": 1.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 2743,
+      "false_alarms_per_hour": 267.10305653232354
+     },
+     {
+      "setting": [
+       0.05,
+       0.02
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 378,
+       "share": 1.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 2005,
+      "false_alarms_per_hour": 195.2393832837436
+     },
+     {
+      "setting": [
+       0.05,
+       0.05
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 209,
+       "share": 0.5529100529100529
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 982,
+      "false_alarms_per_hour": 95.62347849607791
+     },
+     {
+      "setting": [
+       0.05,
+       0.1
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 33,
+       "share": 0.0873015873015873
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 369,
+      "false_alarms_per_hour": 35.931836624289964
+     },
+     {
+      "setting": [
+       0.05,
+       0.2
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 2,
+       "share": 0.005291005291005291
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 101,
+      "false_alarms_per_hour": 9.83500135244793
+     },
+     {
+      "setting": [
+       0.13,
+       0.01
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 378,
+       "share": 1.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 2882,
+      "false_alarms_per_hour": 280.6383554233162
+     },
+     {
+      "setting": [
+       0.13,
+       0.02
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 377,
+       "share": 0.9973544973544973
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 2062,
+      "false_alarms_per_hour": 200.78982959156073
+     },
+     {
+      "setting": [
+       0.13,
+       0.05
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 143,
+       "share": 0.3783068783068783
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 1005,
+      "false_alarms_per_hour": 97.86313226940763
+     },
+     {
+      "setting": [
+       0.13,
+       0.1
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 17,
+       "share": 0.04497354497354497
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 386,
+      "false_alarms_per_hour": 37.58723289153368
+     },
+     {
+      "setting": [
+       0.13,
+       0.2
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 2,
+       "share": 0.005291005291005291
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 99,
+      "false_alarms_per_hour": 9.64024885041926
+     },
+     {
+      "setting": [
+       0.3,
+       0.01
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 378,
+       "share": 1.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 3024,
+      "false_alarms_per_hour": 294.46578306735194
+     },
+     {
+      "setting": [
+       0.3,
+       0.02
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 377,
+       "share": 0.9973544973544973
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 2102,
+      "false_alarms_per_hour": 204.68487963213417
+     },
+     {
+      "setting": [
+       0.3,
+       0.05
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 136,
+       "share": 0.35978835978835977
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 1032,
+      "false_alarms_per_hour": 100.4922910467947
+     },
+     {
+      "setting": [
+       0.3,
+       0.1
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 23,
+       "share": 0.06084656084656084
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 401,
+      "false_alarms_per_hour": 39.04787665674872
+     },
+     {
+      "setting": [
+       0.3,
+       0.2
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 1,
+       "share": 0.0026455026455026454
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 105,
+      "false_alarms_per_hour": 10.224506356505275
+     }
+    ],
+    "isolation_forest": [
+     {
+      "setting": [
+       256,
+       "99.9%"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 1816,
+      "false_alarms_per_hour": 176.8352718420341
+     },
+     {
+      "setting": [
+       256,
+       "99.99%"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 130,
+      "false_alarms_per_hour": 12.658912631863673
+     },
+     {
+      "setting": [
+       256,
+       "max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       256,
+       "2 max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       256,
+       "5 max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       4096,
+       "99.9%"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 377,
+       "share": 0.9973544973544973
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 1,
+       "share": 0.02040816326530612
+      },
+      "false_alarms": 2483,
+      "false_alarms_per_hour": 241.78523126859616
+     },
+     {
+      "setting": [
+       4096,
+       "99.99%"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 374,
+       "share": 0.9894179894179894
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 1,
+       "share": 0.02040816326530612
+      },
+      "false_alarms": 1166,
+      "false_alarms_per_hour": 113.54070868271572
+     },
+     {
+      "setting": [
+       4096,
+       "max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 87,
+       "share": 0.23015873015873015
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 735,
+      "false_alarms_per_hour": 71.57154449553693
+     },
+     {
+      "setting": [
+       4096,
+       "2 max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       4096,
+       "5 max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     }
+    ],
+    "autoencoder": [
+     {
+      "setting": [
+       2,
+       "99.9%"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 377,
+       "share": 0.9973544973544973
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 2941,
+      "false_alarms_per_hour": 286.38355423316204
+     },
+     {
+      "setting": [
+       2,
+       "99.99%"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 377,
+       "share": 0.9973544973544973
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 76,
+      "false_alarms_per_hour": 7.400595077089532
+     },
+     {
+      "setting": [
+       2,
+       "max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 84,
+       "share": 0.2222222222222222
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 1,
+      "false_alarms_per_hour": 0.09737625101433595
+     },
+     {
+      "setting": [
+       2,
+       "2 max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       2,
+       "5 max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 43,
+       "share": 0.8775510204081632
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       3,
+       "99.9%"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 377,
+       "share": 0.9973544973544973
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 2293,
+      "false_alarms_per_hour": 223.28374357587234
+     },
+     {
+      "setting": [
+       3,
+       "99.99%"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 376,
+       "share": 0.9947089947089947
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 1075,
+      "false_alarms_per_hour": 104.67946984041114
+     },
+     {
+      "setting": [
+       3,
+       "max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 336,
+       "share": 0.8888888888888888
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 821,
+      "false_alarms_per_hour": 79.94590208276982
+     },
+     {
+      "setting": [
+       3,
+       "2 max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 172,
+       "share": 0.455026455026455
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       3,
+       "5 max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 1,
+       "share": 0.0026455026455026454
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       4,
+       "99.9%"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 377,
+       "share": 0.9973544973544973
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 2365,
+      "false_alarms_per_hour": 230.29483364890453
+     },
+     {
+      "setting": [
+       4,
+       "99.99%"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 377,
+       "share": 0.9973544973544973
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 1020,
+      "false_alarms_per_hour": 99.32377603462267
+     },
+     {
+      "setting": [
+       4,
+       "max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 340,
+       "share": 0.8994708994708994
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 833,
+      "false_alarms_per_hour": 81.11441709494184
+     },
+     {
+      "setting": [
+       4,
+       "2 max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 241,
+       "share": 0.6375661375661376
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       4,
+       "5 max"
+      ],
+      "http_flood": {
+       "windows": 378,
+       "caught": 3,
+       "share": 0.007936507936507936
+      },
+      "udp_flood": {
+       "windows": 49,
+       "caught": 49,
+       "share": 1.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     }
+    ]
+   }
+  },
+  "20-02_60s": {
+   "calm_windows": 105,
+   "highest_calm_level": {
+    "F": 0.1435948991323632,
+    "P": 1.4665054497127303,
+    "S": 0.218809527491534
+   },
+   "network_levels": {
+    "F": 591.3999999999942,
+    "P": 5101.559999999969,
+    "S": 175.27999999999884
+   },
+   "rows": [
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 0,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 176,
+     "false_alarms_per_hour": 17.115072933549435
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 0.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 19,
+     "false_alarms_per_hour": 1.847649918962723
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 0.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 6,
+     "false_alarms_per_hour": 0.5834683954619125
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 0.75,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 4,
+     "false_alarms_per_hour": 0.3889789303079417
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 1,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 3,
+     "false_alarms_per_hour": 0.29173419773095627
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 1.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 2,
+     "false_alarms_per_hour": 0.19448946515397084
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 1.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09724473257698542
+    },
+    {
+     "signals": [
+      "F",
+      "P"
+     ],
+     "margin": 2,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 0,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 1,
+      "share": 0.07142857142857142
+     },
+     "false_alarms": 171,
+     "false_alarms_per_hour": 16.628849270664507
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 0.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 16,
+     "false_alarms_per_hour": 1.5559157212317667
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 0.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 5,
+     "false_alarms_per_hour": 0.4862236628849271
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 0.75,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 3,
+     "false_alarms_per_hour": 0.29173419773095627
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 1,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 2,
+     "false_alarms_per_hour": 0.19448946515397084
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 1.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09724473257698542
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 1.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    },
+    {
+     "signals": [
+      "F"
+     ],
+     "margin": 2,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 0,
+      "share": 0.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 0,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 6,
+     "false_alarms_per_hour": 0.5834683954619125
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 0.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 3,
+     "false_alarms_per_hour": 0.29173419773095627
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 0.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 62,
+      "share": 0.96875
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09724473257698542
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 0.75,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 61,
+      "share": 0.953125
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09724473257698542
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 1,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 26,
+      "share": 0.40625
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09724473257698542
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 1.25,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09724473257698542
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 1.5,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 1,
+     "false_alarms_per_hour": 0.09724473257698542
+    },
+    {
+     "signals": [
+      "P"
+     ],
+     "margin": 2,
+     "in_a_row": 1,
+     "http_flood": {
+      "windows": 64,
+      "caught": 0,
+      "share": 0.0
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0
+     },
+     "false_alarms": 0,
+     "false_alarms_per_hour": 0.0
+    }
+   ],
+   "rivals": {
+    "entropy": [
+     {
+      "setting": [
+       0.05,
+       0.01
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 64,
+       "share": 1.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 296,
+      "false_alarms_per_hour": 28.78444084278768
+     },
+     {
+      "setting": [
+       0.05,
+       0.02
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 64,
+       "share": 1.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 202,
+      "false_alarms_per_hour": 19.643435980551054
+     },
+     {
+      "setting": [
+       0.05,
+       0.05
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 61,
+       "share": 0.953125
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 74,
+      "false_alarms_per_hour": 7.19611021069692
+     },
+     {
+      "setting": [
+       0.05,
+       0.1
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 7,
+       "share": 0.109375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 28,
+      "false_alarms_per_hour": 2.7228525121555918
+     },
+     {
+      "setting": [
+       0.05,
+       0.2
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 10,
+      "false_alarms_per_hour": 0.9724473257698542
+     },
+     {
+      "setting": [
+       0.13,
+       0.01
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 64,
+       "share": 1.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 378,
+      "false_alarms_per_hour": 36.75850891410049
+     },
+     {
+      "setting": [
+       0.13,
+       0.02
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 64,
+       "share": 1.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 230,
+      "false_alarms_per_hour": 22.366288492706644
+     },
+     {
+      "setting": [
+       0.13,
+       0.05
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 61,
+       "share": 0.953125
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 84,
+      "false_alarms_per_hour": 8.168557536466775
+     },
+     {
+      "setting": [
+       0.13,
+       0.1
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 4,
+       "share": 0.0625
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 24,
+      "false_alarms_per_hour": 2.33387358184765
+     },
+     {
+      "setting": [
+       0.13,
+       0.2
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 10,
+      "false_alarms_per_hour": 0.9724473257698542
+     },
+     {
+      "setting": [
+       0.3,
+       0.01
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 64,
+       "share": 1.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 445,
+      "false_alarms_per_hour": 43.27390599675851
+     },
+     {
+      "setting": [
+       0.3,
+       0.02
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 64,
+       "share": 1.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 238,
+      "false_alarms_per_hour": 23.14424635332253
+     },
+     {
+      "setting": [
+       0.3,
+       0.05
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 27,
+       "share": 0.421875
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 89,
+      "false_alarms_per_hour": 8.654781199351701
+     },
+     {
+      "setting": [
+       0.3,
+       0.1
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 3,
+       "share": 0.046875
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 17,
+      "false_alarms_per_hour": 1.653160453808752
+     },
+     {
+      "setting": [
+       0.3,
+       0.2
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 10,
+      "false_alarms_per_hour": 0.9724473257698542
+     }
+    ],
+    "isolation_forest": [
+     {
+      "setting": [
+       256,
+       "99.9%"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 721,
+      "false_alarms_per_hour": 70.11345218800648
+     },
+     {
+      "setting": [
+       256,
+       "99.99%"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 155,
+      "false_alarms_per_hour": 15.07293354943274
+     },
+     {
+      "setting": [
+       256,
+       "max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 91,
+      "false_alarms_per_hour": 8.849270664505672
+     },
+     {
+      "setting": [
+       256,
+       "2 max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       256,
+       "5 max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       4096,
+       "99.9%"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 868,
+      "false_alarms_per_hour": 84.40842787682334
+     },
+     {
+      "setting": [
+       4096,
+       "99.99%"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 353,
+      "false_alarms_per_hour": 34.32739059967585
+     },
+     {
+      "setting": [
+       4096,
+       "max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 271,
+      "false_alarms_per_hour": 26.353322528363048
+     },
+     {
+      "setting": [
+       4096,
+       "2 max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       4096,
+       "5 max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 0,
+       "share": 0.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     }
+    ],
+    "autoencoder": [
+     {
+      "setting": [
+       2,
+       "99.9%"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 610,
+      "false_alarms_per_hour": 59.319286871961104
+     },
+     {
+      "setting": [
+       2,
+       "99.99%"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 190,
+      "false_alarms_per_hour": 18.47649918962723
+     },
+     {
+      "setting": [
+       2,
+       "max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 6,
+      "false_alarms_per_hour": 0.5834683954619125
+     },
+     {
+      "setting": [
+       2,
+       "2 max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 62,
+       "share": 0.96875
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       2,
+       "5 max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 0,
+       "share": 0.0
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       3,
+       "99.9%"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 807,
+      "false_alarms_per_hour": 78.47649918962723
+     },
+     {
+      "setting": [
+       3,
+       "99.99%"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 258,
+      "false_alarms_per_hour": 25.08914100486224
+     },
+     {
+      "setting": [
+       3,
+       "max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 181,
+      "false_alarms_per_hour": 17.60129659643436
+     },
+     {
+      "setting": [
+       3,
+       "2 max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 161,
+      "false_alarms_per_hour": 15.656401944894652
+     },
+     {
+      "setting": [
+       3,
+       "5 max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 0,
+      "false_alarms_per_hour": 0.0
+     },
+     {
+      "setting": [
+       4,
+       "99.9%"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 856,
+      "false_alarms_per_hour": 83.24149108589951
+     },
+     {
+      "setting": [
+       4,
+       "99.99%"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 34,
+      "false_alarms_per_hour": 3.306320907617504
+     },
+     {
+      "setting": [
+       4,
+       "max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 16,
+      "false_alarms_per_hour": 1.5559157212317667
+     },
+     {
+      "setting": [
+       4,
+       "2 max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 4,
+      "false_alarms_per_hour": 0.3889789303079417
+     },
+     {
+      "setting": [
+       4,
+       "5 max"
+      ],
+      "http_flood": {
+       "windows": 64,
+       "caught": 63,
+       "share": 0.984375
+      },
+      "udp_flood": {
+       "windows": 14,
+       "caught": 14,
+       "share": 1.0
+      },
+      "false_alarms": 1,
+      "false_alarms_per_hour": 0.09724473257698542
+     }
+    ]
+   }
+  }
+ }
+}

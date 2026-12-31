@@ -75,9 +75,10 @@ Order as listed. Rules fixed 2026-12-28, phase 2. Measured against the tag `pape
 
 ## Phase 2b: a detector of our own, tested on two more networks
 Rules in detector-plan.md, fixed 2026-12-30 before any test run.
-- [ ] T28 Build the two-stage detector and its rivals, set them on 20-02 only, freeze them.
+- [x] T28 Build the two-stage detector and its rivals, set them on 20-02 only, freeze them.
       Done when: all 32 settings are in one table, the unit tests pass and the tag `detector-frozen` is pushed.
-      Run 2026-12-30, waiting for review. Set to flows and packets, margin 0, one window: both floods caught, 74 false alarms against 37 for counting flows.
+      Run and reviewed 2026-12-30. Version 1 was set to flows and packets, margin 0, one window: both floods caught, 74 false alarms against 37 for counting flows.
+      Version 2 (finer margins, stage 2 to the target's own level, rivals set too), 2026-12-31: margin 0.75, 1 false alarm. Tag `detector-frozen-2`.
 - [ ] T29 One run on CIC-IDS2017 and BOUN.
       Done when: detector and rivals stand in one table per network, with the verdicts of the plan.
 - [ ] T30 What each part contributes, and the live version.

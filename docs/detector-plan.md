@@ -133,3 +133,13 @@ And stage 2 stopped while up to c_F = 684 flows were still left, so it missed 38
 7. **"Without c" in the later test of the parts** means c_x = 1.
 
 **Expected on 20-02**, computed separately from the saved tables before this was written: {F, P}, d = 0.75. 10 s: 377 of 378 and 49 of 49 windows, 1 false alarm. 60 s: 63 of 64 and 14 of 14, 4 false alarms.
+
+**Settled while building version 2**, on 31 December 2026, before the tag `detector-frozen-2`. No rule above is changed.
+- The gate holds: 20-02 gives exactly the numbers expected above.
+- The rivals' settings by point 6: entropy weight 0.13, margin 0.2; Isolation Forest 256 samples, 2 times the maximum; autoencoder 4 hidden units, 2 times the maximum.
+  Shares and false alarms are medians of the 5 seeds, each taken by itself. False alarms of both lengths are added.
+- **A weakness of points 5 and 6, seen before the test:** no setting of the Isolation Forest with at most 10 false alarms per hour catches anything. The chosen one never gives an alarm, on 20-02.
+  A method that is always silent has no false alarms, so by point 5 nothing with even one false alarm is "better" than it. If the forest is silent on the new networks too, the verdict
+  "better than the learned rivals" is no for that reason alone. The rule stays; the answer for each rival is given beside it.
+- The learned rivals still get all three signals, S too. Percentiles of scores use linear interpolation.
+- The BOUN window that does not count (point 4) is left out for the victim only. An alert for another address in it is false. The hours stay the same.
