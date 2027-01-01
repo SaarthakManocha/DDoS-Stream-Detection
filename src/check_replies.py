@@ -38,10 +38,12 @@ def replies(flows, windows=None):
         answers = answers[answers["start"].isin(windows)]
     benign = answers[answers["label"] == "BENIGN"]
     used = set(flood["source_port"])
+    by_minute = flood.groupby("start")["source_port"].agg(set)
+    nearby = {m: len((by_minute.get(m, set()) | by_minute.get(m - 60, set())) & set(PORTS)) / len(PORTS) for m in answers["start"].unique()}
     recent = set(zip(flood["start"], flood["source_port"])) | set(zip(flood["start"] + 60, flood["source_port"]))
     return {"flows": len(answers), "labelled_benign": len(benign), "to_a_port_of_a_ddos_flow": int(answers["port"].isin(used).sum()),
             "to_a_port_of_a_ddos_flow_of_the_same_or_the_minute_before": sum(x in recent for x in zip(answers["start"], answers["port"])),
-            "different_ports": int(answers["port"].nunique()), "share_of_all_client_ports_used_by_ddos_flows": len(used & set(PORTS)) / len(PORTS)}
+            "share_of_all_client_ports_used_then": float(answers["start"].map(nearby).mean()), "different_ports": int(answers["port"].nunique()), "share_of_all_client_ports_used_by_ddos_flows": len(used & set(PORTS)) / len(PORTS)}
 
 
 def main():

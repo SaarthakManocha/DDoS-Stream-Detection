@@ -23,6 +23,33 @@ def due_times(times, start, speed):
     return (times - start + place / size) / speed
 
 
+def send(args, start, end, due, values, closing):
+    """Send every message at its due time and keep replay.json up to date. closing: a last message with a much later time.
+    Spark closes a window only when it sees later data. The last message is that later data. Its own window never closes, so it is never counted."""
+    if args.go_file:
+        wait_for_go(args.go_file)
+    failed, late = [], 0.0
+    producer = Producer({"bootstrap.servers": args.broker, "linger.ms": 5})
+    begin = time.time() + 1
+    info = {"start": start, "end": end, "speed": args.speed, "flows": len(values), "wall_start": begin}
+    with open(f"{args.folder}/replay.json", "w") as f:
+        json.dump(info, f)
+    for wait, value in zip(due, values):
+        time.sleep(max(0.0, begin + wait - time.time()))
+        late = max(late, time.time() - begin - wait)
+        producer.produce(args.topic, value, on_delivery=lambda err, _: err and failed.append(err))
+        producer.poll(0)
+    time.sleep(max(0.0, begin + (end - start) / args.speed - time.time()))
+    producer.produce(args.topic, closing)
+    unsent = producer.flush(30)
+    if failed or unsent:
+        raise SystemExit(f"FAIL {len(failed)} rejected, {unsent} unsent; first error: {failed[:1]}")
+    with open(f"{args.folder}/replay.json", "w") as f:
+        json.dump({**info, "finished": True, "largest_send_delay": round(late, 3)}, f)
+    print(f"Sent {len(values):,} flows in {time.time() - begin:.1f}s at {args.speed:g} times real speed; "
+          f"at most {late:.3f}s behind schedule")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--broker", default="kafka:9092")
@@ -41,31 +68,7 @@ def main():
     due = due_times(flows["time"], start, args.speed)
     values = [json.dumps({"time": int(t), "address": a, "is_attack": int(y)})
               for t, a, y in zip(flows["time"], flows["address"], flows["is_attack"])]
-
-    if args.go_file:
-        wait_for_go(args.go_file)
-    failed, late = [], 0.0
-    producer = Producer({"bootstrap.servers": args.broker, "linger.ms": 5})
-    begin = time.time() + 1
-    info = {"start": start, "end": end, "speed": args.speed, "flows": len(flows), "wall_start": begin}
-    with open(f"{args.folder}/replay.json", "w") as f:
-        json.dump(info, f)
-    for wait, value in zip(due, values):
-        time.sleep(max(0.0, begin + wait - time.time()))
-        late = max(late, time.time() - begin - wait)
-        producer.produce(args.topic, value, on_delivery=lambda err, _: err and failed.append(err))
-        producer.poll(0)
-    # Spark closes a window only when it sees later data. This last message is that later data. Its own
-    # window never closes, so it is never counted.
-    time.sleep(max(0.0, begin + (end - start) / args.speed - time.time()))
-    producer.produce(args.topic, json.dumps({"time": end + 3600, "address": "end of replay", "is_attack": 0}))
-    unsent = producer.flush(30)
-    if failed or unsent:
-        raise SystemExit(f"FAIL {len(failed)} rejected, {unsent} unsent; first error: {failed[:1]}")
-    with open(f"{args.folder}/replay.json", "w") as f:
-        json.dump({**info, "finished": True, "largest_send_delay": round(late, 3)}, f)
-    print(f"Sent {len(flows):,} flows in {time.time() - begin:.1f}s at {args.speed:g} times real speed; "
-          f"at most {late:.3f}s behind schedule")
+    send(args, start, end, due, values, json.dumps({"time": end + 3600, "address": "end of replay", "is_attack": 0}))
 
 
 if __name__ == "__main__":
