@@ -76,12 +76,37 @@ class Live(unittest.TestCase):
         self.assertEqual((s["alert"]["signal"], s["alert"]["windows"], s["alert"]["too_many"], s["alert"]["sources"]), ("F", 2, True, []))
         self.assertEqual([x[2] for x in s["series"]], [0, 5, 5500])
         self.assertIsNone(s["series"][0][1])
+        self.assertEqual((s["focus"]["address"], s["focus"]["now"], s["focus"]["alert"]), (VICTIM, 5500, True))
         first = live.Watch(self.learned, SETTING, 5, self.watch.facts)
         first.replay, here = self.watch.replay, t.part(self.pairs, T, T + 20)
         first.add(here, *live.decide(here, self.learned, SETTING), 1026.5)
         a = first.snapshot(1030.0)["alert"]
         self.assertEqual((a["signal"], a["sources"]), ("P", [{"source": "bot", "flows": 3, "packets": 9000.0}]))
         self.assertGreater(a["times"], a["limit"])
+
+    def test_the_limit_on_the_page_is_the_limit_of_the_rule(self):
+        for x, column in (("F", "flows"), ("P", "packets")):
+            for address in (VICTIM, "busy", "never seen"):
+                usual, above = self.watch.in_counts(address, x)
+                self.assertGreater(above, usual)
+                for value, wanted in ((above * 0.999, False), (above * 1.001, True)):
+                    row = pd.DataFrame([{"start": T, "address": address, "flows": 0.0, "packets": 0.0, "sources": 1, column: value}])
+                    self.assertEqual(bool(t.alerts(row, t.relatives(row, self.learned), self.learned, SETTING)[0]), wanted)
+
+    def test_quiet_window_after_an_alert_is_shown_as_quiet(self):
+        here = pd.DataFrame([(T + 30, "busy", "user", 100, 200.0)], columns=live.PAIR)
+        self.watch.add(here, *live.decide(here, self.learned, SETTING), 1046.5)
+        s = self.watch.snapshot(1050.0)
+        self.assertEqual((s["focus"]["address"], s["focus"]["now"], s["focus"]["alert"]), (VICTIM, 0, False))
+        self.assertEqual(s["alert"]["windows"], 2)
+
+    def test_part_of_a_stretch(self):
+        self.assertEqual(replay.piece("http"), replay.stretch("http"))
+        start, end = replay.piece("udp", "13:13:30", "13:18:00")
+        self.assertEqual(end - start, 270)
+        for wrong in (("13:13:35", None), ("13:00", None), (None, "13:30"), ("13:18", "13:18")):
+            with self.assertRaises(SystemExit):
+                replay.piece("udp", *wrong)
 
     def test_page_is_served_and_needs_no_other_host(self):
         server = dashboard.serve(self.watch, 0, live.PAGE)
@@ -90,7 +115,7 @@ class Live(unittest.TestCase):
         url = f"http://127.0.0.1:{server.server_address[1]}"
         self.assertEqual(json.load(urllib.request.urlopen(url + "/state"))["alert"]["address"], VICTIM)
         page = urllib.request.urlopen(url + "/").read().decode()
-        self.assertIn("Nothing is really blocked", page)
+        self.assertIn("nothing is blocked", page)
         self.assertNotIn("https://", page)
 
     def test_message_carries_the_end_and_no_label(self):

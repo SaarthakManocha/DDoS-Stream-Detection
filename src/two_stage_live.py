@@ -23,7 +23,7 @@ import time
 import pandas as pd
 
 import two_stage as t
-from two_stage_replay import DAY, FOLDER, STRETCHES, TOPIC, stretch
+from two_stage_replay import DAY, FOLDER, STRETCHES, TOPIC
 
 SECONDS, LISTED, LASTS = t.SETUP[DAY]["seconds"], 8, 60
 PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "two_stage_live.html")
@@ -62,9 +62,16 @@ class Watch:
     def __init__(self, learned, setting, watermark, facts):
         self.lock = threading.Lock()  # Spark's callback writes while the web server reads
         self.watermark, self.facts = watermark, facts
+        self.levels = learned.levels
         self.limits = {x: 2.0 ** v for x, v in learned.limits(setting["margin"]).items() if x in setting["signals"]}
         self.ready, self.replay, self.rows, self.pairs, self.marked, self.delays = False, None, {}, {}, {}, {}
         self.alerts, self.latest = [], None
+
+    def in_counts(self, address, x):
+        """What the page shows: the address's own usual level, and the flows or packets above which it raises an alert. The rule compares
+        (now + base) / (usual + base) with the limit, base being the network's level; solved for now this is a plain number."""
+        usual, base = float(self.levels.usual([address], x)[0]), self.levels.network[x]
+        return usual, self.limits[x] * (usual + base) - base
 
     def replay_clock(self, now):
         """The data time that the replay has reached."""
@@ -92,7 +99,8 @@ class Watch:
     def snapshot(self, now):
         with self.lock:
             out = {"ready": self.ready, "window_seconds": SECONDS, "watermark": self.watermark, "limits": self.limits, "block_seconds": LASTS, "replay": None,
-                   "latest": None, "alert": None, "targets": [], "series": [], "focus": None, "signal": "F"}
+                   "latest": None, "alert": None, "targets": [], "series": [], "focus": None, "signal": "F",
+                   "base": {x: self.levels.network[x] for x in self.limits}}
             if self.replay:
                 r = self.replay
                 out["replay"] = {"start": clock(r["start"]), "end": clock(r["end"]), "speed": r["speed"],
@@ -101,15 +109,19 @@ class Watch:
                 return out
             latest = sorted((r for (start, _), r in self.rows.items() if start == self.latest), key=lambda r: (-r["alert"], -self.share_of_limit(r), r["address"]))
             out["latest"] = {"from": clock(self.latest), "to": clock(self.latest + SECONDS), "targets": len(latest)}
-            out["targets"] = [{"address": r["address"], "flows": r["flows"], "packets": r["packets"], "times": {x: r[f"times_{x}"] for x in self.limits},
+            out["targets"] = [{"address": r["address"], "flows": r["flows"], "packets": r["packets"], "above": {x: self.in_counts(r["address"], x)[1] for x in self.limits},
                                "alert": r["alert"]} for r in latest[:LISTED]]
             focus = self.alerts[0]["address"] if self.alerts else latest[0]["address"]
             if self.alerts:
                 out["alert"] = self.describe(focus)
                 out["signal"] = out["alert"]["signal"]
+            else:
+                out["signal"] = max(self.limits, key=lambda x: latest[0][f"times_{x}"] / self.limits[x])
             first, x = min(start for start, _ in self.rows), out["signal"]
-            out["focus"] = focus
-            # No traffic in a window: below normal; the page draws it at the bottom.
+            usual, above = self.in_counts(focus, x)
+            now_there = self.rows.get((self.latest, focus))
+            out["focus"] = {"address": focus, "usual": usual, "above": above, "now": now_there[t.SIGNALS[x]] if now_there else 0,
+                            "alert": bool(now_there and now_there["alert"])}
             out["series"] = [[clock(s), self.rows[s, focus][f"times_{x}"] if (s, focus) in self.rows else None,
                               self.rows[s, focus][t.SIGNALS[x]] if (s, focus) in self.rows else 0] for s in range(first, self.latest + 1, SECONDS)]
         return out
@@ -199,6 +211,7 @@ def main():
     ap.add_argument("--trigger", default="1 second")
     ap.add_argument("--wait", type=int, default=600, help="stop if no flow comes for this many seconds after READY")
     ap.add_argument("--idle", type=int, default=30, help="stop this many seconds after the last flow")
+    ap.add_argument("--stop-file", help="also stop as soon as this file exists")
     ap.add_argument("--port", type=int, default=8050, help="port of the live page; 0 turns it off")
     ap.add_argument("--report", help="write the comparison with the offline run to this file")
     ap.add_argument("--driver-memory", default="2g")
@@ -259,7 +272,8 @@ def main():
     watch.ready = True
     print("READY: start src/two_stage_replay.py now", flush=True)
     last, started = time.time(), False
-    while query.isActive and time.time() - last < (args.idle if started else args.wait):
+    while query.isActive and time.time() - last < (args.idle if started else args.wait) \
+            and not (args.stop_file and os.path.exists(args.stop_file)):
         if query.lastProgress["numInputRows"]:
             last, started = time.time(), True
         time.sleep(0.5)
@@ -274,7 +288,7 @@ def main():
         watch.replay = json.load(f)
     if not watch.replay.get("finished"):
         raise SystemExit("FAIL the replay did not finish")
-    start, end = stretch(args.flood)
+    start, end = watch.replay["start"], watch.replay["end"]  # what was sent, the whole stretch or a part of it
     result = {"status": "development day 20-02, replayed", "flood": args.flood, "seed": None, "watermark_seconds": args.watermark, "trigger": args.trigger,
               "setting": setting, **summary(watch, progress), "compared_with_offline": compare(watch, offline(start, end, setting), start, end)}
     print(json.dumps(result, indent=1))

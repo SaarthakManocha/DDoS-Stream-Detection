@@ -1,8 +1,10 @@
-"""T19: the complete live system with one command. Run on Windows in the project folder, standard library only.
+"""T19, T31: the complete live system with one command. Run on Windows in the project folder, standard library only.
 
   python demo.py            both parts, one after the other
   python demo.py --part 1   detection, risk levels and simulated response
-  python demo.py --part 2   flood alert per target address
+  python demo.py --part 2   the two-stage detector sees a flood of web requests, 10 minutes
+  python demo.py --part 3   the same detector and a flood of few, very heavy flows, 4.5 minutes; only shown when asked for
+  python demo.py --part old the older rule that counts flows per address, 4 minutes; only shown when asked for
   python demo.py --check    only checks, starts nothing
 
 Every container it starts carries the label ddos-demo, and it removes only those. It stops Kafka only if it started it. Docker Desktop
@@ -32,13 +34,51 @@ LABEL = "ddos-demo"  # name prefix and label key
 FOLDER = "data/demo"
 FLOWS, RATE = 20000, 200
 HOURS = str(4 * 3600)  # the pages stay up while the presenter talks
-MODEL, RESPONSE, SAMPLE, ALERT = "data/models/paper/unseen_day/random_forest", "data/models/response", "data/with_without/sample", "data/live_alert"
+MODEL, RESPONSE, SAMPLE, ALERT, LIVE, TABLES = "data/models/paper/unseen_day/random_forest", "data/models/response", "data/with_without/sample", "data/live_alert", \
+    "data/two_stage_live", "data/two_stage/20-02"
+
+
+def flood_files(flood):
+    """What the two-stage detector needs: the recorded flows, and the offline tables it is compared with at the end."""
+    return {**{f"{TABLES}/{name}": "src/two_stage.py count" for name in ("targets/_SUCCESS", "sources/_SUCCESS", "attacks/_SUCCESS", "periods.json")},
+            **{f"{LIVE}/{name}": "src/two_stage_replay.py --prepare" for name in ("calm.parquet", f"{flood}/flows.parquet", f"{flood}/facts.json")}}
+
+
 NEEDED = {  # file or folder: the command that makes it
     1: {f"{MODEL}/metadata": "src/paper_models.py", f"{RESPONSE}/types.json": "src/train_types.py", f"{RESPONSE}/type_model": "src/train_types.py",
         f"{SAMPLE}/_SUCCESS": "src/prepare_comparison.py"},
-    2: {f"{ALERT}/{name}": "src/prepare_alert.py" for name in ("baseline.json", "offline.parquet", "flows.parquet")}}
-PORTS = {1: 8050, 2: 8051}
-MEMORY = {1: 4.5, 2: 3.0}  # GiB that must be free inside Docker for Kafka and one part; measured peaks: 4.2 and 2.6
+    2: flood_files("http"), 3: flood_files("udp"),
+    "old": {f"{ALERT}/{name}": "src/prepare_alert.py" for name in ("baseline.json", "offline.parquet", "flows.parquet")}}
+PORTS = {1: 8050, 2: 8051, 3: 8051, "old": 8051}
+TWO_STAGE = ("src/two_stage_live.py", "src/two_stage_replay.py")
+FLOODS = {  # every part with a flood alert: its two programs, their options, and what the presenter reads before it starts
+    2: {"programs": TWO_STAGE, "both": ["--flood", "http"], "replay": [], "length": "10 minutes", "text": """
+PART 2: a flood of web requests, found without a trained model.
+  What happens   10 minutes of recorded traffic of another network are replayed at real speed. For almost 4 minutes all is calm.
+                 Then ten computers start to flood one web server. The alert comes about 20 seconds after that, 4 minutes and 17 seconds after Enter.
+  Look at        1. the box at the top: normal, now, times above normal, limit. It turns red at the alert.
+                 2. "Who sends it": the senders, and the simulated block.
+                 3. the line in the chart when it crosses the dashed limit.
+  To stop early  Ctrl+C, at any time. Only the comparison at the end is then missing."""},
+    3: {"programs": TWO_STAGE, "both": ["--flood", "udp"], "replay": ["--start", "13:13:30", "--end", "13:18:00"], "length": "4 and a half minutes", "text": """
+PART 3: a flood of few connections with very many packets. Counting connections alone does not see it.
+  What happens   4 and a half minutes of recorded traffic at real speed. The flood starts after 47 seconds, but nothing shows yet.
+                 The alert comes about 3 minutes after Enter: a connection is counted when it ends, and the first ones of this flood last 2 minutes.
+  Look at        1. the box at the top: it counts packets now, and they are far above the limit.
+                 2. "Who sends it": very few flows, very many packets.
+                 3. the time under the box: how long the alert took, and why this is the weak point of working with finished flows.
+  To stop early  Ctrl+C, at any time. Only the comparison at the end is then missing."""},
+    "old": {"programs": ("src/live_alert.py", "src/replay_crowd.py"), "both": [], "replay": [], "length": "4 minutes", "text": """
+PART OLD: the older rule, which only counts flows per address. The two-stage detector of part 2 has replaced it.
+  What happens   4 minutes of recorded traffic at real speed. The flood starts almost 2 minutes in; the alert comes about 20 seconds later.
+  Look at        the alert at the top, and the address it names."""}}
+PART_1 = f"""
+PART 1: a trained model judges every recorded connection (a "flow") as it arrives.
+  What happens   {FLOWS:,} recorded flows, {RATE} a second, go through Kafka to Spark. It takes about 2 minutes.
+  Look at        1. the numbers at the top: how many flows are called an attack, and how many of these verdicts are wrong.
+                 2. "Risk and simulated response": almost all of the attack comes from one address, and one simulated block stops most of it.
+  Nothing is attacked and nothing is blocked."""
+MEMORY = {1: 4.5, 2: 3.0, 3: 3.0, "old": 3.0}  # GiB that must be free inside Docker for Kafka and one part; measured peaks: 4.2 and 2.6
 SECOND = 2.5  # GiB that must be free to start part 2 while the page of part 1 is still up; measured: 2.1
 OTHER = """not part of this command, each started by itself (see "Run it" in README.md):
   training of the paper's models   docker compose run --rm spark python src/paper_models.py
@@ -334,8 +374,12 @@ class Demo:
         return path
 
     def page(self, part):
-        with urllib.request.urlopen(f"http://127.0.0.1:{PORTS[part]}/state", timeout=10) as answer:
-            return json.load(answer)
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{PORTS[part]}/state", timeout=10) as answer:
+                return json.load(answer)
+        except OSError:  # the program behind the page is gone, or the laptop was busy for a moment
+            self.alive(f"{LABEL}-{'scorer' if part == 1 else 'alert'}")
+            return None
 
     def open_page(self, part):
         url = f"http://localhost:{PORTS[part]}"
@@ -351,6 +395,9 @@ class Demo:
             if ended[0] == "false" and ended[1] != "0":
                 raise Problem(f"The replay failed:\n{run('docker', 'logs', '--tail', '15', name)}")
             state = self.page(part)
+            if state is None:
+                time.sleep(0.5)
+                continue
             done, text = progress(state)
             if done and ended[0] == "false":
                 return state
@@ -374,10 +421,11 @@ class Demo:
     def show_1(self):
         self.open_page(1)
         say("READY 1")
-        self.keys.enter(f"Press Enter to replay {FLOWS:,} recorded flows, {RATE} a second.", lambda: self.alive(f"{LABEL}-scorer", f"{LABEL}-replay-1"))
+        say(PART_1)
+        self.keys.enter("Press Enter to replay the flows.", lambda: self.alive(f"{LABEL}-scorer", f"{LABEL}-replay-1"))
         pressed = time.time()
         self.signal("go-1")
-        while not self.page(1)["scored"]:
+        while not (self.page(1) or {"scored": 0})["scored"]:
             self.alive(f"{LABEL}-scorer")
             time.sleep(0.1)
         self.note("enter_to_first_scored_flow", pressed)
@@ -392,70 +440,75 @@ class Demo:
     def end(self, name, stop):
         """Let a program write its summary and stop by itself."""
         self.signal(stop)
-        limit = time.time() + 60
+        limit = time.time() + 120  # the comparison with the offline run reads a whole day
         while run("docker", "inspect", "-f", "{{.State.Running}}", f"{LABEL}-{name}").strip() == "true" and time.time() < limit:
             time.sleep(0.3)
 
-    # ---- part 2
+    # ---- the parts with a flood alert
 
-    def prepare_2(self):
-        self.start("alert", "src/live_alert.py", "--topic", "demo-alert", "--wait", HOURS, "--idle", HOURS, "--stop-file", f"{self.folder}/stop-2",
-                   "--report", f"{self.folder}/alert.json", port=PORTS[2])
-        self.start("replay-2", "src/replay_crowd.py", "--topic", "demo-alert", "--go-file", f"{self.folder}/go-2")
+    def prepare_flood(self, part):
+        flood = FLOODS[part]
+        counter, replay = flood["programs"]
+        topic = ["--topic", f"demo-alert-{part}", *flood["both"]]
+        self.start("alert", counter, *topic, "--wait", HOURS, "--idle", HOURS, "--stop-file", f"{self.folder}/stop-{part}",
+                   "--report", f"{self.folder}/alert.json", port=PORTS[part])
+        self.start(f"replay-{part}", replay, *topic, *flood["replay"], "--go-file", f"{self.folder}/go-{part}")
 
-    def ready_2(self):
+    def flood_ready(self, part):
         self.wait_for(f"{LABEL}-alert", "READY")
-        self.wait_for(f"{LABEL}-replay-2", "LOADED")
+        self.wait_for(f"{LABEL}-replay-{part}", "LOADED")
 
-    def show_2(self, first):
+    def show_flood(self, part, first):
         """first: nothing else is on the screen yet, so the page opens before the question."""
-        both = [f"{LABEL}-alert", f"{LABEL}-replay-2"]
-        beside = first or free_memory() >= SECOND  # else the page of part 1 has to close before part 2 can start
+        both = [f"{LABEL}-alert", f"{LABEL}-replay-{part}"]
+        beside = first or free_memory() >= SECOND  # else the page of part 1 has to close before this part can start
         if beside:
-            say("Part 2: starting the counter ..." if first else "Getting part 2 ready in the background, about half a minute ...")
-            self.prepare_2()
-            self.ready_2()
+            say(f"Part {part}: starting the detector ..." if first else f"Getting part {part} ready in the background, about half a minute ...")
+            self.prepare_flood(part)
+            self.flood_ready(part)
         if first:
-            self.note("command_to_page_2_ready")
-            self.open_page(2)
+            self.note(f"command_to_page_{part}_ready")
+            self.open_page(part)
         else:
             self.save(part_2_started_beside_part_1=beside)
-        say("READY 2")
-        self.keys.enter("Press Enter for part 2: the flood alert per target, 4 minutes of recorded traffic at real speed.",
+        say(f"READY {part}")
+        say(FLOODS[part]["text"])
+        self.keys.enter(f"Press Enter for part {part}: {FLOODS[part]['length']} of recorded traffic{'' if first else '. Its page opens by itself'}.",
                         lambda: self.alive(*(both if beside else [f"{LABEL}-scorer"])))
         pressed = time.time()
         if not beside:
-            say("Part 2: starting the counter ...")
+            say(f"Part {part}: starting the detector, about half a minute ...")
             self.end_1()
-            self.prepare_2()
-            self.ready_2()
+            self.prepare_flood(part)
+            self.flood_ready(part)
         if not first:
-            self.open_page(2)
-        self.signal("go-2")
-        self.note("enter_to_replay_2", pressed)
+            self.open_page(part)
+        self.signal(f"go-{part}")
+        self.note(f"enter_to_replay_{part}", pressed)
         if not first and beside:
             self.end_1()
-        say("The flood starts almost 2 minutes into the replay.")
         alerted = []
 
         def progress(s):
             if s["alert"] and not alerted:
                 alerted.append(1)
                 a = s["alert"]
-                say(f"  ALERT: {a['address']}, {a['flows']:,} flows from {a['from']} to {a['to']}, raised {a['seconds_after_first_attack']} s after the first attack flow")
-            return bool(s["latest"] and s["replay"] and s["latest"]["to"] == s["replay"]["end"]), f"recording time {s['replay']['clock']}" if s["replay"] else "waiting for the first full window"
-        self.wait_for_replay(both[1], 2, progress)
-        say("Part 2 done. The page stays up.")
+                say(f"  ALERT: {a['address']}, {a['flows']:,.0f} flows{' with {:,.0f} packets'.format(a['packets']) if 'packets' in a else ''} from {a['from']} to {a['to']}, "
+                    f"raised {a['seconds_after_first_attack']} s after the first attack flow. The replay goes on.")
+            return bool(s["latest"] and s["replay"] and s["latest"]["to"] == s["replay"]["end"]), \
+                f"recording time {s['replay']['clock']}, {'flood found' if alerted else 'no alert yet'}" if s["replay"] else "waiting for the first full window"
+        self.wait_for_replay(both[1], part, progress)
+        say(f"Part {part} done. The page stays up.")
 
-    def end_2(self):
-        self.end("alert", "stop-2")
+    def end_flood(self, part):
+        self.end("alert", f"stop-{part}")
         try:
             with open(f"{self.folder}/alert.json") as f:
                 same = json.load(f)["compared_with_offline"]
-            say(f"Part 2 compared with the offline run: {same['alerts_live']} alerts live, {same['alerts_offline']} offline, "
+            say(f"Part {part} compared with the offline run: {same['alerts_live']} alerts live, {same['alerts_offline']} offline, "
                 f"{'every count is the same' if same['identical'] else 'BUT THE COUNTS DIFFER'}.")
         except OSError:
-            say("Part 2 wrote no comparison with the offline run; see its log.")
+            say(f"Part {part} wrote no comparison with the offline run; see its log.")
 
     def show(self):
         self.start_kafka()
@@ -463,12 +516,12 @@ class Demo:
         if 1 in self.parts:
             self.prepare_1()
             self.show_1()
-        if 2 in self.parts:
-            self.show_2(first=1 not in self.parts)
         last = self.parts[-1]
-        self.keys.enter("Press Enter to end the demo. An open page then keeps its last numbers; do not reload it.",
-                        lambda: self.alive(f"{LABEL}-{'alert' if last == 2 else 'scorer'}"))
-        self.end_2() if last == 2 else self.end_1()
+        if last != 1:
+            self.show_flood(last, first=1 not in self.parts)
+        self.keys.enter("Press Enter to end the demo. Everything it started is stopped. An open page then keeps its last numbers; do not reload it.",
+                        lambda: self.alive(f"{LABEL}-{'scorer' if last == 1 else 'alert'}"))
+        self.end_1() if last == 1 else self.end_flood(last)
 
     def close(self):
         """Remove what this demo started, and nothing else."""
@@ -494,7 +547,9 @@ def remove_own():
 def main():
     ap = argparse.ArgumentParser(description="Starts the complete live system: recorded flows, Kafka, Spark, live pages. Nothing is attacked or blocked.",
                                  epilog=OTHER, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--part", type=int, choices=(1, 2), help="1: detection, risk and simulated response; 2: flood alert per target. Default: both")
+    ap.add_argument("--part", type=lambda x: int(x) if x.isdigit() else x, choices=(1, 2, 3, "old"),
+                    help="1: detection, risk and simulated response; 2: two-stage detector, flood of web requests; 3: the same, flood of heavy flows; "
+                         "old: the older rule that counts flows. Default: 1, then 2")
     ap.add_argument("--check", action="store_true", help="only check whether the demo can start; starts nothing")
     ap.add_argument("--no-browser", action="store_true", help="print the address of a page, but do not open it")
     args = ap.parse_args()

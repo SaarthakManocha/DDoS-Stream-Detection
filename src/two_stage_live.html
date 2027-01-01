@@ -12,12 +12,12 @@
   --muted:#9c9c9c; --grid:#303030; --axis:#474747; --edge:rgba(255,255,255,.10); --series:#338ced; --bad:#ff7b72; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 system-ui, "Segoe UI", sans-serif; }
-main { max-width: 1160px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
+main { max-width: 1160px; margin: 0 auto; padding: 16px 24px; display: grid; gap: 12px; }
 header { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; justify-content: space-between; }
 h1 { font-size: 24px; margin: 0; } h2 { font-size: 16px; margin: 0; }
 p { margin: 0; } .muted { color: var(--muted); font-size: 14px; }
 #status { font-weight: 600; }
-.card { background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 16px; min-width: 0; }
+.card { background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 12px 16px; min-width: 0; }
 .tiles { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .value { font-size: 34px; font-weight: 600; line-height: 1.25; }
 .two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
@@ -28,46 +28,59 @@ table { border-collapse: collapse; width: 100%; margin: 8px 0; font-variant-nume
 th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); font-size: 15px; }
 th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, td:first-child { text-align: left; }
 .scroll { max-height: 260px; overflow: auto; }
-.alert { border: 2px solid var(--edge); } .alert.on { border-color: var(--bad); } .alert.on .value { color: var(--bad); }
+.alert { border: 2px solid var(--edge); } .alert.on { border-color: var(--bad); } .alert.now #now { color: var(--bad); }
 .hit { color: var(--bad); font-weight: 600; } .missed { border-left: 4px solid var(--axis); }
-svg.tall { height: 240px; }
+svg.tall { height: 200px; }
+.big { font-size: 26px; font-weight: 600; line-height: 1.3; } .alert.on .big { color: var(--bad); }
+.tiles { margin: 8px 0; } .tiles .muted { line-height: 1.35; }
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1>Live two-stage flood detector</h1>
+  <h1>Live flood detector</h1>
   <p id="status" role="status">Connecting</p>
-  <p class="muted" style="flex-basis:100%">Recorded flows from CSE-CIC-IDS2018, 20 February 2018, replayed on one laptop. No attack traffic is
-    sent. No model: flows and packets are counted per target, then per source. <span id="replay"></span></p>
+  <p style="flex-basis:100%">Every 10 seconds this page counts the traffic to each address of a network and raises an alert when one gets far more than it normally does.</p>
+  <p class="muted" style="flex-basis:100%"><strong>Simulated:</strong> the traffic is a recording of 20 February 2018 (dataset CSE-CIC-IDS2018). Nobody is attacked and nothing is blocked. <span id="replay"></span></p>
 </header>
-<section class="card alert" id="alertbox" aria-live="polite">
-  <div class="muted">Alert</div><div class="value" id="alert">None so far</div><p id="alertwhat"></p><p class="muted" id="alertwhen"></p>
+<section class="card alert" id="alertbox">
+  <div class="big" id="alert" aria-live="polite">No flood so far</div><p class="muted" id="about"></p>
+  <div class="tiles">
+    <div><div class="muted">Normal</div><div class="value" id="normal">–</div><div class="muted" id="normalnote"></div></div>
+    <div><div class="muted">Now</div><div class="value" id="now">–</div><div class="muted" id="nownote"></div></div>
+    <div><div class="muted">Times above normal</div><div class="value" id="times">–</div><div class="muted" id="timesnote"></div></div>
+    <div><div class="muted">Limit</div><div class="value" id="limit">–</div><div class="muted">More than this raises an alert</div></div>
+  </div>
+  <p class="muted" id="alertwhen"></p>
 </section>
+<div class="two">
 <section class="card" id="response">
-  <h2>Sources behind it, and the simulated response</h2>
-  <p id="action">Nothing to do.</p>
-  <table><thead><tr><th>Source address</th><th>Flows</th><th>Packets</th><th>Response, simulated</th></tr></thead><tbody id="sources"></tbody></table>
-  <p class="muted">Nothing is really blocked. Sources are marked from the largest down until the rest is no more than the target's usual traffic. A normal visitor can be marked too.</p>
+  <h2>Who sends it</h2>
+  <p class="muted" id="action">Shown as soon as there is an alert.</p>
+  <table><thead><tr><th>Sender</th><th>Flows</th><th>Packets</th><th>Response (simulated)</th></tr></thead><tbody id="sources"></tbody></table>
+  <p class="muted">The largest senders are marked until only the normal amount is left. A normal visitor can be marked too. Nothing is really blocked.</p>
 </section>
 <section class="card">
-  <h2><span id="what">Flows</span> to <span id="focus">the busiest target</span>, times above normal</h2>
-  <svg id="chart" class="tall" role="img" aria-label="How many times above normal the target is in each window, with the limit"></svg><p class="muted read" id="read"></p>
-  <p class="muted">The scale goes up in doublings. Normal is the target's own usual level plus a base for the whole network, both learned from the calm morning, so a quiet
-    address does not raise an alert with a handful of flows. <span id="rule"></span></p>
+  <h2><span id="what">Flows</span> to <span id="focus">the busiest address</span> in each 10 seconds</h2>
+  <svg id="chart" class="tall" role="img" aria-label="Traffic to this address in each window, with the limit"></svg><p class="muted read" id="read"></p>
+</section>
+</div>
+<section class="card">
+  <h2>Addresses nearest to their limit <span class="muted" id="latest"></span></h2>
+  <div style="overflow-x:auto"><table><thead><tr><th>Address</th><th>Flows now</th><th>Limit</th><th>Packets now</th><th>Limit</th><th>Result</th></tr></thead><tbody id="targets"></tbody></table></div>
 </section>
 <section class="card">
-  <h2>Targets nearest to a limit <span class="muted" id="latest"></span></h2>
-  <div style="overflow-x:auto"><table><thead><tr><th>Target address</th><th>Flows</th><th>times normal</th><th>Packets</th><th>times normal</th><th>Result</th></tr></thead><tbody id="targets"></tbody></table></div>
-  <p class="muted" id="limits"></p>
+  <h2>What the words mean</h2>
+  <p class="muted"><strong>Flow:</strong> one connection between two computers. It is known only when it has ended, so a flood of long connections is seen late. <strong>Packet:</strong> one piece of data inside a flow.</p>
+  <p class="muted"><strong>Normal:</strong> learned in the calm hours before the attack. In 99 of 100 windows of 10 seconds the address got this much or less.</p>
+  <p class="muted"><strong>Limit:</strong> well above normal on purpose, because a quiet address can also get a burst of normal traffic. <span id="rule"></span></p>
 </section>
 <details class="card"><summary>Numbers behind the chart</summary>
-  <div class="scroll"><table><thead><tr><th>Window starts</th><th id="unit">Flows</th><th>Times normal</th></tr></thead><tbody id="points"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Window starts</th><th id="unit">Flows</th></tr></thead><tbody id="points"></tbody></table></div>
 </details>
 </main>
 <script>
 const $ = id => document.getElementById(id), whole = n => Math.round(n).toLocaleString("en-IN");
-const windows = n => `${n} ${n === 1 ? "window" : "windows"}`;
 const put = (id, text) => { $(id).textContent = text; };
 let seen = false, last = null, hover;
 
@@ -80,29 +93,30 @@ function rows(id, data) {
   }));
 }
 
-const times = n => n === null ? "no traffic" : "×" + (n < 10 ? n.toFixed(1) : whole(n));
 const NAMES = {F: "flows", P: "packets"}, big = text => text[0].toUpperCase() + text.slice(1);
+const short = n => n >= 1e6 ? (n / 1e6).toFixed(1) + " M" : n >= 1e4 ? Math.round(n / 1e3) + " k" : whole(n);
 
 function chart(points, limit, unit) {
-  const svg = $("chart"), w = svg.clientWidth, h = 240, l = 52, r = 92, t = 14, b = 24, draw = [];
+  const svg = $("chart"), w = svg.clientWidth, h = 200, l = 52, r = 64, t = 14, b = 24, draw = [];
   const add = (name, attrs, text) => {
     const e = document.createElementNS("http://www.w3.org/2000/svg", name);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
     if (text !== undefined) e.textContent = text;
     draw.push(e);
   };
-  // A doubling scale. A window below half of normal, or without traffic, sits on the bottom line.
-  const level = p => Math.max(-1, p === null ? -1 : Math.log2(p)), values = points.map(p => level(p[1]));
-  const top = Math.ceil(Math.max(Math.log2(limit) + 1, ...values)), step = Math.ceil((top + 1) / 6);
-  const x = i => l + (points.length < 2 ? 0 : i / (points.length - 1)) * (w - l - r), y = v => h - b - (v + 1) / (top + 1) * (h - t - b);
+  const values = points.map(p => p[2]), most = Math.max((limit || 100) * 1.3, ...values), ten = 10 ** Math.floor(Math.log10(most / 4));
+  const step = [1, 2, 5, 10].map(k => k * ten).find(k => most / k <= 5), top = Math.ceil(most / step) * step;
+  const x = i => l + (points.length < 2 ? 0 : i / (points.length - 1)) * (w - l - r), y = v => h - b - v / top * (h - t - b);
   for (let v = 0; v <= top; v += step) {
     add("line", {x1: l, x2: w - r, y1: y(v), y2: y(v), stroke: `var(--${v ? "grid" : "axis"})`});
-    add("text", {x: l - 6, y: y(v) + 4, "text-anchor": "end"}, "×" + whole(2 ** v));
+    add("text", {x: l - 6, y: y(v) + 4, "text-anchor": "end"}, short(v));
   }
-  const at = y(Math.log2(limit));
-  add("line", {x1: l, x2: w - r, y1: at, y2: at, stroke: "var(--ink)", "stroke-dasharray": "6 4"});
-  add("text", {x: w - r + 10, y: at - 2, style: "fill:var(--ink)"}, "Limit");
-  add("text", {x: w - r + 10, y: at + 12, style: "fill:var(--ink)"}, times(limit));
+  if (limit !== null) {
+    const at = y(limit);
+    add("line", {x1: l, x2: w - r, y1: at, y2: at, stroke: "var(--ink)", "stroke-dasharray": "6 4"});
+    add("text", {x: w - r + 8, y: at - 2, style: "fill:var(--ink)"}, "Limit");
+    add("text", {x: w - r + 8, y: at + 12, style: "fill:var(--ink)"}, short(limit));
+  }
   if (points.length) {
     add("text", {x: l, y: h - 6}, points[0][0]);
     if (points.length > 1) add("text", {x: w - r, y: h - 6, "text-anchor": "end"}, points[points.length - 1][0]);
@@ -114,31 +128,34 @@ function chart(points, limit, unit) {
       add("line", {x1: x(i), x2: x(i), y1: t, y2: h - b, stroke: "var(--axis)"});
     }
     add("circle", {cx: x(i), cy: y(values[i]), r: 5, fill: "var(--series)", stroke: "var(--card)", "stroke-width": 2});
-    put("read", `Window from ${points[i][0]}: ${whole(points[i][2])} ${unit}, ${points[i][1] === null ? "no traffic" : times(points[i][1]) + " normal"}`);
+    put("read", `10 seconds from ${points[i][0]}: ${whole(values[i])} ${unit}`);
   }
   svg.replaceChildren(...draw);
 }
 
 function show(s) {
-  const a = s.alert, unit = NAMES[s.signal];
-  put("replay", s.replay ? `Replaying ${s.replay.start} to ${s.replay.end} at ${s.replay.speed === 1 ? "real speed" : s.replay.speed + " times real speed"}.` : "");
-  $("alertbox").classList.toggle("on", !!a);
-  put("alert", a ? `▲ Flood on ${a.address}` : "None so far");
-  put("alertwhat", a ? `${times(a.times)} its normal number of ${NAMES[a.signal]}, limit ${times(a.limit)}: ${whole(a.flows)} flows with ${whole(a.packets)} packets between ${a.from} and ${a.to}. ` +
-    `${windows(a.windows)} flagged so far.` + (a.others.length ? ` Also flagged: ${a.others.join(", ")}.` : "") : "");
-  put("alertwhen", !a ? "" : `First raised at ${a.raised} in the recording, ${new Date(a.wall * 1000).toLocaleTimeString("en-GB")} on this laptop.` +
-    (s.replay.speed === 1 ? ` That is ${a.seconds_after_first_attack.toFixed(1)} s after the first attack flow began (${a.first_attack}, known from the labels).` : ""));
-  put("action", !a ? "Nothing to do." : a.too_many ? `${whole(a.needed)} sources would have to be marked. That is too many to block one by one: protect the target instead (simulated).` :
-    `${a.needed} of ${whole(a.sources_total)} sources marked in the newest alerted window. Each would be blocked for ${s.block_seconds} s (simulated).` +
-    (a.needed > a.sources.length ? ` The largest ${a.sources.length} are listed.` : ""));
-  rows("sources", a && a.sources.length ? a.sources.map(x => [x.source, whole(x.flows), whole(x.packets), `Block ${s.block_seconds} s`]) : [["None", "", "", ""]]);
-  put("what", big(unit)); put("unit", big(unit)); put("focus", s.focus || "the busiest target");
-  put("rule", `Windows last ${s.window_seconds} s; after that Spark waits ${s.watermark} s for late flows. A flow is counted when it ends.`);
-  put("limits", `An alert needs more than ${times(s.limits.F)} normal in flows or ${times(s.limits.P)} normal in packets. Below ×1 means less than normal.`);
-  put("latest", s.latest ? `${s.latest.from} to ${s.latest.to}, ${whole(s.latest.targets)} targets` : "");
-  rows("targets", s.targets.length ? s.targets.map(x => [x.address, whole(x.flows), times(x.times.F), whole(x.packets), times(x.times.P), x.alert ? "▲ Alert" : "Below both limits"]) : [["None yet", "", "", "", "", ""]]);
-  rows("points", s.series.map(p => [p[0], whole(p[2]), times(p[1])]));
-  chart(s.series, s.limits[s.signal], unit);
+  const a = s.alert, f = s.focus, unit = NAMES[s.signal], ratio = f && f.usual ? f.now / f.usual : null;
+  put("replay", s.replay ? `Replayed: ${s.replay.start} to ${s.replay.end}, ${s.replay.speed === 1 ? "real speed" : s.replay.speed + " times real speed"}.` : "");
+  $("alertbox").classList.toggle("on", !!a); $("alertbox").classList.toggle("now", !!f && f.alert);
+  put("alert", !a ? "No flood so far" : f.alert ? `▲ Flood on ${a.address}` : `▲ Flood on ${a.address}, below the limit in the newest 10 seconds`);
+  put("about", !s.latest ? "Waiting for the first full 10 seconds." : !a ? `${whole(s.latest.targets)} addresses are watched. Shown here: ${f.address}, the one nearest to its limit at the moment. It can change every 10 seconds.` :
+    `This one address gets far too many ${unit}. ${a.windows} ${a.windows === 1 ? "window" : "windows"} of 10 seconds above the limit so far.` + (a.others.length ? ` Also flagged: ${a.others.join(", ")}.` : ""));
+  put("normal", f ? whole(f.usual) : "–"); put("normalnote", f ? `${unit} in 10 s, in calm hours` : "");
+  put("now", f ? whole(f.now) : "–"); put("nownote", f ? `${unit}, ${s.latest.from} to ${s.latest.to}` : "");
+  put("times", ratio === null ? "–" : ratio >= 10 ? "×" + whole(ratio) : "×" + ratio.toFixed(1));
+  put("timesnote", !f ? "" : ratio === null ? "Normally it gets almost nothing" : "Now divided by normal");
+  put("limit", f ? whole(f.above) : "–");
+  put("alertwhen", !a ? "" : `First alert at ${a.raised} in the recording, ${new Date(a.wall * 1000).toLocaleTimeString("en-GB")} on this laptop.` +
+    (s.replay.speed === 1 ? ` The attack began at ${a.first_attack}, so the alert took ${a.seconds_after_first_attack.toFixed(1)} s.` : ""));
+  put("action", !a ? "Shown as soon as there is an alert." : a.too_many ? `${whole(a.needed)} senders would have to be marked. That is too many to block one by one: protect the address instead (simulated).` :
+    `${a.needed} of ${whole(a.sources_total)} senders marked, ${a.from} to ${a.to}.` + (a.needed > a.sources.length ? ` The largest ${a.sources.length} are listed.` : ""));
+  rows("sources", a && a.sources.length ? a.sources.map(x => [x.source, whole(x.flows), whole(x.packets), `Block for ${s.block_seconds} s`]) : [["None", "", "", ""]]);
+  put("what", big(unit)); put("unit", big(unit)); put("focus", f ? f.address : "the busiest address");
+  put("rule", `Exact rule: (now + ${whole(s.base[s.signal])}) ÷ (normal + ${whole(s.base[s.signal])}) must be more than ${s.limits[s.signal].toFixed(1)}. The added number is what the busiest addresses of the network get in calm hours.`);
+  put("latest", s.latest ? `${s.latest.from} to ${s.latest.to}` : "");
+  rows("targets", s.targets.length ? s.targets.map(x => [x.address, whole(x.flows), whole(x.above.F), whole(x.packets), whole(x.above.P), x.alert ? "▲ Alert" : "Below both limits"]) : [["None yet", "", "", "", "", ""]]);
+  rows("points", s.series.map(p => [p[0], whole(p[2])]));
+  chart(s.series, f ? f.above : null, unit);
 }
 
 $("chart").addEventListener("pointermove", e => { hover = e.offsetX; if (last) show(last); });
@@ -149,7 +166,7 @@ async function poll() {
   try {
     const s = await (await fetch("/state", {signal: AbortSignal.timeout(3000)})).json();
     last = s; seen = true; show(s);
-    put("status", !s.ready ? "Spark is starting" : !s.latest ? "Ready, waiting for the first full window" :
+    put("status", !s.ready ? "Spark is starting" : !s.latest ? "Ready, waiting for the replay" :
       s.replay.clock === s.replay.end ? "Replay finished" : `● Live, recording time ${s.replay.clock}`);
   } catch {
     put("status", seen ? "Counter stopped. These are its last numbers." : "No counter running");

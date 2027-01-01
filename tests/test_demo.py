@@ -19,12 +19,26 @@ class Checks(unittest.TestCase):
 
     def test_missing_files_name_the_script_that_makes_them(self):
         with tempfile.TemporaryDirectory() as folder:
-            self.assertEqual({script for _, script in demo.missing([2], folder)}, {"src/prepare_alert.py"})
+            self.assertEqual({script for _, script in demo.missing(["old"], folder)}, {"src/prepare_alert.py"})
             os.makedirs(os.path.join(folder, demo.ALERT))
             for name in ("baseline.json", "offline.parquet"):
                 open(os.path.join(folder, demo.ALERT, name), "w").close()
-            self.assertEqual(demo.missing([2], folder), [(f"{demo.ALERT}/flows.parquet", "src/prepare_alert.py")])
-            self.assertEqual(len(demo.missing([1, 2], folder)), len(demo.NEEDED[1]) + 1)
+            self.assertEqual(demo.missing(["old"], folder), [(f"{demo.ALERT}/flows.parquet", "src/prepare_alert.py")])
+            self.assertEqual(len(demo.missing([1, "old"], folder)), len(demo.NEEDED[1]) + 1)
+
+    def test_the_new_detector_needs_its_flood_and_the_offline_tables(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual({script for _, script in demo.missing([2], folder)}, {"src/two_stage.py count", "src/two_stage_replay.py --prepare"})
+            for part, mine, other in ((2, "/http/", "/udp/"), (3, "/udp/", "/http/")):
+                paths = " ".join(path for path, _ in demo.missing([part], folder))
+                self.assertIn(mine, paths)
+                self.assertNotIn(other, paths)
+
+    def test_every_part_has_all_it_needs(self):
+        for part, flood in demo.FLOODS.items():
+            self.assertTrue(part in demo.PORTS and part in demo.MEMORY and part in demo.NEEDED)
+            self.assertTrue(all(os.path.exists(os.path.join(os.path.dirname(demo.__file__), p)) for p in flood["programs"]))
+            self.assertIn("Look at", flood["text"])
 
     def test_a_used_port_is_noticed(self):
         with socket.socket() as s:

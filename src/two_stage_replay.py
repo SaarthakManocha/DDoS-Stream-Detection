@@ -2,6 +2,7 @@
 
 Run: docker compose run --rm --no-deps spark python src/two_stage_replay.py --prepare      (once)
      docker compose run --rm spark python src/two_stage_replay.py --flood http             (after src/two_stage_live.py says READY)
+--start and --end replay only a part of the stretch, for the demo. Both must lie on the edge of a 10-second window.
 Each flow is sent at its end, as way B dates it: a flow's packet count is not known before. This sends rows from a file to the local broker.
 It creates no network attack traffic. The messages carry no label. Recorded start times are whole seconds.
 """
@@ -20,6 +21,15 @@ STRETCHES = {"http": ("10:10", "10:20"), "udp": ("13:10", "13:20")}
 
 def stretch(flood):
     return tuple(seconds(x) for x in STRETCHES[flood])
+
+
+def piece(flood, start=None, end=None, window=10):
+    """The stretch, or a part of it. Whole windows only, or the first and the last one would be counted wrong."""
+    begin, finish = stretch(flood)
+    start, end = seconds(start) if start else begin, seconds(end) if end else finish
+    if not begin <= start < end <= finish or start % window or end % window:
+        raise SystemExit(f"--start and --end must lie within {STRETCHES[flood][0]} to {STRETCHES[flood][1]}, on full {window} seconds")
+    return start, end
 
 
 def prepare():
@@ -54,6 +64,8 @@ def main():
     ap.add_argument("--flood", choices=list(STRETCHES), default="http")
     ap.add_argument("--broker", default="kafka:9092")
     ap.add_argument("--topic", default=TOPIC)
+    ap.add_argument("--start", help="such as 13:13:30; default: the whole stretch")
+    ap.add_argument("--end")
     ap.add_argument("--speed", type=float, default=1, help="1 is real speed")
     ap.add_argument("--go-file", help="load everything, then wait until this file exists")
     args = ap.parse_args()
@@ -61,8 +73,9 @@ def main():
         return prepare()
     from replay_crowd import send
     args.folder = f"{FOLDER}/{args.flood}"
-    start, end = stretch(args.flood)
+    start, end = piece(args.flood, args.start, args.end)
     flows = pd.read_parquet(f"{args.folder}/flows.parquet")
+    flows = flows[(flows["micros"] >= start * 1_000_000) & (flows["micros"] < end * 1_000_000)].reset_index(drop=True)
     due = (flows["micros"] / 1e6 - start) / args.speed
     values = [message(*x) for x in flows[["micros", "address", "source", "packets"]].itertuples(index=False)]
     send(args, start, end, due, values, message((end + 3600) * 1_000_000, "end of replay", "none", 0))

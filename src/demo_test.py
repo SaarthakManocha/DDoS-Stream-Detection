@@ -1,7 +1,7 @@
-"""T19: start the demo the way a presenter does and report whether it works without help.
+"""T19, T31: start the demo the way a presenter does and report whether it works without help.
 
 Run on Windows, nothing else open. It closes Docker Desktop once, and refuses to if a container of another project is running:
-  python src/demo_test.py                      all steps, about 20 minutes
+  python src/demo_test.py                      all steps, about an hour
   python src/demo_test.py --steps after_kill   only some
 
   docker_closed   Docker Desktop is closed before; both parts to the normal end
@@ -9,8 +9,11 @@ Run on Windows, nothing else open. It closes Docker Desktop once, and refuses to
   after_kill      started again without cleaning up by hand; both parts to the normal end
   ctrl_c_start    Ctrl+C while the scorer starts
   ctrl_c_replay   Ctrl+C in the first replay, with a Kafka that ran before; that Kafka must survive
+  ctrl_c_part_2   --part 2, and Ctrl+C right after the alert
+  part_3, old     --part 3 and --part old, each to the normal end
 The first three are the three starts in a row. Time is taken from the command to the line that says the page is ready.
-Part 1 is compared with T21: the same rules on the batch scores, with the sending times of this run. Part 2 with T16, by src/live_alert.py.
+Part 1 is compared with T21: the same rules on the batch scores, with the sending times of this run. Part 2 is compared with T30, by src/two_stage_live.py, which
+also compares every part with its offline run. --part old is compared with T16, by src/live_alert.py.
 """
 import argparse
 import ctypes
@@ -30,17 +33,17 @@ from respond import summary
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import demo  # noqa: E402
 
-STEPS = ["docker_closed", "killed", "after_kill", "ctrl_c_start", "ctrl_c_replay"]
+STEPS = ["docker_closed", "killed", "after_kill", "ctrl_c_start", "ctrl_c_replay", "ctrl_c_part_2", "part_3", "old"]
 CTRL_C = "import ctypes, sys; k = ctypes.windll.kernel32; k.FreeConsole(); k.AttachConsole(int(sys.argv[1])); k.SetConsoleCtrlHandler(None, True); k.GenerateConsoleCtrlEvent(0, 0)"
 
 
 class Presenter:
     """Starts demo.py, reads what it says and presses Enter."""
 
-    def __init__(self):
+    def __init__(self, *options):
         ctypes.windll.kernel32.SetConsoleCtrlHandler(None, False)  # else the demo could inherit "ignore Ctrl+C"
         self.start, self.lines = time.time(), []
-        self.process = subprocess.Popen([sys.executable, "demo.py", "--no-browser"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        self.process = subprocess.Popen([sys.executable, "demo.py", "--no-browser", *options], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                         text=True, encoding="utf-8", creationflags=subprocess.CREATE_NO_WINDOW)  # its own, invisible console
         threading.Thread(target=self.listen, daemon=True).start()
 
@@ -134,14 +137,36 @@ def part_1(folder):
             "delay_seconds": {"median": round(page["latency_median"], 3), "largest": round(page["latency_max"], 3)}, "warm_up_flows": page["warm_up"]}
 
 
-def part_2(folder):
+def flood(folder, earlier):
     with open(f"{folder}/alert.json") as f:
         new = json.load(f)
-    with open("docs/results/live_alert_demo.json") as f:
+    with open(f"docs/results/{earlier}.json") as f:
         old = json.load(f)
     same = {k: new["compared_with_offline"][k] == old["compared_with_offline"][k] for k in old["compared_with_offline"]}
-    return {"flows_counted": new["flows_counted"], "flows_in_t16": old["flows_counted"], "compared_with_offline": new["compared_with_offline"],
-            "all_of_this_as_in_t16": all(same.values()), "first_alert": new["first_alert"], "seconds_in_t16": old["first_alert"]["wall_seconds_from_first_attack_to_alert"]}
+    return {"flows_counted": new["flows_counted"], "flows_earlier": old["flows_counted"], "compared_with_offline": new["compared_with_offline"],
+            "compared_with": earlier, "all_of_this_as_earlier": all(same.values()), "first_alert": new["first_alert"],
+            "first_alert_earlier": old["first_alert"]}
+
+
+def finish(p):
+    """From the last Enter but one to the end of the program. The longest replay takes 10 minutes."""
+    p.until(">>> Press Enter to end", 900)
+    p.enter()
+    p.process.wait(180)
+
+
+def single(p, part, earlier):
+    """One part with a flood alert, started alone."""
+    found = {"seconds_to_page": p.until(f"READY {part}", 600)}
+    memory = Memory()
+    p.until(">>> Press Enter for part")
+    p.enter()
+    finish(p)
+    found.update(peak_memory_gib=memory.stop(), exit_code=p.process.returncode)
+    folder = newest()
+    with open(f"{folder}/run.json", encoding="utf-8") as f:
+        record = json.load(f)
+    return {**found, "folder": folder, "seconds": record["seconds"], "ended": record["ended"], "part": flood(folder, earlier), "left": left()}
 
 
 def whole(p):
@@ -152,15 +177,13 @@ def whole(p):
     p.enter()
     p.until(">>> Press Enter for part 2")
     p.enter()
-    p.until(">>> Press Enter to end", 420)
-    p.enter()
-    p.process.wait(180)
+    finish(p)
     found.update(peak_memory_gib=memory.stop(), exit_code=p.process.returncode)
     folder = newest()
     with open(f"{folder}/run.json", encoding="utf-8") as f:
         record = json.load(f)
     return {**found, "folder": folder, "seconds": record["seconds"], "ended": record["ended"], "docker_opened_by_demo": record["docker_opened_by_demo"], "on_battery": record["on_battery"],
-            "part_2_started_beside_part_1": record["part_2_started_beside_part_1"], "part_1": part_1(folder), "part_2": part_2(folder), "left": left()}
+            "part_2_started_beside_part_1": record["part_2_started_beside_part_1"], "part_1": part_1(folder), "part_2": flood(folder, "two_stage_live_http"), "left": left()}
 
 
 def step(name):
@@ -177,13 +200,23 @@ def step(name):
         sh("docker", "compose", "up", "-d", "--wait", "kafka")
     if name != "docker_closed":
         before = left()
-    p = Presenter()
+    p = Presenter(*{"ctrl_c_part_2": ["--part", "2"], "part_3": ["--part", "3"], "old": ["--part", "old"]}.get(name, []))
     if name in ("docker_closed", "after_kill"):
         return {"before": before or "Docker Desktop closed", **whole(p)}
+    if name == "part_3":  # the earlier run of this flood was longer, so its counts differ; only its alert is the same
+        return {"before": before, **single(p, 3, "two_stage_live_udp")}
+    if name == "old":
+        return {"before": before, **single(p, "old", "live_alert_demo")}
     if name == "ctrl_c_start":
         p.until("starting the scorer")
         time.sleep(4)
         found = {}
+    elif name == "ctrl_c_part_2":
+        found = {"seconds_to_page": p.until("READY 2")}
+        p.until(">>> Press Enter for part")
+        p.enter()
+        p.until("ALERT", 420)
+        time.sleep(5)
     else:
         found = {"seconds_to_page_1": p.until("READY 1")}
         p.enter()
@@ -200,7 +233,7 @@ def step(name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", nargs="+", choices=STEPS, default=STEPS)
-    ap.add_argument("--report", default="docs/results/demo_test.json")
+    ap.add_argument("--report", default="docs/results/demo_test_two_stage.json")
     args = ap.parse_args()
     report = {"command": "python " + " ".join(["src/demo_test.py", *sys.argv[1:]]), "date": datetime.date.today().isoformat(), "sample_seed": 42, "runs": {}}
     for name in args.steps:
