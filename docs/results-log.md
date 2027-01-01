@@ -34,7 +34,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > A scorer whose Spark tasks write the results themselves is 1.4 times as fast with 4 threads, but only together with bigger batches, and slower with one thread. The demo keeps the old way.
 > Showing two models how much traffic a flow's target gets helps them on the other network, but only a little: they stay far behind simple counting without a model (a repair on a known case).
 > A detector of our own was frozen and then tested once on two more networks: it works on one (24 of 24 flood windows, 7 false alarms against 78 for counting flows) and fails on the other by one window (44 of 50, 88% instead of 90%). By the rule fixed before, it is not better than counting flows.
-> Taken apart, its packet count adds nothing on those two networks; flows alone do as well. It now also runs live with exactly the offline answers, 23 seconds after the start of one flood and 130 after the start of another (preliminary).
+> Taken apart, its packet count adds nothing on those two networks; flows alone do as well. It now also runs live with exactly the offline answers, 23 seconds after the start of one flood and 130 after the start of another.
+> The demo command now shows this detector, on a page that explains itself (preliminary).
 > See the [task list](tasks.md).
 
 ## The problem
@@ -104,7 +105,8 @@ generates or sends attack traffic.
 | Phase 2: a faster way out of the scorer | Measured on real data: 1.4 times as fast with 4 threads and bigger batches, slower with one thread |
 | Phase 2: traffic per target as extra columns for the models | Done on real data: helps a little on the other network, but far behind counting without a model; a repair on a known case |
 | A two-stage detector for new networks | Tested once on two new networks, reviewed: works on BOUN, fails on CIC-IDS2017 by one window; not better than counting flows by the rule fixed before |
-| The two-stage detector: its parts, window length, live version | Done on real data, preliminary: packets add nothing on the two new networks; live answers equal the offline ones |
+| The two-stage detector: its parts, window length, live version | Done on real data, reviewed: packets add nothing on the two new networks; live answers equal the offline ones |
+| The demo shows the two-stage detector | Works, preliminary: three starts in a row, every count equal to the offline runs |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -849,7 +851,7 @@ Flow only gives exactly the earlier numbers, and limits and false alarms of both
 
 Report: [context features](results/context_features.json).
 
-## The two-stage detector: its parts, the window length, and live (T30, preliminary, 1 January 2027)
+## The two-stage detector: its parts, the window length, and live (T30, reviewed 1 January 2027)
 
 **Packets add nothing on the two new networks.** Flows alone catch the same 44 of 50 and 24 of 24 flood windows, with 19 and 5 false alarms instead of 21 and 7. Packets matter only for the UDP flood of 20-02, the day on which the detector was designed.
 The live version gives exactly the offline answers, but for that UDP flood the alert comes 130 seconds after the start.
@@ -930,7 +932,7 @@ Two stretches of 20-02 replayed at recorded speed, each flow sent at its end. Sp
 - The margin is thin at the start of the HTTP flood: its first 80 seconds bring about 740 flows a window, where 564 are needed.
 - Recorded start times are whole seconds, so each delay can be off by up to a second. One run per flood.
 - Both stretches are from the development day, so this shows that the stream works, not that the detector does.
-- The live page shows the target, how many times above normal it is, the limit, the marked sources and a simulated response. "Normal" is b + c, not the target's own traffic alone.
+- The live page shows the target, its normal level, the traffic now, the limit, the marked sources and a simulated response. Since T31 all of these are plain counts.
 
 No figure: the tables say it all.
 
@@ -1315,7 +1317,7 @@ Reports: [demo](results/live_alert_demo.json), [test](results/live_alert_test.js
 
 ### Show it
 
-With the image built and the models trained (steps 1 to 5 below, once), the complete live system needs one command, on Windows, in the project folder:
+With the image built, the models trained and the replay files made (steps 1 to 6 below, once), the complete live system needs one command, on Windows, in the project folder:
 
 ```
 python demo.py --check
@@ -1325,12 +1327,38 @@ python demo.py
 The first only checks and names every problem in one sentence. The second starts everything, opens each page in the browser and waits for Enter before each part:
 
 1. **Detection and response:** 20,000 recorded flows of the unseen day at 200 a second, with class, risk level and simulated response, about 2 minutes.
-2. **Flood alert per target:** 4 minutes of recorded traffic from the other network at real speed. The flood starts almost 2 minutes in.
+2. **The two-stage detector and a flood of web requests:** 10 minutes of recorded traffic from the other network at real speed. The flood starts almost 4 minutes in.
 
-`--part 1` or `--part 2` shows only one. Ctrl+C or the normal end stops what the demo started and nothing else; Docker Desktop stays open. After a crash, just start it again.
+Before each Enter the window says what will happen and what to look at. `--part 1` or `--part 2` shows only one. Two more parts start only when asked for:
+
+- `--part 3`: the same detector and the UDP flood, 13:13:30 to 13:18:00. The alert comes about 3 minutes in.
+- `--part old`: the older rule that only counts flows, 4 minutes. It needs `src/prepare_alert.py` once.
+
+ Ctrl+C or the normal end stops what the demo started and nothing else; Docker Desktop stays open. After a crash, just start it again.
 Everything below also works by hand. `python demo.py --help` lists what the command leaves out: training, Hadoop and the speed test.
 
-**Tested (28 December 2026).** `python src/demo_test.py` started it three times in a row and sent Enter from a script; nobody helped.
+**Tested with the two-stage detector (T31, preliminary, 1 January 2027).** `python src/demo_test.py` ran eight steps, about 50 minutes, and sent Enter from a script.
+
+| Step | Command to ready page | Result |
+|---|---|---|
+| Start 1, Docker Desktop closed before | 110 s | parts 1 and 2 to the end |
+| Start 2, Docker open | 105 s | killed 40 s into the first replay, as in a crash; two containers left behind |
+| Start 3, straight after that crash | 109 s | parts 1 and 2 to the end |
+| Ctrl+C while the scorer starts | | nothing left, after 3.8 s |
+| Ctrl+C in the replay of part 1 | 97 s | nothing left, after 2.0 s |
+| Ctrl+C in part 2, just after the alert | 31 s | nothing left, after 1.6 s |
+| `--part 3` | 32 s | to the end |
+| `--part old` | 23 s | to the end |
+
+- **Part 2, both times:** the same counts, 36 alerts and 357 marked senders as offline and as in the section on the live version. The alert came 22.9 and 22.7 s after the first attack flow.
+- **Part 3:** 27 windows, 7 alerts and 19 marked senders, all as offline. The alert came 130.0 s after the first attack flow.
+- **Part 1, both times:** 34 missed attacks and 68 false alarms, every class, risk and response as before. Part old: 12 alerts, as before.
+- A Kafka that ran before kept running. All containers together used at most 3.9 GB.
+- After this test only the wording on the two pages changed: three labels of part 1, and the sentence shown when a flood falls below the limit. That was checked in the browser with stand-in numbers, not with another full run.
+
+Report: [demo test](results/demo_test_two_stage.json).
+
+**First test, before the two-stage detector (28 December 2026).** `python src/demo_test.py` started it three times in a row and sent Enter from a script; nobody helped.
 
 | Start | Command to ready page | Then |
 |---|---|---|

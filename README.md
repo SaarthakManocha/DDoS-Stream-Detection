@@ -1,6 +1,6 @@
 # DDoS Stream Detection
 
-Live detection of DDoS attacks with Apache Kafka and Apache Spark, tested on a network the models have never seen.
+Live detection of DDoS attacks with Apache Kafka and Apache Spark, tested on networks the models have never seen.
 
 Solo project by **Saarthak Manocha** for the sixth-semester Big Data Analytics course at Chaitanya Bharathi Institute of Technology (CBIT), Hyderabad.
 
@@ -15,7 +15,8 @@ A DDoS attack floods a target with traffic until real users cannot reach it. Thi
 | Do the models work on a new day of the same network? | Yes. The best one misses 796 of 600,909 attack flows and wrongly flags 500 of 56,965 normal ones |
 | Do they work on a different network? | No. The best of them scores 0.644, where 0.5 is guessing and 1 is perfect |
 | What works there? | Counting flows per target, with no model: **0.995** on the same flows. It misses one of that day's two floods |
-| Does it run live? | Yes. The alert appears 22 to 24 seconds after the attack starts |
+| Does our own detector work on networks it was never set on? | On one of two. On the other it caught 44 of 50 flood windows, and 45 were needed. It is not better than plain counting |
+| Does it run live? | Yes. A flood of web requests is reported about 23 seconds after it starts, a flood of long, heavy flows after 130 |
 | Do Kafka and Spark make detection more accurate? | No. All 120,000 live predictions compared equal the offline ones. They add a live stream and crash recovery |
 
 The scores in the table are *balanced accuracy*: the average of the share of attack flows caught and the share of normal flows left alone. Plain accuracy is misleading here, because always answering "attack" already scores 91% on the unseen day.
@@ -35,7 +36,7 @@ The plan was therefore: build the paper's system completely, measure what it onl
 
 ## What was done, step by step
 
-All work took place from 22 to 29 December 2026.
+All work took place from 22 December 2026 to 1 January 2027.
 
 **1. Data and a first working pipeline.** Both days of CICDDoS2019 were cleaned and sampled. Logistic Regression, Random Forest and XGBoost were trained on one day and tested on the other. Recorded flows were replayed through Kafka and scored live by Spark, with a web page showing the results.
 
@@ -46,6 +47,8 @@ All work took place from 22 to 29 December 2026.
 **4. The complete paper.** All six models with the paper's 20 features, each with and without Kafka and Spark, Hadoop storage, attack types, risk levels, a simulated response, throughput, queue length and crash recovery. Each item is ticked off in the [coverage list](docs/paper-coverage.md), and the state is tagged `paper-complete`.
 
 **5. Improvements.** Five more experiments: a search over 224 detectors, a cut-off set from local traffic, counting packets, a faster scorer, and traffic context as extra model inputs. The faster scorer was a clear gain. The others were trades or small gains, and they are reported that way.
+
+**6. A detector of our own.** It counts flows and packets per target, then names the senders. It was set on one day, frozen with a tag, and run once on two more networks. Then it was taken apart to see what each part adds, and moved to the live stream.
 
 The rules of an experiment were written down before its final run, and results were checked a second time before they were accepted. Every number, with its command, seed and report file, is in the [full results log](docs/results-log.md).
 
@@ -62,17 +65,17 @@ flowchart TB
     R --> K{{Kafka}}
     K --> S[Spark Structured Streaming]
     S --> M[Detector 1: flow model<br/>judges each flow]
-    S --> T[Detector 2: count per target<br/>judges 10-second windows]
+    S --> T[Detector 2: flows and packets per target,<br/>then the senders, in 10-second windows]
     D --> M
     N --> T
     M --> P[Live page: class, risk,<br/>simulated block list]
-    T --> Q[Live page: alerts per target]
+    T --> Q[Live page: alert, senders,<br/>simulated block]
 ```
 
 - **Kafka** holds the flows between sender and scorer. If the scorer stops, they wait.
 - **Spark** prepares the data, trains the models and scores the stream. The training steps and the live scorer share one saved pipeline, so both treat a flow the same way.
 - **Detector 1** gives each flow an attack probability, a risk level and a simulated response.
-- **Detector 2** needs no labelled attacks. It raises an alert when a target receives more flows in 10 seconds than its own normal mean plus three standard deviations, *and* more than 99.9% of all normal counts in that network.
+- **Detector 2** needs no labelled attacks. It learns from a calm period how many flows and packets each target normally gets, and raises an alert when one of the two is far above that. Then it marks the largest senders until only the normal amount is left. A simpler rule that only counts flows came first and is the *counting flows* in the tables below.
 
 Everything runs on one laptop in Docker, with one Kafka broker and Spark in local mode. It is a single-node setup, not a cluster. The project only replays recorded flows. It never sends attack traffic, and blocking is only simulated.
 
@@ -84,7 +87,9 @@ Everything runs on one laptop in Docker, with one Kafka broker and Spark in loca
 |---|---|---|---|
 | 01-12 | CICDDoS2019 | Training | 50,063,112 |
 | 03-11 | CICDDoS2019 | Test on an unseen day | 20,364,525 |
-| 20-02 | CSE-CIC-IDS2018 | Test on another network | 7,948,748 |
+| 20-02 | CSE-CIC-IDS2018 | Test of the models on another network; design of our own detector | 7,948,748 |
+| Three files of 2017 | CIC-IDS2017 [[5]](#references) | Test of our own detector | 1,448,366 |
+| Two recordings | BOUN [[6]](#references) | Test of our own detector | 17,382,940 packets |
 
 Days are written day-month. All normal flows of CICDDoS2019 were kept, and about 100,000 flows of each attack type. Counts per type are in [processed_counts.csv](docs/processed_counts.csv). The datasets are not in this repository; [dataset.md](docs/dataset.md) says where to get them.
 
@@ -123,6 +128,23 @@ Day 20-02, 396,063 normal and 100,000 attack flows. Model figures are medians of
 
 Measured in time windows, counting caught 376 of the 378 ten-second windows of the HTTP flood, with 37 false alarms in 10.3 hours. It caught none of the 49 windows of the UDP flood. The 0.995 hides that, because only 139 of the 100,000 attack flows belong to the UDP flood. [Details](docs/results-log.md#counting-flows-per-target-instead-of-judging-each-flow-reviewed-24-december-2026)
 
+### Our own detector on two new networks
+
+**It fails on one of the two, and it is not better than counting flows.** To pass, it had to catch 90% of the flood windows with no more false alarms than counting flows. The rules were fixed before, and the test was run once.
+
+| Network | Method | Flood windows caught | False alarms | Passed |
+|---|---|---|---|---|
+| CIC-IDS2017, 60-second windows | **Our detector** | 44 of 50 (88%) | 21 | **No**, 45 needed |
+| | Counting flows | 46 of 50 | 26 | |
+| BOUN, 10-second windows | **Our detector** | 24 of 24 | 7 | Yes |
+| | Counting flows | 24 of 24 | 78 | |
+
+- On CIC-IDS2017 it missed weak minutes: the six windows hold 0.6% of the flood's flows. Slow attacks such as Slowloris (0 of 27 windows) are not its kind of attack.
+- **Counting packets added nothing on these two networks.** It helped with one flood only, on the day the detector was designed on. Without the target's own normal level it would have done better on BOUN: the same windows, no false alarms.
+- 19 of the 21 false alarms on CIC-IDS2017 are the attacked server's own answers to the attacker, which the dataset labels as normal. This was found after the test and changes no verdict.
+
+[Test](docs/results-log.md#the-two-stage-detector-on-two-networks-it-had-never-seen-t29-reviewed-31-december-2026) · [parts and live version](docs/results-log.md#the-two-stage-detector-its-parts-the-window-length-and-live-t30-reviewed-1-january-2027)
+
 ### The live system
 
 | Test | Result |
@@ -131,7 +153,8 @@ Measured in time windows, counting caught 376 of the 378 ten-second windows of t
 | Highest rate that passed every run | 4,000 flows a second; 8,000 passed 2 of 3 planned runs and 3 of 3 repeats |
 | Scorer killed three times, fixed checkpoint | 0 of 5,000 flows lost |
 | The same without a fixed checkpoint | 2,288 of 5,000 flows lost (46%), with no error shown |
-| Live alert against the offline rule | Same counts and same alerts in all three replays |
+| Our detector live against offline | Same counts, alerts and marked senders in both replays |
+| Time from the first attack flow to the alert | Flood of web requests 22.6 s; flood of heavy flows 130.3 s, because its first flows end only after 120 s |
 | Simulated blocking | Attacker blocked after 3.15 s; 95.1% of attack flows and 1.9% of normal flows stopped |
 | Training with Spark on one laptop | Slower than without it for five of the six models |
 | Faster scorer | 1.41 times the speed with 4 threads and larger batches |
@@ -155,13 +178,14 @@ The blocking result looks strong because this attack comes from a single address
 
 ## Limits
 
-- The main result rests on **one day of one other network**.
+- That the models fail elsewhere and counting works rests mainly on **one day of one other network**. Our own detector was tested on two more, but one has a single attacker and the other only 14 minutes of test traffic.
+- Our detector was designed on the same day that the live demo shows. The demo proves that the stream works, not that the detector does.
 - The later improvements were designed after results on these days had been seen, so they are repairs of a known case, not proof for a new one.
-- The live times are a best case. A real flow recorder reports a flow only when it ends.
+- A flow is known only when it has ended. A flood of long connections is therefore seen minutes late, however fast the computer is.
 - Attack flows were sampled, so accuracy and precision depend on the sample.
 - All speeds belong to one laptop with four cores.
 
-**Next steps:** more networks with a calm period, a limit for heavy floods chosen on one day and tested on another, both detectors combined, and a run on several machines.
+**Next steps:** more networks with a calm period, counting packets as they pass instead of when a flow ends, both detectors combined, and a run on several machines.
 
 ## Run it
 
@@ -184,7 +208,8 @@ docker compose run --rm spark python src/train.py
 docker compose run --rm spark python src/train.py --test-day 03-11
 docker compose run --rm spark python src/paper_models.py
 docker compose run --rm spark python src/train_types.py
-docker compose run --rm spark python src/prepare_alert.py
+docker compose run --rm spark python src/two_stage.py count
+docker compose run --rm spark python src/two_stage_replay.py --prepare
 ```
 
 **4. Start the live demo** (tested on Windows).
@@ -194,7 +219,16 @@ python demo.py --check
 python demo.py
 ```
 
-The first command names anything that is missing. The second starts all services and shows two parts: 20,000 flows with class, risk and simulated response, then the flood alert per target. Expect one to four minutes until the first page is ready.
+The first command names anything that is missing. The second starts all services, opens each page in the browser, and says before every step what will happen and what to look at. Expect one to four minutes until the first page is ready.
+
+| Part | What it shows | Length |
+|---|---|---|
+| 1 | A trained model judges 20,000 flows: class, risk, simulated response | 2 minutes |
+| 2 | Our detector finds a flood of web requests and names the senders | 10 minutes, alert after about 4 |
+| `--part 3` | The same detector and a flood of few, very heavy flows | 4.5 minutes, alert after about 3 |
+| `--part old` | The older rule that only counts flows; needs `src/prepare_alert.py` once | 4 minutes |
+
+Without `--part` it shows 1, then 2. Ctrl+C stops it at any time and cleans up.
 
 **No dataset?** The unit tests run on small made-up rows:
 
@@ -231,3 +265,5 @@ The commands for every other experiment are in the [full log](docs/results-log.m
 2. I. Sharafaldin, A. H. Lashkari, S. Hakak and A. A. Ghorbani, "Developing Realistic Distributed Denial of Service (DDoS) Attack Dataset and Taxonomy," *IEEE ICCST*, 2019. [doi:10.1109/CCST.2019.8888419](https://doi.org/10.1109/CCST.2019.8888419)
 3. Communications Security Establishment and Canadian Institute for Cybersecurity, [CSE-CIC-IDS2018](https://www.unb.ca/cic/datasets/ids-2018.html).
 4. L. Liu, G. Engelen, T. Lynar, D. Essam and W. Joosen, "Error Prevalence in NIDS Datasets: A Case Study on CIC-IDS-2017 and CSE-CIC-IDS-2018," *IEEE CNS*, 2022. [doi:10.1109/CNS56114.2022.9947235](https://doi.org/10.1109/CNS56114.2022.9947235)
+5. I. Sharafaldin, A. H. Lashkari and A. A. Ghorbani, "Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization," *ICISSP*, 2018. [doi:10.5220/0006639801080116](https://doi.org/10.5220/0006639801080116)
+6. D. Erhan and E. Anarım, "Boğaziçi University distributed denial of service dataset," *Data in Brief*, vol. 32, 106187, 2020. [doi:10.1016/j.dib.2020.106187](https://doi.org/10.1016/j.dib.2020.106187)

@@ -82,9 +82,13 @@ Rules in detector-plan.md, fixed 2026-12-30 before any test run.
 - [x] T29 One run on CIC-IDS2017 and BOUN.
       Done when: detector and rivals stand in one table per network, with the verdicts of the plan.
       Run 2026-12-31, reviewed and accepted. Works on BOUN, not on CIC-IDS2017 (44 of 50 windows, 45 needed). Not better than counting flows.
-- [ ] T30 What each part contributes, and the live version.
+- [x] T30 What each part contributes, and the live version.
       Done when: one table of the parts, one of the window lengths, and a live run whose counts, alerts and marked sources equal the offline run.
-      Run 2027-01-01, waiting for review. Packets add nothing on the two new networks. Live equals offline; alerts after 22.6 and 130.3 seconds.
+      Run 2027-01-01, reviewed and accepted. Packets add nothing on the two new networks. Live equals offline; alerts after 22.6 and 130.3 seconds.
+
+- [ ] T31 The demo shows the two-stage detector and explains itself; README updated.
+      Done when: three starts in a row work and the page can be understood without help.
+      Run 2027-01-01, waiting for review. Eight start and stop tests passed. Whether the page is clear to a newcomer has to be judged by a person.
 
 ## Phase 3: the research paper
 - [ ] T11 Paper for the faculty: setup, system configuration, results tables, inferences, improvements over the original.

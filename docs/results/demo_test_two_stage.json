@@ -1,0 +1,556 @@
+{
+ "command": "python src/demo_test.py",
+ "date": "2027-01-01",
+ "sample_seed": 42,
+ "runs": {
+  "docker_closed": {
+   "at": "18:36:31",
+   "before": "Docker Desktop closed",
+   "seconds_to_page_1": 109.7,
+   "peak_memory_gib": {
+    "ddos-demo-replay-1": 0.89,
+    "ddos-demo-scorer": 2.54,
+    "kafka-1": 0.61,
+    "together": 3.93,
+    "ddos-demo-alert": 1.43,
+    "ddos-demo-replay-2": 0.11
+   },
+   "exit_code": 0,
+   "folder": "data/demo/20270101-183713",
+   "seconds": {
+    "command_to_checks_passed": 21.0,
+    "command_to_kafka_ready": 32.6,
+    "command_to_page_1_ready": 109.5,
+    "enter_to_first_scored_flow": 1.1,
+    "enter_to_all_scored": 103.4,
+    "enter_to_replay_2": 0.0
+   },
+   "ended": "normal",
+   "docker_opened_by_demo": true,
+   "on_battery": false,
+   "part_2_started_beside_part_1": true,
+   "part_1": {
+    "sent": 20000,
+    "scored": 20000,
+    "every_sent_flow_once": true,
+    "flagged": 18265,
+    "missed": 34,
+    "false_alarms": 68,
+    "page_shows_the_same": true,
+    "live_and_offline_differ": {
+     "class": 0,
+     "risk": 0,
+     "action": 0,
+     "stopped_by": 0,
+     "because_of": 0,
+     "starts": 0,
+     "why": 0
+    },
+    "classes": {
+     "normal": 1735,
+     "known": 16317,
+     "unknown": 1948
+    },
+    "classes_as_in_t21": true,
+    "flagged_in_t21": 18265,
+    "risks": {
+     "none": 1685,
+     "medium": 89,
+     "low": 50,
+     "high": 18176
+    },
+    "stopped": {
+     "attack": {
+      "flows": 18231,
+      "protected": 26,
+      "stopped": 18202,
+      "by_block": 18200,
+      "by_limit": 2,
+      "share_of_all": 0.998409,
+      "share_of_unprotected": 0.999835
+     },
+     "benign": {
+      "flows": 1769,
+      "protected": 1370,
+      "stopped": 44,
+      "by_block": 0,
+      "by_limit": 44,
+      "share_of_all": 0.024873,
+      "share_of_unprotected": 0.110276
+     }
+    },
+    "stopped_in_t21": {
+     "attack": {
+      "flows": 18231,
+      "protected": 26,
+      "stopped": 18202,
+      "by_block": 18200,
+      "by_limit": 2,
+      "share_of_all": 0.998409,
+      "share_of_unprotected": 0.999835
+     },
+     "benign": {
+      "flows": 1769,
+      "protected": 1370,
+      "stopped": 44,
+      "by_block": 0,
+      "by_limit": 44,
+      "share_of_all": 0.024873,
+      "share_of_unprotected": 0.110276
+     }
+    },
+    "delay_seconds": {
+     "median": 1.358,
+     "largest": 4.78
+    },
+    "warm_up_flows": 2000
+   },
+   "part_2": {
+    "flows_counted": 195421,
+    "flows_earlier": 195421,
+    "compared_with_offline": {
+     "windows": 60,
+     "windows_expected": 60,
+     "targets_and_windows_live": 34594,
+     "targets_and_windows_offline": 34594,
+     "only_live": 0,
+     "only_offline": 0,
+     "different_flows": 0,
+     "different_packets": 0,
+     "sources_live": 68051,
+     "sources_offline": 68051,
+     "same_sources_and_their_counts": true,
+     "alerts_live": 36,
+     "alerts_offline": 36,
+     "same_alerts": true,
+     "marked_live": 357,
+     "marked_offline": 357,
+     "same_marked_sources": true,
+     "same_number_needed": true,
+     "alerts_by_address": {
+      "172.31.69.25": 36
+     },
+     "identical": true
+    },
+    "compared_with": "two_stage_live_http",
+    "all_of_this_as_earlier": true,
+    "first_alert": {
+     "first_attack_flow": "10:13:54",
+     "first_alert_window": "10:14:00 to 10:14:10",
+     "signal": "flows",
+     "raised_at_replay_clock": "10:14:16",
+     "seconds_from_first_attack_flow_to_alert": 22.86,
+     "of_which": {
+      "until_the_first_attack_flow_ends": 0.0,
+      "until_the_alerted_window_closes": 16.0,
+      "waiting_for_late_flows": 5,
+      "until_spark_has_the_result": 1.86
+     }
+    },
+    "first_alert_earlier": {
+     "first_attack_flow": "10:13:54",
+     "first_alert_window": "10:14:00 to 10:14:10",
+     "signal": "flows",
+     "raised_at_replay_clock": "10:14:16",
+     "seconds_from_first_attack_flow_to_alert": 22.64,
+     "of_which": {
+      "until_the_first_attack_flow_ends": 0.0,
+      "until_the_alerted_window_closes": 16.0,
+      "waiting_for_late_flows": 5,
+      "until_spark_has_the_result": 1.64
+     }
+    }
+   },
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": false
+   }
+  },
+  "killed": {
+   "at": "18:51:13",
+   "before": {
+    "demo_containers": [],
+    "kafka_runs": false
+   },
+   "seconds_to_page_1": 105.4,
+   "exit_code": 1,
+   "seconds_to_stop": 0.0,
+   "left": {
+    "demo_containers": [
+     "ddos-demo-replay-1 running",
+     "ddos-demo-scorer running"
+    ],
+    "kafka_runs": true
+   }
+  },
+  "after_kill": {
+   "at": "18:53:42",
+   "before": {
+    "demo_containers": [
+     "ddos-demo-replay-1 running",
+     "ddos-demo-scorer running"
+    ],
+    "kafka_runs": true
+   },
+   "seconds_to_page_1": 108.7,
+   "peak_memory_gib": {
+    "ddos-demo-replay-1": 0.86,
+    "ddos-demo-scorer": 2.22,
+    "kafka-1": 0.56,
+    "together": 3.55,
+    "ddos-demo-alert": 1.36,
+    "ddos-demo-replay-2": 0.11
+   },
+   "exit_code": 0,
+   "folder": "data/demo/20270101-185351",
+   "seconds": {
+    "command_to_checks_passed": 7.5,
+    "command_to_kafka_ready": 10.0,
+    "command_to_page_1_ready": 108.1,
+    "enter_to_first_scored_flow": 1.5,
+    "enter_to_all_scored": 102.3,
+    "enter_to_replay_2": 0.0
+   },
+   "ended": "normal",
+   "docker_opened_by_demo": false,
+   "on_battery": false,
+   "part_2_started_beside_part_1": true,
+   "part_1": {
+    "sent": 20000,
+    "scored": 20000,
+    "every_sent_flow_once": true,
+    "flagged": 18265,
+    "missed": 34,
+    "false_alarms": 68,
+    "page_shows_the_same": true,
+    "live_and_offline_differ": {
+     "class": 0,
+     "risk": 0,
+     "action": 0,
+     "stopped_by": 0,
+     "because_of": 0,
+     "starts": 0,
+     "why": 0
+    },
+    "classes": {
+     "normal": 1735,
+     "known": 16317,
+     "unknown": 1948
+    },
+    "classes_as_in_t21": true,
+    "flagged_in_t21": 18265,
+    "risks": {
+     "none": 1685,
+     "medium": 89,
+     "low": 50,
+     "high": 18176
+    },
+    "stopped": {
+     "attack": {
+      "flows": 18231,
+      "protected": 26,
+      "stopped": 18202,
+      "by_block": 18200,
+      "by_limit": 2,
+      "share_of_all": 0.998409,
+      "share_of_unprotected": 0.999835
+     },
+     "benign": {
+      "flows": 1769,
+      "protected": 1370,
+      "stopped": 44,
+      "by_block": 0,
+      "by_limit": 44,
+      "share_of_all": 0.024873,
+      "share_of_unprotected": 0.110276
+     }
+    },
+    "stopped_in_t21": {
+     "attack": {
+      "flows": 18231,
+      "protected": 26,
+      "stopped": 18202,
+      "by_block": 18200,
+      "by_limit": 2,
+      "share_of_all": 0.998409,
+      "share_of_unprotected": 0.999835
+     },
+     "benign": {
+      "flows": 1769,
+      "protected": 1370,
+      "stopped": 44,
+      "by_block": 0,
+      "by_limit": 44,
+      "share_of_all": 0.024873,
+      "share_of_unprotected": 0.110276
+     }
+    },
+    "delay_seconds": {
+     "median": 1.356,
+     "largest": 3.288
+    },
+    "warm_up_flows": 2000
+   },
+   "part_2": {
+    "flows_counted": 195421,
+    "flows_earlier": 195421,
+    "compared_with_offline": {
+     "windows": 60,
+     "windows_expected": 60,
+     "targets_and_windows_live": 34594,
+     "targets_and_windows_offline": 34594,
+     "only_live": 0,
+     "only_offline": 0,
+     "different_flows": 0,
+     "different_packets": 0,
+     "sources_live": 68051,
+     "sources_offline": 68051,
+     "same_sources_and_their_counts": true,
+     "alerts_live": 36,
+     "alerts_offline": 36,
+     "same_alerts": true,
+     "marked_live": 357,
+     "marked_offline": 357,
+     "same_marked_sources": true,
+     "same_number_needed": true,
+     "alerts_by_address": {
+      "172.31.69.25": 36
+     },
+     "identical": true
+    },
+    "compared_with": "two_stage_live_http",
+    "all_of_this_as_earlier": true,
+    "first_alert": {
+     "first_attack_flow": "10:13:54",
+     "first_alert_window": "10:14:00 to 10:14:10",
+     "signal": "flows",
+     "raised_at_replay_clock": "10:14:16",
+     "seconds_from_first_attack_flow_to_alert": 22.7,
+     "of_which": {
+      "until_the_first_attack_flow_ends": 0.0,
+      "until_the_alerted_window_closes": 16.0,
+      "waiting_for_late_flows": 5,
+      "until_spark_has_the_result": 1.7
+     }
+    },
+    "first_alert_earlier": {
+     "first_attack_flow": "10:13:54",
+     "first_alert_window": "10:14:00 to 10:14:10",
+     "signal": "flows",
+     "raised_at_replay_clock": "10:14:16",
+     "seconds_from_first_attack_flow_to_alert": 22.64,
+     "of_which": {
+      "until_the_first_attack_flow_ends": 0.0,
+      "until_the_alerted_window_closes": 16.0,
+      "waiting_for_late_flows": 5,
+      "until_spark_has_the_result": 1.64
+     }
+    }
+   },
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": false
+   }
+  },
+  "ctrl_c_start": {
+   "at": "19:08:00",
+   "before": {
+    "demo_containers": [],
+    "kafka_runs": false
+   },
+   "exit_code": 0,
+   "seconds_to_stop": 3.8,
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": false
+   }
+  },
+  "ctrl_c_replay": {
+   "at": "19:08:21",
+   "before": {
+    "demo_containers": [],
+    "kafka_runs": true
+   },
+   "seconds_to_page_1": 97.2,
+   "exit_code": 0,
+   "seconds_to_stop": 2.0,
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": true
+   }
+  },
+  "ctrl_c_part_2": {
+   "at": "19:10:54",
+   "before": {
+    "demo_containers": [],
+    "kafka_runs": true
+   },
+   "seconds_to_page": 30.6,
+   "exit_code": 0,
+   "seconds_to_stop": 1.6,
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": true
+   }
+  },
+  "part_3": {
+   "at": "19:15:54",
+   "before": {
+    "demo_containers": [],
+    "kafka_runs": true
+   },
+   "seconds_to_page": 31.6,
+   "peak_memory_gib": {
+    "ddos-demo-replay-3": 0.08,
+    "ddos-demo-alert": 1.28,
+    "kafka-1": 0.61,
+    "together": 1.81
+   },
+   "exit_code": 0,
+   "folder": "data/demo/20270101-191600",
+   "seconds": {
+    "command_to_checks_passed": 4.7,
+    "command_to_kafka_ready": 7.5,
+    "command_to_page_3_ready": 31.4,
+    "enter_to_replay_3": 0.0
+   },
+   "ended": "normal",
+   "part": {
+    "flows_counted": 53245,
+    "flows_earlier": 123586,
+    "compared_with_offline": {
+     "windows": 27,
+     "windows_expected": 27,
+     "targets_and_windows_live": 14288,
+     "targets_and_windows_offline": 14288,
+     "only_live": 0,
+     "only_offline": 0,
+     "different_flows": 0,
+     "different_packets": 0,
+     "sources_live": 26521,
+     "sources_offline": 26521,
+     "same_sources_and_their_counts": true,
+     "alerts_live": 7,
+     "alerts_offline": 7,
+     "same_alerts": true,
+     "marked_live": 19,
+     "marked_offline": 19,
+     "same_marked_sources": true,
+     "same_number_needed": true,
+     "alerts_by_address": {
+      "172.31.69.25": 7
+     },
+     "identical": true
+    },
+    "compared_with": "two_stage_live_udp",
+    "all_of_this_as_earlier": false,
+    "first_alert": {
+     "first_attack_flow": "13:14:17",
+     "first_alert_window": "13:16:10 to 13:16:20",
+     "signal": "packets",
+     "raised_at_replay_clock": "13:16:27",
+     "seconds_from_first_attack_flow_to_alert": 130.01,
+     "of_which": {
+      "until_the_first_attack_flow_ends": 120.0,
+      "until_the_alerted_window_closes": 3.0,
+      "waiting_for_late_flows": 5,
+      "until_spark_has_the_result": 2.01
+     }
+    },
+    "first_alert_earlier": {
+     "first_attack_flow": "13:14:17",
+     "first_alert_window": "13:16:10 to 13:16:20",
+     "signal": "packets",
+     "raised_at_replay_clock": "13:16:27",
+     "seconds_from_first_attack_flow_to_alert": 130.32,
+     "of_which": {
+      "until_the_first_attack_flow_ends": 120.0,
+      "until_the_alerted_window_closes": 3.0,
+      "waiting_for_late_flows": 5,
+      "until_spark_has_the_result": 2.32
+     }
+    }
+   },
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": true
+   }
+  },
+  "old": {
+   "at": "19:21:13",
+   "before": {
+    "demo_containers": [],
+    "kafka_runs": true
+   },
+   "seconds_to_page": 23.1,
+   "peak_memory_gib": {
+    "ddos-demo-replay-old": 0.08,
+    "ddos-demo-alert": 1.9,
+    "kafka-1": 0.61,
+    "together": 2.55
+   },
+   "exit_code": 0,
+   "folder": "data/demo/20270101-192117",
+   "seconds": {
+    "command_to_checks_passed": 3.5,
+    "command_to_kafka_ready": 4.9,
+    "command_to_page_old_ready": 22.8,
+    "enter_to_replay_old": 0.0
+   },
+   "ended": "normal",
+   "part": {
+    "flows_counted": 72081,
+    "flows_earlier": 72081,
+    "compared_with_offline": {
+     "windows_compared": 24,
+     "address_windows_live": 13813,
+     "address_windows_offline": 13813,
+     "first_window_left_out": false,
+     "only_live": 0,
+     "only_offline": 0,
+     "different_counts": 0,
+     "alerts_live": 12,
+     "alerts_offline": 12,
+     "same_alerts": true,
+     "first_alert_window_live": "10:14:00",
+     "first_alert_window_offline": "10:14:00",
+     "alerted_addresses": [
+      "172.31.69.25"
+     ],
+     "attack_windows": 13,
+     "attack_windows_caught_live": 12,
+     "false_alarms_live": 0,
+     "identical": true
+    },
+    "compared_with": "live_alert_demo",
+    "all_of_this_as_earlier": true,
+    "first_alert": {
+     "address": "172.31.69.25",
+     "flows": 1445,
+     "limit": 683.0,
+     "window": "10:14:00 to 10:14:10",
+     "first_attack_flow_data_time": "10:13:54",
+     "raised_at_replay_clock": "10:14:16",
+     "raised_at_wall_clock_utc": "13:53:57",
+     "data_seconds_from_first_attack_to_window_end": 16.0,
+     "wall_seconds_from_first_attack_to_alert": 22.4
+    },
+    "first_alert_earlier": {
+     "address": "172.31.69.25",
+     "flows": 1445,
+     "limit": 683.0,
+     "window": "10:14:00 to 10:14:10",
+     "first_attack_flow_data_time": "10:13:54",
+     "raised_at_replay_clock": "10:14:16",
+     "raised_at_wall_clock_utc": "06:34:57",
+     "data_seconds_from_first_attack_to_window_end": 16.0,
+     "wall_seconds_from_first_attack_to_alert": 22.97
+    }
+   },
+   "left": {
+    "demo_containers": [],
+    "kafka_runs": true
+   }
+  }
+ }
+}

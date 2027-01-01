@@ -46,9 +46,9 @@ th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, t
 <section class="tiles" aria-label="Totals so far">
   <div class="card"><div class="muted">Flows per second</div><div class="value" id="rate">–</div><div class="muted" id="scored"></div></div>
   <div class="card"><div class="muted">Flagged as attack</div><div class="value" id="share">–</div><div class="muted" id="truth"></div></div>
-  <div class="card"><div class="muted">Typical delay (median)</div><div class="value" id="latency">–</div><div class="muted" id="worst"></div></div>
-  <div class="card"><div class="muted">Missed attacks (called normal)</div><div class="value" id="missed">–</div><div class="muted" id="ofattacks"></div></div>
-  <div class="card"><div class="muted">False alarms (normal flows flagged)</div><div class="value" id="alarms">–</div><div class="muted" id="ofbenign"></div></div>
+  <div class="card"><div class="muted">Typical delay</div><div class="value" id="latency">–</div><div class="muted" id="worst"></div></div>
+  <div class="card"><div class="muted">Missed attacks</div><div class="value" id="missed">–</div><div class="muted" id="ofattacks"></div></div>
+  <div class="card"><div class="muted">False alarms</div><div class="value" id="alarms">–</div><div class="muted" id="ofbenign"></div></div>
 </section>
 <p class="muted">Missed attacks and false alarms can be counted only because the recorded flows carry labels.
   The flagged share reflects this sample, where the share of benign flows is far higher than in the full dataset or a real network.</p>
@@ -165,9 +165,9 @@ function show(s) {
   put("share", has ? (100 * s.flagged / s.scored).toFixed(1) + "%" : "–");
   put("truth", has ? (100 * s.attacks / s.scored).toFixed(1) + "% are attacks by label" : "");
   put("latency", has ? s.latency_median.toFixed(2) + " s" : "–");
-  put("worst", has ? "to get a verdict; longest " + s.latency_max.toFixed(2) + " s" : "");
-  put("missed", has ? whole(s.missed) : "–"); put("ofattacks", has ? "of " + whole(s.attacks) + " attack flows" : "");
-  put("alarms", has ? whole(s.false_alarms) : "–"); put("ofbenign", has ? "of " + whole(benign) + " benign flows" : "");
+  put("worst", has ? "per verdict, longest " + s.latency_max.toFixed(1) + " s" : "");
+  put("missed", has ? whole(s.missed) : "–"); put("ofattacks", has ? "of " + whole(s.attacks) + " attack flows, called normal" : "");
+  put("alarms", has ? whole(s.false_alarms) : "–"); put("ofbenign", has ? "of " + whole(benign) + " normal flows, flagged" : "");
   put("ratenote", `Average of the last ${s.window} seconds`);
   put("listed", !has ? "" : s.blocked_total > s.blocked.length ? `(top ${s.blocked.length} of ${s.blocked_total} addresses)` : `(${s.blocked_total})`);
   rows("blocked", s.blocked.length ? s.blocked.map(b => [b.ip, whole(b.flagged), whole(b.false_alarms)]) : [["None yet", "", ""]]);

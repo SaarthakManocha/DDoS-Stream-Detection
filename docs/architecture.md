@@ -65,7 +65,9 @@ Spark does one count: flows and packets per window, target and source, append mo
 sum to targets, then relatives(), alerts() and second_stage() of two_stage.py, the functions of the offline runs. One definition of the rule.
 The live job learns b, c and m from the calm part only. It never holds later traffic or a label. The labels' first attack time is used only to state the delay.
 A flow is sent at its end, because its packet count is not known before. For long flows that is the largest part of the delay.
-The comparison uses the tables that were made before the live version existed. demo.py does not know this detector.
+The comparison uses the tables that were made before the live version existed.
+**What the page shows (T31).** The rule compares (now + c) / (b + c) with a limit. Nobody can check that by looking, so the page shows plain counts: normal is b, the limit is the same rule solved for "now",
+and "times above normal" is now divided by b. A unit test checks that the page's limit and the rule agree for every kind of address. The exact rule stands at the bottom of the page.
 
 ## Models
 Core: Logistic Regression, Random Forest, XGBoost.
@@ -117,8 +119,9 @@ src/fast_test.py (Windows) -> for every run: two new topics, one of two scorers,
 - **At least once.** Spark's Kafka writer can repeat a batch after a crash. The flow ID tells repeats apart, as in T14.
 - **What a batch is** comes from Spark's own record of its sizes; batches run one after another, so the end of the first one is the n-th result in time.
 
-## One command (T19)
-demo.py (Windows, standard library) -> checks -> Kafka -> scorer on port 8050 and its replay, loaded and waiting -> Enter -> part 2's counter on port 8051 and its replay -> Enter.
+## One command (T19, T31)
+demo.py (Windows, standard library) -> checks -> Kafka -> scorer on port 8050 and its replay, loaded and waiting -> Enter -> the two-stage detector on port 8051 and its replay -> Enter.
+- **Parts.** Part 2 is the HTTP flood, `--part 3` the UDP flood from 13:13:30 to 13:18:00, `--part old` the counting rule of T16. Parts 3 and old run only when asked for, so that the plain command stays short.
 - **What is ours.** Every container gets the label ddos-demo, and only labelled ones are removed. Kafka is stopped only if the demo started it; data/demo/kafka.json says so and outlives a crash.
 - **Crash or still running?** A file lock tells. Windows frees it when the process ends, however it ends, so a second start after a crash is allowed and one beside a running demo is not.
 - **Warm-up.** The scorer first sends itself 10 batches of 200 flows and waits for each. Java compiles the code it runs often, so the first batches are slow. These flows never reach the totals or the rules,

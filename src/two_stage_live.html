@@ -139,7 +139,8 @@ function show(s) {
   $("alertbox").classList.toggle("on", !!a); $("alertbox").classList.toggle("now", !!f && f.alert);
   put("alert", !a ? "No flood so far" : f.alert ? `▲ Flood on ${a.address}` : `▲ Flood on ${a.address}, below the limit in the newest 10 seconds`);
   put("about", !s.latest ? "Waiting for the first full 10 seconds." : !a ? `${whole(s.latest.targets)} addresses are watched. Shown here: ${f.address}, the one nearest to its limit at the moment. It can change every 10 seconds.` :
-    `This one address gets far too many ${unit}. ${a.windows} ${a.windows === 1 ? "window" : "windows"} of 10 seconds above the limit so far.` + (a.others.length ? ` Also flagged: ${a.others.join(", ")}.` : ""));
+    (f.alert ? `This one address gets far too many ${unit}. ` : `This address got far too many ${unit} before. The flood can still go on: a flow is counted only when it ends. `) +
+    `${a.windows} ${a.windows === 1 ? "window" : "windows"} of 10 seconds above the limit so far.` + (a.others.length ? ` Also flagged: ${a.others.join(", ")}.` : ""));
   put("normal", f ? whole(f.usual) : "–"); put("normalnote", f ? `${unit} in 10 s, in calm hours` : "");
   put("now", f ? whole(f.now) : "–"); put("nownote", f ? `${unit}, ${s.latest.from} to ${s.latest.to}` : "");
   put("times", ratio === null ? "–" : ratio >= 10 ? "×" + whole(ratio) : "×" + ratio.toFixed(1));
