@@ -143,3 +143,13 @@ And stage 2 stopped while up to c_F = 684 flows were still left, so it missed 38
   "better than the learned rivals" is no for that reason alone. The rule stays; the answer for each rival is given beside it.
 - The learned rivals still get all three signals, S too. Percentiles of scores use linear interpolation.
 - The BOUN window that does not count (point 4) is left out for the victim only. An alert for another address in it is false. The hours stay the same.
+
+## The parts, the window length and the live version (T30), written on 1 January 2027 before any of it was run
+The test result stands (44 of 50 and 24 of 24). Nothing about the detector changes, there is no version 3, and nothing below is a new test: both new networks have been seen.
+
+1. **Parts:** F alone; P alone; F, P and S; without b (b = 0); without c (c = 1); without stage 2 (every flow of an alerted target is flagged). m_x is learned again in the same way for each, margin 0.75.
+   On 20-02 (10 and 60 s), CIC-IDS2017 and BOUN. Without b means b = 0 everywhere: in the relative level, in the highest calm level and in stage 2, which then marks every source, up to the limit of 1,000.
+   S alone, named in the first plan, is dropped. If a part does better than the whole on a network, it stays an explanation.
+2. **Window length:** 5, 10, 20, 30 and 60 s, same margin, on 20-02 only. No window length is chosen from it.
+3. **Live version** on Kafka and Spark: recorded flows of 20-02 at real speed, 10:10 to 10:20 (HTTP flood) and 13:10 to 13:20 (UDP flood). Each flow is sent at its end, as way B dates it. The rule is imported, not written again.
+   Done when every F and P, every alert and every marked source equals the offline tables made before the test.
