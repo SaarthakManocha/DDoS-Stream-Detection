@@ -1,0 +1,2207 @@
+{
+ "command": "python src/detector_parts.py parts",
+ "date": "2027-01-01",
+ "status": "explanation after the test, not a new test; the detector and its verdicts do not change",
+ "setting": {
+  "signals": [
+   "F",
+   "P"
+  ],
+  "margin": 0.75,
+  "in_a_row": 1
+ },
+ "variants": {
+  "full": {},
+  "flows_only": {
+   "signals": [
+    "F"
+   ]
+  },
+  "packets_only": {
+   "signals": [
+    "P"
+   ]
+  },
+  "with_sources": {
+   "signals": [
+    "F",
+    "P",
+    "S"
+   ]
+  },
+  "without_b": {
+   "own": false
+  },
+  "without_c": {
+   "network": false
+  },
+  "without_stage_2": {
+   "stage_2": false
+  }
+ },
+ "data": {
+  "20-02": {
+   "full": {
+    "attacks": {
+     "http_flood": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9973544973544973,
+      "decides": true,
+      "seconds_to_first_alert": 16.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 123.0
+     }
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09737625101433595,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.269444444444444,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 427,
+     "caught": 426,
+     "share": 0.9976580796252927
+    },
+    "limits": {
+     "F": 0.8634130657124975,
+     "P": 3.4791950628539365
+    },
+    "needed_at_the_victim": {
+     "F": 564.0654105843789,
+     "P": 15722.866541099407
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 99986,
+     "fn": 14,
+     "fp": 12,
+     "tn": 396051,
+     "balanced_accuracy": 0.9999148508949334,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 99847
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 2
+     }
+    }
+   },
+   "flows_only": {
+    "attacks": {
+     "http_flood": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9973544973544973,
+      "decides": true,
+      "seconds_to_first_alert": 16.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     }
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.269444444444444,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 427,
+     "caught": 377,
+     "share": 0.882903981264637
+    },
+    "limits": {
+     "F": 0.8634130657124975
+    },
+    "needed_at_the_victim": {
+     "F": 564.0654105843789
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 99847,
+     "fn": 153,
+     "fp": 2,
+     "tn": 396061,
+     "balanced_accuracy": 0.9992324751491555,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 99847
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 0
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 2
+     }
+    }
+   },
+   "packets_only": {
+    "attacks": {
+     "http_flood": {
+      "windows": 378,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 123.0
+     }
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09737625101433595,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.269444444444444,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 427,
+     "caught": 49,
+     "share": 0.11475409836065574
+    },
+    "limits": {
+     "P": 3.4791950628539365
+    },
+    "needed_at_the_victim": {
+     "P": 15722.866541099407
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 139,
+     "fn": 99861,
+     "fp": 10,
+     "tn": 396053,
+     "balanced_accuracy": 0.5006823757457778,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 0
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 0
+     }
+    }
+   },
+   "with_sources": {
+    "attacks": {
+     "http_flood": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9973544973544973,
+      "decides": true,
+      "seconds_to_first_alert": 16.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 123.0
+     }
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09737625101433595,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.269444444444444,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 427,
+     "caught": 426,
+     "share": 0.9976580796252927
+    },
+    "limits": {
+     "F": 0.8634130657124975,
+     "P": 3.4791950628539365,
+     "S": 1.3331070147485313
+    },
+    "needed_at_the_victim": {
+     "F": 564.0654105843789,
+     "P": 15722.866541099407,
+     "S": 111.4001723287484
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 99986,
+     "fn": 14,
+     "fp": 12,
+     "tn": 396051,
+     "balanced_accuracy": 0.9999148508949334,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 99847
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 2
+     }
+    }
+   },
+   "without_b": {
+    "attacks": {
+     "http_flood": {
+      "windows": 378,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 123.0
+     }
+    },
+    "false_alarms": 2,
+    "false_alarms_per_hour": 0.1947525020286719,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.269444444444444,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 427,
+     "caught": 49,
+     "share": 0.11475409836065574
+    },
+    "limits": {
+     "F": 2.7640241995924164,
+     "P": 3.6748607109303846
+    },
+    "needed_at_the_victim": {
+     "F": 3962.332596925413,
+     "P": 18037.650078058134
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 139,
+     "fn": 99861,
+     "fp": 13,
+     "tn": 396050,
+     "balanced_accuracy": 0.5006785884695112,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 0
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 2
+     }
+    }
+   },
+   "without_c": {
+    "attacks": {
+     "http_flood": {
+      "windows": 378,
+      "caught": 378,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 6.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 123.0
+     }
+    },
+    "false_alarms": 280,
+    "false_alarms_per_hour": 27.265350284014065,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.269444444444444,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 427,
+     "caught": 427,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 4.334962500721156,
+     "P": 13.888271800172221
+    },
+    "needed_at_the_victim": {
+     "F": 59.54454189826745,
+     "P": 242607.70655767975
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 99999,
+     "fn": 1,
+     "fp": 788,
+     "tn": 395275,
+     "balanced_accuracy": 0.9990002087672921,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 99860
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 2
+     }
+    }
+   },
+   "without_stage_2": {
+    "attacks": {
+     "http_flood": {
+      "windows": 378,
+      "caught": 377,
+      "share": 0.9973544973544973,
+      "decides": true,
+      "seconds_to_first_alert": 16.0
+     },
+     "udp_flood": {
+      "windows": 49,
+      "caught": 49,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 123.0
+     }
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09737625101433595,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.269444444444444,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 427,
+     "caught": 426,
+     "share": 0.9976580796252927
+    },
+    "limits": {
+     "F": 0.8634130657124975,
+     "P": 3.4791950628539365
+    },
+    "needed_at_the_victim": {
+     "F": 564.0654105843789,
+     "P": 15722.866541099407
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 99987,
+     "fn": 13,
+     "fp": 25,
+     "tn": 396038,
+     "balanced_accuracy": 0.9999034393644446,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 99848
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 15
+     }
+    }
+   }
+  },
+  "20-02_60s": {
+   "full": {
+    "attacks": {
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375,
+      "decides": true,
+      "seconds_to_first_alert": 66.0
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 163.0
+     }
+    },
+    "false_alarms": 4,
+    "false_alarms_per_hour": 0.3889789303079417,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.283333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 78,
+     "caught": 77,
+     "share": 0.9871794871794872
+    },
+    "limits": {
+     "F": 0.8935948991323632,
+     "P": 2.2165054497127303
+    },
+    "needed_at_the_victim": {
+     "F": 522.0907774239386,
+     "P": 18757.496644716663
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 99987,
+     "fn": 13,
+     "fp": 192,
+     "tn": 395871,
+     "balanced_accuracy": 0.9996926143189342,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 99848
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 1
+     }
+    }
+   },
+   "flows_only": {
+    "attacks": {
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375,
+      "decides": true,
+      "seconds_to_first_alert": 66.0
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     }
+    },
+    "false_alarms": 3,
+    "false_alarms_per_hour": 0.29173419773095627,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.283333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 78,
+     "caught": 63,
+     "share": 0.8076923076923077
+    },
+    "limits": {
+     "F": 0.8935948991323632
+    },
+    "needed_at_the_victim": {
+     "F": 522.0907774239386
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 99848,
+     "fn": 152,
+     "fp": 181,
+     "tn": 395882,
+     "balanced_accuracy": 0.9990115009985785,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 99848
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 0
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 1
+     }
+    }
+   },
+   "packets_only": {
+    "attacks": {
+     "http_flood": {
+      "windows": 64,
+      "caught": 61,
+      "share": 0.953125,
+      "decides": true,
+      "seconds_to_first_alert": 126.0
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 163.0
+     }
+    },
+    "false_alarms": 1,
+    "false_alarms_per_hour": 0.09724473257698542,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.283333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 78,
+     "caught": 75,
+     "share": 0.9615384615384616
+    },
+    "limits": {
+     "P": 2.2165054497127303
+    },
+    "needed_at_the_victim": {
+     "P": 18757.496644716663
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 97939,
+     "fn": 2061,
+     "fp": 12,
+     "tn": 396051,
+     "balanced_accuracy": 0.9896798508949334,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 97800
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 1
+     }
+    }
+   },
+   "with_sources": {
+    "attacks": {
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375,
+      "decides": true,
+      "seconds_to_first_alert": 66.0
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 163.0
+     }
+    },
+    "false_alarms": 4,
+    "false_alarms_per_hour": 0.3889789303079417,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.283333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 78,
+     "caught": 77,
+     "share": 0.9871794871794872
+    },
+    "limits": {
+     "F": 0.8935948991323632,
+     "P": 2.2165054497127303,
+     "S": 0.968809527491534
+    },
+    "needed_at_the_victim": {
+     "F": 522.0907774239386,
+     "P": 18757.496644716663,
+     "S": 179.5257262785907
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 99987,
+     "fn": 13,
+     "fp": 192,
+     "tn": 395871,
+     "balanced_accuracy": 0.9996926143189342,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 99848
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 1
+     }
+    }
+   },
+   "without_b": {
+    "attacks": {
+     "http_flood": {
+      "windows": 64,
+      "caught": 61,
+      "share": 0.953125,
+      "decides": true,
+      "seconds_to_first_alert": 126.0
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 163.0
+     }
+    },
+    "false_alarms": 2,
+    "false_alarms_per_hour": 0.19448946515397084,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.283333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 78,
+     "caught": 75,
+     "share": 0.9615384615384616
+    },
+    "limits": {
+     "F": 4.714333885260849,
+     "P": 2.326845388950117
+    },
+    "needed_at_the_victim": {
+     "F": 14933.80091658876,
+     "P": 20493.329336440096
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 97939,
+     "fn": 2061,
+     "fp": 28,
+     "tn": 396035,
+     "balanced_accuracy": 0.9896596520881779,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 97800
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 16
+     }
+    }
+   },
+   "without_c": {
+    "attacks": {
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375,
+      "decides": true,
+      "seconds_to_first_alert": 66.0
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 163.0
+     }
+    },
+    "false_alarms": 58,
+    "false_alarms_per_hour": 5.640194489465154,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.283333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 78,
+     "caught": 77,
+     "share": 0.9871794871794872
+    },
+    "limits": {
+     "F": 6.107552004618084,
+     "P": 13.837960008003025
+    },
+    "needed_at_the_victim": {
+     "F": 616.8234142152087,
+     "P": 483230.2157825302
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 99987,
+     "fn": 13,
+     "fp": 715,
+     "tn": 395348,
+     "balanced_accuracy": 0.9990323658231139,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 99848
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 1
+     }
+    }
+   },
+   "without_stage_2": {
+    "attacks": {
+     "http_flood": {
+      "windows": 64,
+      "caught": 63,
+      "share": 0.984375,
+      "decides": true,
+      "seconds_to_first_alert": 66.0
+     },
+     "udp_flood": {
+      "windows": 14,
+      "caught": 14,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 163.0
+     }
+    },
+    "false_alarms": 4,
+    "false_alarms_per_hour": 0.3889789303079417,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.283333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 78,
+     "caught": 77,
+     "share": 0.9871794871794872
+    },
+    "limits": {
+     "F": 0.8935948991323632,
+     "P": 2.2165054497127303
+    },
+    "needed_at_the_victim": {
+     "F": 522.0907774239386,
+     "P": 18757.496644716663
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 99987,
+     "fn": 13,
+     "fp": 207,
+     "tn": 395856,
+     "balanced_accuracy": 0.9996736779376009,
+     "caught_by_attack": {
+      "http_flood": {
+       "flows": 99861,
+       "caught": 99848
+      },
+      "udp_flood": {
+       "flows": 139,
+       "caught": 139
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 33,
+      "flagged": 16
+     }
+    }
+   }
+  },
+  "ids2017": {
+   "full": {
+    "attacks": {
+     "ddos": {
+      "windows": 21,
+      "caught": 21,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "goldeneye": {
+      "windows": 8,
+      "caught": 5,
+      "share": 0.625,
+      "decides": true,
+      "seconds_to_first_alert": 120.0
+     },
+     "hulk": {
+      "windows": 21,
+      "caught": 18,
+      "share": 0.8571428571428571,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowhttptest": {
+      "windows": 19,
+      "caught": 3,
+      "share": 0.15789473684210525,
+      "decides": false,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowloris": {
+      "windows": 27,
+      "caught": 0,
+      "share": 0.0,
+      "decides": false,
+      "seconds_to_first_alert": null
+     }
+    },
+    "false_alarms": 21,
+    "false_alarms_per_hour": 2.0930232558139537,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.033333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 50,
+     "caught": 44,
+     "share": 0.88
+    },
+    "limits": {
+     "F": 1.3401866521471295,
+     "P": 3.8573530122848068
+    },
+    "needed_at_the_victim": {
+     "F": 925.9031062972099,
+     "P": 36682.3701756313
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 370299,
+     "fn": 10389,
+     "fp": 30820,
+     "tn": 506929,
+     "balanced_accuracy": 0.9576984756924243,
+     "caught_by_attack": {
+      "ddos": {
+       "flows": 128027,
+       "caught": 128027
+      },
+      "goldeneye": {
+       "flows": 10293,
+       "caught": 8494
+      },
+      "hulk": {
+       "flows": 231073,
+       "caught": 230726
+      },
+      "slowhttptest": {
+       "flows": 5499,
+       "caught": 3052
+      },
+      "slowloris": {
+       "flows": 5796,
+       "caught": 0
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 6018,
+      "flagged": 0
+     }
+    }
+   },
+   "flows_only": {
+    "attacks": {
+     "ddos": {
+      "windows": 21,
+      "caught": 21,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "goldeneye": {
+      "windows": 8,
+      "caught": 5,
+      "share": 0.625,
+      "decides": true,
+      "seconds_to_first_alert": 120.0
+     },
+     "hulk": {
+      "windows": 21,
+      "caught": 18,
+      "share": 0.8571428571428571,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowhttptest": {
+      "windows": 19,
+      "caught": 3,
+      "share": 0.15789473684210525,
+      "decides": false,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowloris": {
+      "windows": 27,
+      "caught": 0,
+      "share": 0.0,
+      "decides": false,
+      "seconds_to_first_alert": null
+     }
+    },
+    "false_alarms": 19,
+    "false_alarms_per_hour": 1.893687707641196,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.033333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 50,
+     "caught": 44,
+     "share": 0.88
+    },
+    "limits": {
+     "F": 1.3401866521471295
+    },
+    "needed_at_the_victim": {
+     "F": 925.9031062972099
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 370299,
+     "fn": 10389,
+     "fp": 30814,
+     "tn": 506935,
+     "balanced_accuracy": 0.9577040545033565,
+     "caught_by_attack": {
+      "ddos": {
+       "flows": 128027,
+       "caught": 128027
+      },
+      "goldeneye": {
+       "flows": 10293,
+       "caught": 8494
+      },
+      "hulk": {
+       "flows": 231073,
+       "caught": 230726
+      },
+      "slowhttptest": {
+       "flows": 5499,
+       "caught": 3052
+      },
+      "slowloris": {
+       "flows": 5796,
+       "caught": 0
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 6018,
+      "flagged": 0
+     }
+    }
+   },
+   "packets_only": {
+    "attacks": {
+     "ddos": {
+      "windows": 21,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     },
+     "goldeneye": {
+      "windows": 8,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     },
+     "hulk": {
+      "windows": 21,
+      "caught": 17,
+      "share": 0.8095238095238095,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowhttptest": {
+      "windows": 19,
+      "caught": 0,
+      "share": 0.0,
+      "decides": false,
+      "seconds_to_first_alert": null
+     },
+     "slowloris": {
+      "windows": 27,
+      "caught": 0,
+      "share": 0.0,
+      "decides": false,
+      "seconds_to_first_alert": null
+     }
+    },
+    "false_alarms": 2,
+    "false_alarms_per_hour": 0.19933554817275748,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.033333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 50,
+     "caught": 17,
+     "share": 0.34
+    },
+    "limits": {
+     "P": 3.8573530122848068
+    },
+    "needed_at_the_victim": {
+     "P": 36682.3701756313
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 221331,
+     "fn": 159357,
+     "fp": 6,
+     "tn": 537743,
+     "balanced_accuracy": 0.7906931035746434,
+     "caught_by_attack": {
+      "ddos": {
+       "flows": 128027,
+       "caught": 0
+      },
+      "goldeneye": {
+       "flows": 10293,
+       "caught": 0
+      },
+      "hulk": {
+       "flows": 231073,
+       "caught": 221331
+      },
+      "slowhttptest": {
+       "flows": 5499,
+       "caught": 0
+      },
+      "slowloris": {
+       "flows": 5796,
+       "caught": 0
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 6018,
+      "flagged": 0
+     }
+    }
+   },
+   "with_sources": {
+    "attacks": {
+     "ddos": {
+      "windows": 21,
+      "caught": 21,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "goldeneye": {
+      "windows": 8,
+      "caught": 5,
+      "share": 0.625,
+      "decides": true,
+      "seconds_to_first_alert": 120.0
+     },
+     "hulk": {
+      "windows": 21,
+      "caught": 18,
+      "share": 0.8571428571428571,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowhttptest": {
+      "windows": 19,
+      "caught": 3,
+      "share": 0.15789473684210525,
+      "decides": false,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowloris": {
+      "windows": 27,
+      "caught": 0,
+      "share": 0.0,
+      "decides": false,
+      "seconds_to_first_alert": null
+     }
+    },
+    "false_alarms": 21,
+    "false_alarms_per_hour": 2.0930232558139537,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.033333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 50,
+     "caught": 44,
+     "share": 0.88
+    },
+    "limits": {
+     "F": 1.3401866521471295,
+     "P": 3.8573530122848068,
+     "S": 1.338975563227782
+    },
+    "needed_at_the_victim": {
+     "F": 925.9031062972099,
+     "P": 36682.3701756313,
+     "S": 116.13956894186339
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 370299,
+     "fn": 10389,
+     "fp": 30820,
+     "tn": 506929,
+     "balanced_accuracy": 0.9576984756924243,
+     "caught_by_attack": {
+      "ddos": {
+       "flows": 128027,
+       "caught": 128027
+      },
+      "goldeneye": {
+       "flows": 10293,
+       "caught": 8494
+      },
+      "hulk": {
+       "flows": 231073,
+       "caught": 230726
+      },
+      "slowhttptest": {
+       "flows": 5499,
+       "caught": 3052
+      },
+      "slowloris": {
+       "flows": 5796,
+       "caught": 0
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 6018,
+      "flagged": 0
+     }
+    }
+   },
+   "without_b": {
+    "attacks": {
+     "ddos": {
+      "windows": 21,
+      "caught": 20,
+      "share": 0.9523809523809523,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "goldeneye": {
+      "windows": 8,
+      "caught": 2,
+      "share": 0.25,
+      "decides": true,
+      "seconds_to_first_alert": 240.0
+     },
+     "hulk": {
+      "windows": 21,
+      "caught": 18,
+      "share": 0.8571428571428571,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowhttptest": {
+      "windows": 19,
+      "caught": 0,
+      "share": 0.0,
+      "decides": false,
+      "seconds_to_first_alert": null
+     },
+     "slowloris": {
+      "windows": 27,
+      "caught": 0,
+      "share": 0.0,
+      "decides": false,
+      "seconds_to_first_alert": null
+     }
+    },
+    "false_alarms": 16,
+    "false_alarms_per_hour": 1.5946843853820598,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.033333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 50,
+     "caught": 40,
+     "share": 0.8
+    },
+    "limits": {
+     "F": 2.1645800733005607,
+     "P": 3.8573530122848068
+    },
+    "needed_at_the_victim": {
+     "F": 1961.5422357519928,
+     "P": 31320.864464165017
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 361470,
+     "fn": 19218,
+     "fp": 6541,
+     "tn": 531208,
+     "balanced_accuracy": 0.9686770239292458,
+     "caught_by_attack": {
+      "ddos": {
+       "flows": 128027,
+       "caught": 126679
+      },
+      "goldeneye": {
+       "flows": 10293,
+       "caught": 4065
+      },
+      "hulk": {
+       "flows": 231073,
+       "caught": 230726
+      },
+      "slowhttptest": {
+       "flows": 5499,
+       "caught": 0
+      },
+      "slowloris": {
+       "flows": 5796,
+       "caught": 0
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 6018,
+      "flagged": 402
+     }
+    }
+   },
+   "without_c": {
+    "attacks": {
+     "ddos": {
+      "windows": 21,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     },
+     "goldeneye": {
+      "windows": 8,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     },
+     "hulk": {
+      "windows": 21,
+      "caught": 10,
+      "share": 0.47619047619047616,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowhttptest": {
+      "windows": 19,
+      "caught": 0,
+      "share": 0.0,
+      "decides": false,
+      "seconds_to_first_alert": null
+     },
+     "slowloris": {
+      "windows": 27,
+      "caught": 0,
+      "share": 0.0,
+      "decides": false,
+      "seconds_to_first_alert": null
+     }
+    },
+    "false_alarms": 21,
+    "false_alarms_per_hour": 2.0930232558139537,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.033333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 50,
+     "caught": 10,
+     "share": 0.2
+    },
+    "limits": {
+     "F": 8.904818109052105,
+     "P": 14.90212636534252
+    },
+    "needed_at_the_victim": {
+     "F": 12461.084874060058,
+     "P": 11357094.723371183
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 145054,
+     "fn": 235634,
+     "fp": 31313,
+     "tn": 506436,
+     "balanced_accuracy": 0.6614007083678906,
+     "caught_by_attack": {
+      "ddos": {
+       "flows": 128027,
+       "caught": 3
+      },
+      "goldeneye": {
+       "flows": 10293,
+       "caught": 0
+      },
+      "hulk": {
+       "flows": 231073,
+       "caught": 145051
+      },
+      "slowhttptest": {
+       "flows": 5499,
+       "caught": 0
+      },
+      "slowloris": {
+       "flows": 5796,
+       "caught": 0
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 6018,
+      "flagged": 0
+     }
+    }
+   },
+   "without_stage_2": {
+    "attacks": {
+     "ddos": {
+      "windows": 21,
+      "caught": 21,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "goldeneye": {
+      "windows": 8,
+      "caught": 5,
+      "share": 0.625,
+      "decides": true,
+      "seconds_to_first_alert": 120.0
+     },
+     "hulk": {
+      "windows": 21,
+      "caught": 18,
+      "share": 0.8571428571428571,
+      "decides": true,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowhttptest": {
+      "windows": 19,
+      "caught": 3,
+      "share": 0.15789473684210525,
+      "decides": false,
+      "seconds_to_first_alert": 60.0
+     },
+     "slowloris": {
+      "windows": 27,
+      "caught": 0,
+      "share": 0.0,
+      "decides": false,
+      "seconds_to_first_alert": null
+     }
+    },
+    "false_alarms": 21,
+    "false_alarms_per_hour": 2.0930232558139537,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 10.033333333333333,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 50,
+     "caught": 44,
+     "share": 0.88
+    },
+    "limits": {
+     "F": 1.3401866521471295,
+     "P": 3.8573530122848068
+    },
+    "needed_at_the_victim": {
+     "F": 925.9031062972099,
+     "P": 36682.3701756313
+    },
+    "alerts_with_too_many_sources": 0,
+    "flows": {
+     "tp": 370299,
+     "fn": 10389,
+     "fp": 31270,
+     "tn": 506479,
+     "balanced_accuracy": 0.9572800648725064,
+     "caught_by_attack": {
+      "ddos": {
+       "flows": 128027,
+       "caught": 128027
+      },
+      "goldeneye": {
+       "flows": 10293,
+       "caught": 8494
+      },
+      "hulk": {
+       "flows": 231073,
+       "caught": 230726
+      },
+      "slowhttptest": {
+       "flows": 5499,
+       "caught": 3052
+      },
+      "slowloris": {
+       "flows": 5796,
+       "caught": 0
+      }
+     },
+     "benign_to_the_victim": {
+      "flows": 6018,
+      "flagged": 450
+     }
+    }
+   }
+  },
+  "boun_tcp": {
+   "full": {
+    "attacks": {
+     "tcp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.775009999999995
+     },
+     "tcp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.824918999999994
+     },
+     "tcp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 10.025405999999975
+     },
+     "tcp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.890188000000023
+     }
+    },
+    "false_alarms": 2,
+    "false_alarms_per_hour": 17.5609756097561,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 1.5488593080742568,
+     "P": 1.2918182686388635
+    },
+    "needed_at_the_victim": {
+     "F": 219.5515608054908,
+     "P": 12224.209625404048
+    },
+    "alerts_with_too_many_sources": 12
+   },
+   "flows_only": {
+    "attacks": {
+     "tcp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.775009999999995
+     },
+     "tcp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.824918999999994
+     },
+     "tcp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 10.025405999999975
+     },
+     "tcp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.890188000000023
+     }
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 1.5488593080742568
+    },
+    "needed_at_the_victim": {
+     "F": 219.5515608054908
+    },
+    "alerts_with_too_many_sources": 12
+   },
+   "packets_only": {
+    "attacks": {
+     "tcp_1000": {
+      "windows": 3,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     },
+     "tcp_1500": {
+      "windows": 3,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     },
+     "tcp_2000": {
+      "windows": 3,
+      "caught": 2,
+      "share": 0.6666666666666666,
+      "decides": true,
+      "seconds_to_first_alert": 10.025405999999975
+     },
+     "tcp_2500": {
+      "windows": 3,
+      "caught": 2,
+      "share": 0.6666666666666666,
+      "decides": true,
+      "seconds_to_first_alert": 9.890188000000023
+     }
+    },
+    "false_alarms": 2,
+    "false_alarms_per_hour": 17.5609756097561,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 4,
+     "share": 0.3333333333333333
+    },
+    "limits": {
+     "P": 1.2918182686388635
+    },
+    "needed_at_the_victim": {
+     "P": 12224.209625404048
+    },
+    "alerts_with_too_many_sources": 4
+   },
+   "with_sources": {
+    "attacks": {
+     "tcp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.775009999999995
+     },
+     "tcp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.824918999999994
+     },
+     "tcp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 10.025405999999975
+     },
+     "tcp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.890188000000023
+     }
+    },
+    "false_alarms": 2,
+    "false_alarms_per_hour": 17.5609756097561,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 1.5488593080742568,
+     "P": 1.2918182686388635,
+     "S": 1.4150332077414705
+    },
+    "needed_at_the_victim": {
+     "F": 219.5515608054908,
+     "P": 12224.209625404048,
+     "S": 133.33269873864398
+    },
+    "alerts_with_too_many_sources": 12
+   },
+   "without_b": {
+    "attacks": {
+     "tcp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.775009999999995
+     },
+     "tcp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.824918999999994
+     },
+     "tcp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 10.025405999999975
+     },
+     "tcp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.890188000000023
+     }
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 2.1071317031744763,
+     "P": 2.311683528271155
+    },
+    "needed_at_the_victim": {
+     "F": 377.15723916025587,
+     "P": 33461.43919862402
+    },
+    "alerts_with_too_many_sources": 12
+   },
+   "without_c": {
+    "attacks": {
+     "tcp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.775009999999995
+     },
+     "tcp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.824918999999994
+     },
+     "tcp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 10.025405999999975
+     },
+     "tcp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.890188000000023
+     }
+    },
+    "false_alarms": 16,
+    "false_alarms_per_hour": 140.4878048780488,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 6.241853096329675,
+     "P": 11.887631598235428
+    },
+    "needed_at_the_victim": {
+     "F": 74.68067737283431,
+     "P": 3788.0792471332384
+    },
+    "alerts_with_too_many_sources": 12
+   },
+   "without_stage_2": {
+    "attacks": {
+     "tcp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.775009999999995
+     },
+     "tcp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.824918999999994
+     },
+     "tcp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 10.025405999999975
+     },
+     "tcp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.890188000000023
+     }
+    },
+    "false_alarms": 2,
+    "false_alarms_per_hour": 17.5609756097561,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 1.5488593080742568,
+     "P": 1.2918182686388635
+    },
+    "needed_at_the_victim": {
+     "F": 219.5515608054908,
+     "P": 12224.209625404048
+    },
+    "alerts_with_too_many_sources": 12
+   }
+  },
+  "boun_udp": {
+   "full": {
+    "attacks": {
+     "udp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.128917999999999
+     },
+     "udp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.057589000000007
+     },
+     "udp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.405256000000008
+     },
+     "udp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 8.986060000000009
+     }
+    },
+    "false_alarms": 5,
+    "false_alarms_per_hour": 43.90243902439025,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 1.125203993239427,
+     "P": 1.448940761492617
+    },
+    "needed_at_the_victim": {
+     "F": 139.2993489182851,
+     "P": 18309.902820410134
+    },
+    "alerts_with_too_many_sources": 12
+   },
+   "flows_only": {
+    "attacks": {
+     "udp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.128917999999999
+     },
+     "udp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.057589000000007
+     },
+     "udp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.405256000000008
+     },
+     "udp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 8.986060000000009
+     }
+    },
+    "false_alarms": 5,
+    "false_alarms_per_hour": 43.90243902439025,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 1.125203993239427
+    },
+    "needed_at_the_victim": {
+     "F": 139.2993489182851
+    },
+    "alerts_with_too_many_sources": 12
+   },
+   "packets_only": {
+    "attacks": {
+     "udp_1000": {
+      "windows": 3,
+      "caught": 0,
+      "share": 0.0,
+      "decides": true,
+      "seconds_to_first_alert": null
+     },
+     "udp_1500": {
+      "windows": 3,
+      "caught": 2,
+      "share": 0.6666666666666666,
+      "decides": true,
+      "seconds_to_first_alert": 9.057589000000007
+     },
+     "udp_2000": {
+      "windows": 3,
+      "caught": 2,
+      "share": 0.6666666666666666,
+      "decides": true,
+      "seconds_to_first_alert": 9.405256000000008
+     },
+     "udp_2500": {
+      "windows": 3,
+      "caught": 2,
+      "share": 0.6666666666666666,
+      "decides": true,
+      "seconds_to_first_alert": 8.986060000000009
+     }
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 6,
+     "share": 0.5
+    },
+    "limits": {
+     "P": 1.448940761492617
+    },
+    "needed_at_the_victim": {
+     "P": 18309.902820410134
+    },
+    "alerts_with_too_many_sources": 6
+   },
+   "with_sources": {
+    "attacks": {
+     "udp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.128917999999999
+     },
+     "udp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.057589000000007
+     },
+     "udp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.405256000000008
+     },
+     "udp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 8.986060000000009
+     }
+    },
+    "false_alarms": 6,
+    "false_alarms_per_hour": 52.6829268292683,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 1.125203993239427,
+     "P": 1.448940761492617,
+     "S": 1.0227854997664734
+    },
+    "needed_at_the_victim": {
+     "F": 139.2993489182851,
+     "P": 18309.902820410134,
+     "S": 86.58979549618167
+    },
+    "alerts_with_too_many_sources": 12
+   },
+   "without_b": {
+    "attacks": {
+     "udp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.128917999999999
+     },
+     "udp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.057589000000007
+     },
+     "udp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.405256000000008
+     },
+     "udp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 8.986060000000009
+     }
+    },
+    "false_alarms": 0,
+    "false_alarms_per_hour": 0.0,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 1.977093515572351,
+     "P": 2.05316092678406
+    },
+    "needed_at_the_victim": {
+     "F": 346.32413726647417,
+     "P": 33338.898428997636
+    },
+    "alerts_with_too_many_sources": 12
+   },
+   "without_c": {
+    "attacks": {
+     "udp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.128917999999999
+     },
+     "udp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.057589000000007
+     },
+     "udp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.405256000000008
+     },
+     "udp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 8.986060000000009
+     }
+    },
+    "false_alarms": 83,
+    "false_alarms_per_hour": 728.780487804878,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 5.334962500721156,
+     "P": 12.361485943240922
+    },
+    "needed_at_the_victim": {
+     "F": 39.3630279321783,
+     "P": 5261.3297666577455
+    },
+    "alerts_with_too_many_sources": 12
+   },
+   "without_stage_2": {
+    "attacks": {
+     "udp_1000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.128917999999999
+     },
+     "udp_1500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.057589000000007
+     },
+     "udp_2000": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 9.405256000000008
+     },
+     "udp_2500": {
+      "windows": 3,
+      "caught": 3,
+      "share": 1.0,
+      "decides": true,
+      "seconds_to_first_alert": 8.986060000000009
+     }
+    },
+    "false_alarms": 5,
+    "false_alarms_per_hour": 43.90243902439025,
+    "false_alarms_on_the_victim": 0,
+    "scored_hours": 0.11388888888888889,
+    "alerts_not_counted": 0,
+    "floods": {
+     "windows": 12,
+     "caught": 12,
+     "share": 1.0
+    },
+    "limits": {
+     "F": 1.125203993239427,
+     "P": 1.448940761492617
+    },
+    "needed_at_the_victim": {
+     "F": 139.2993489182851,
+     "P": 18309.902820410134
+    },
+    "alerts_with_too_many_sources": 12
+   }
+  }
+ }
+}

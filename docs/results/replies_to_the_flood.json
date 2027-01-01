@@ -1,0 +1,90 @@
+{
+ "command": "python src/check_replies.py",
+ "date": "2027-01-01",
+ "status": "found after the test, an explanation; the published numbers stay 21 and 26",
+ "two_stage": {
+  "false_alarms": 21,
+  "for_the_attacker_during_the_friday_flood": 19,
+  "others": 2,
+  "other_alerts": [
+   [
+    "05 Jul 09:08",
+    "23.15.4.16",
+    3
+   ],
+   [
+    "05 Jul 09:12",
+    "165.254.0.106",
+    3
+   ]
+  ]
+ },
+ "counting_flows": {
+  "false_alarms": 26,
+  "for_the_attacker_during_the_friday_flood": 19,
+  "others": 7,
+  "other_alerts": [
+   [
+    "05 Jul 09:23",
+    "192.168.10.3",
+    1192
+   ],
+   [
+    "05 Jul 11:49",
+    "192.168.10.3",
+    1097
+   ],
+   [
+    "05 Jul 14:30",
+    "192.168.10.3",
+    1909
+   ],
+   [
+    "05 Jul 14:31",
+    "192.168.10.3",
+    2109
+   ],
+   [
+    "05 Jul 15:14",
+    "162.208.22.34",
+    617
+   ],
+   [
+    "05 Jul 15:14",
+    "192.168.10.3",
+    1179
+   ],
+   [
+    "07 Jul 16:13",
+    "192.168.10.3",
+    1198
+   ]
+  ]
+ },
+ "same_windows_for_both_methods": true,
+ "all_flows_to_the_attacker_in_these_windows": 30817,
+ "answers_in_the_whole_file": {
+  "flows": 31343,
+  "labelled_benign": 31340,
+  "to_a_port_of_a_ddos_flow": 31149,
+  "to_a_port_of_a_ddos_flow_of_the_same_or_the_minute_before": 25057,
+  "share_of_all_client_ports_used_then": 0.12130341670648469,
+  "different_ports": 20144,
+  "share_of_all_client_ports_used_by_ddos_flows": 0.7036210317460317
+ },
+ "answers_in_these_windows": {
+  "flows": 30817,
+  "labelled_benign": 30814,
+  "to_a_port_of_a_ddos_flow": 30627,
+  "to_a_port_of_a_ddos_flow_of_the_same_or_the_minute_before": 24664,
+  "share_of_all_client_ports_used_then": 0.12239732322328019,
+  "different_ports": 19904,
+  "share_of_all_client_ports_used_by_ddos_flows": 0.7036210317460317
+ },
+ "missed_flood_windows": {
+  "windows": 6,
+  "attack_flows": 2146,
+  "all_flood_flows": 369390,
+  "share": 0.00580957795284117
+ }
+}

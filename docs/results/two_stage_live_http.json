@@ -1,0 +1,72 @@
+{
+ "command": "python src/two_stage_live.py --flood http --report docs/results/two_stage_live_http.json",
+ "date": "2027-01-01",
+ "status": "development day 20-02, replayed",
+ "flood": "http",
+ "seed": null,
+ "watermark_seconds": 5,
+ "trigger": "1 second",
+ "setting": {
+  "signals": [
+   "F",
+   "P"
+  ],
+  "margin": 0.75,
+  "in_a_row": 1
+ },
+ "replay": {
+  "from": "10:10:00",
+  "to": "10:20:00",
+  "speed": 1.0,
+  "flows_sent": 195421,
+  "largest_send_delay_s": 0.066
+ },
+ "flows_counted": 195421,
+ "first_alert": {
+  "first_attack_flow": "10:13:54",
+  "first_alert_window": "10:14:00 to 10:14:10",
+  "signal": "flows",
+  "raised_at_replay_clock": "10:14:16",
+  "seconds_from_first_attack_flow_to_alert": 22.64,
+  "of_which": {
+   "until_the_first_attack_flow_ends": 0.0,
+   "until_the_alerted_window_closes": 16.0,
+   "waiting_for_late_flows": 5,
+   "until_spark_has_the_result": 1.64
+  }
+ },
+ "window_end_to_result_s": {
+  "median": 6.72,
+  "largest": 8.5
+ },
+ "spark": {
+  "batches_with_flows": 588,
+  "batch_seconds_median": 0.31,
+  "batch_seconds_largest": 6.88,
+  "flows_dropped_as_late": 0
+ },
+ "compared_with_offline": {
+  "windows": 60,
+  "windows_expected": 60,
+  "targets_and_windows_live": 34594,
+  "targets_and_windows_offline": 34594,
+  "only_live": 0,
+  "only_offline": 0,
+  "different_flows": 0,
+  "different_packets": 0,
+  "sources_live": 68051,
+  "sources_offline": 68051,
+  "same_sources_and_their_counts": true,
+  "alerts_live": 36,
+  "alerts_offline": 36,
+  "same_alerts": true,
+  "marked_live": 357,
+  "marked_offline": 357,
+  "same_marked_sources": true,
+  "same_number_needed": true,
+  "alerts_by_address": {
+   "172.31.69.25": 36
+  },
+  "identical": true
+ }
+}

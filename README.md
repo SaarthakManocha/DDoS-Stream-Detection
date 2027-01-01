@@ -217,6 +217,7 @@ The commands for every other experiment are in the [full log](docs/results-log.m
 | `src/crash_test.py`, `src/speed_test.py`, `src/fast_test.py` | Crash, throughput and scorer speed tests |
 | `src/search_detector.py`, `src/local_cutoff.py`, `src/watch_packets.py`, `src/context_features.py` | The improvement experiments |
 | `src/two_stage.py`, `docs/detector-plan.md` | A two-stage detector for new networks, its rules, and the single test on them |
+| `src/detector_parts.py`, `src/two_stage_live.py` | What its parts contribute, and the same detector live |
 | `tests/` | Unit tests and a generator for made-up data |
 | `docs/results-log.md` | Every experiment in detail, all commands, and a description of every script |
 | `docs/results/`, `docs/figures/` | Reports written by the scripts, and charts |

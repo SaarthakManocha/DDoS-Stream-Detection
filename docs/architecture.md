@@ -59,6 +59,14 @@ Append mode with a 5-second watermark: Spark gives out each window once, when it
 A stream closes a window only when later data arrives, so the replay ends with one marker message whose own window is never counted.
 It is separate from the scorer: other dataset, other topic, no model. Both pages use port 8050, so run one at a time.
 
+## Two-stage detector, live (T30)
+src/two_stage_replay.py --prepare (raw 20-02 file: two stretches; calm part of the offline table) -> src/two_stage_replay.py -> Kafka topic "two_stage" -> src/two_stage_live.py -> two_stage_live.html.
+Spark does one count: flows and packets per window, target and source, append mode, 5-second watermark. Append mode gives out a window whole, in one batch, so the rest is a plain function per window:
+sum to targets, then relatives(), alerts() and second_stage() of two_stage.py, the functions of the offline runs. One definition of the rule.
+The live job learns b, c and m from the calm part only. It never holds later traffic or a label. The labels' first attack time is used only to state the delay.
+A flow is sent at its end, because its packet count is not known before. For long flows that is the largest part of the delay.
+The comparison uses the tables that were made before the live version existed. demo.py does not know this detector.
+
 ## Models
 Core: Logistic Regression, Random Forest, XGBoost.
 XGBoost 3.0.5 (CPU build, `xgboost.spark`) sits in the same Spark pipeline as the other two: same cleaning, features,

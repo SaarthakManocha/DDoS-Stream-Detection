@@ -6,7 +6,7 @@ A Kafka and Spark pipeline that classifies network flows as benign or DDoS attac
 first offline and then as a live stream. Built for the sixth-semester Big Data
 Analytics course at CBIT Hyderabad by Saarthak Manocha.
 
-> **Status, 31 December 2026:** both days of the real dataset, 70.4 million flows, are
+> **Status, 1 January 2027:** both days of the real dataset, 70.4 million flows, are
 > cleaned and sampled. Three models are tested on the day they were trained on and
 > on the second, unseen day. Attack recall stays high on the unseen day, but false alarms
 > rise; XGBoost, the newest model, misses the fewest attacks and raises the most false alarms
@@ -33,7 +33,8 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > Counting packets as well as flows per target catches that UDP flood completely, but raises over 1,100 false alarms instead of 37, so it stays out of the live page (one day, a repair on a known case).
 > A scorer whose Spark tasks write the results themselves is 1.4 times as fast with 4 threads, but only together with bigger batches, and slower with one thread. The demo keeps the old way.
 > Showing two models how much traffic a flow's target gets helps them on the other network, but only a little: they stay far behind simple counting without a model (a repair on a known case).
-> A detector of our own was frozen and then tested once on two more networks: it works on one (24 of 24 flood windows, 7 false alarms against 78 for counting flows) and fails on the other by one window (44 of 50, 88% instead of 90%). By the rule fixed before, it is not better than counting flows (preliminary).
+> A detector of our own was frozen and then tested once on two more networks: it works on one (24 of 24 flood windows, 7 false alarms against 78 for counting flows) and fails on the other by one window (44 of 50, 88% instead of 90%). By the rule fixed before, it is not better than counting flows.
+> Taken apart, its packet count adds nothing on those two networks; flows alone do as well. It now also runs live with exactly the offline answers, 23 seconds after the start of one flood and 130 after the start of another (preliminary).
 > See the [task list](tasks.md).
 
 ## The problem
@@ -102,7 +103,8 @@ generates or sends attack traffic.
 | Phase 2: packets as well as flows per target | Done on real data: catches the missed UDP flood, but with over 1,100 false alarms instead of 37; a repair on a known case |
 | Phase 2: a faster way out of the scorer | Measured on real data: 1.4 times as fast with 4 threads and bigger batches, slower with one thread |
 | Phase 2: traffic per target as extra columns for the models | Done on real data: helps a little on the other network, but far behind counting without a model; a repair on a known case |
-| A two-stage detector for new networks | Tested once on two new networks, preliminary: works on BOUN, fails on CIC-IDS2017 by one window; not better than counting flows by the rule fixed before |
+| A two-stage detector for new networks | Tested once on two new networks, reviewed: works on BOUN, fails on CIC-IDS2017 by one window; not better than counting flows by the rule fixed before |
+| The two-stage detector: its parts, window length, live version | Done on real data, preliminary: packets add nothing on the two new networks; live answers equal the offline ones |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -847,7 +849,95 @@ Flow only gives exactly the earlier numbers, and limits and false alarms of both
 
 Report: [context features](results/context_features.json).
 
-## The two-stage detector on two networks it had never seen (T29, preliminary, 31 December 2026)
+## The two-stage detector: its parts, the window length, and live (T30, preliminary, 1 January 2027)
+
+**Packets add nothing on the two new networks.** Flows alone catch the same 44 of 50 and 24 of 24 flood windows, with 19 and 5 false alarms instead of 21 and 7. Packets matter only for the UDP flood of 20-02, the day on which the detector was designed.
+The live version gives exactly the offline answers, but for that UDP flood the alert comes 130 seconds after the start.
+
+Nothing about the detector changed: tag `detector-frozen-2`, margin 0.75. Both new networks had been seen by then, so the tables explain the test and are no new test. The rules are in the [plan](detector-plan.md), committed before the first run.
+
+### What each part contributes
+Each part's highest calm level was learned again in the same way.
+
+| Variant | 20-02, 10 s: HTTP, of 378 | UDP, of 49 | False alarms | 20-02, 60 s: HTTP, of 64 | UDP, of 14 | False alarms | CIC-IDS2017, of 50 | False alarms | BOUN, of 24 | False alarms |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **The detector** | 377 | 49 | 1 | 63 | 14 | 4 | 44 | 21 | 24 | 7 |
+| Flows only | 377 | **0** | 0 | 63 | **0** | 3 | 44 | 19 | 24 | 5 |
+| Packets only | **0** | 49 | 1 | 61 | 14 | 1 | **17** | 2 | **10** | 2 |
+| Flows, packets and sources | 377 | 49 | 1 | 63 | 14 | 4 | 44 | 21 | 24 | 8 |
+| Without the target's own level (b = 0) | **0** | 49 | 2 | 61 | 14 | 2 | 40 | 16 | 24 | 0 |
+| Without the network's level (c = 1) | 378 | 49 | **280** | 63 | 14 | **58** | **10** | 21 | 24 | **99** |
+| Without stage 2 | 377 | 49 | 1 | 63 | 14 | 4 | 44 | 21 | 24 | 7 |
+
+Per flow. BOUN has no flows with labels. 20-02 has only 33 normal flows to the victim, CIC-IDS2017 has 6,018.
+
+| Variant | 20-02, 10 s: missed | False | of them to the victim | 20-02, 60 s: missed | False | to the victim | CIC-IDS2017: missed | False | to the victim |
+|---|---|---|---|---|---|---|---|---|---|
+| **The detector** | 14 | 12 | 2 | 13 | 192 | 1 | 10,389 | 30,820 | 0 |
+| Flows only | 153 | 2 | 2 | 152 | 181 | 1 | 10,389 | 30,814 | 0 |
+| Packets only | 99,861 | 10 | 0 | 2,061 | 12 | 1 | 159,357 | 6 | 0 |
+| Flows, packets and sources | 14 | 12 | 2 | 13 | 192 | 1 | 10,389 | 30,820 | 0 |
+| Without b | 99,861 | 13 | 2 | 2,061 | 28 | 16 | 19,218 | 6,541 | 402 |
+| Without c | 1 | 788 | 2 | 13 | 715 | 1 | 235,634 | 31,313 | 0 |
+| Without stage 2 | 13 | 25 | 15 | 13 | 207 | 16 | 10,389 | 31,270 | 450 |
+
+- **Flows do the work, packets cover one case.** The UDP flood of 20-02 has few flows and very many packets, and only packets see it. No flood on the new networks is of that kind, so the gain from packets is shown on the development day only.
+- **The network's level c is the part that matters everywhere.** Without it a quiet address needs only a few flows to look unusual. False alarms rise on 20-02 and BOUN, and on CIC-IDS2017 the limit at the victim rises from 926 to 12,461 flows a minute, so 40 of 50 windows are lost.
+- **The target's own level b is a mixed case.** On 20-02 with 10-second windows the whole HTTP flood is lost without it, because the limit is then set by the busiest server: 3,962 flows instead of 564. On CIC-IDS2017 four more windows are lost. On BOUN the detector would have been better without b: same windows, no false alarms. Its level there comes from 80 seconds.
+- **Sources as a third signal** change nothing but one more false alarm on BOUN.
+- **Stage 2** cannot change a window. It spares 450 normal flows to the victim on CIC-IDS2017, where one address sends all attacks, and 13 of 33 on 20-02. On BOUN it names nobody.
+- No variant reaches the 45 windows that CIC-IDS2017 needed.
+
+### What the window length costs
+20-02 only, same margin. No length is chosen from this.
+
+| Window | HTTP flood | UDP flood | False alarms | per hour | Seconds to the first alert: HTTP | UDP | Flows a second needed at the victim |
+|---|---|---|---|---|---|---|---|
+| 5 s | 566 of 756 (75%) | 91 of 91 | 3 | 0.3 | 96 | 123 | 82 |
+| 10 s | 377 of 378 | 49 of 49 | 1 | 0.1 | 16 | 123 | 56 |
+| 20 s | 188 of 190 | 28 of 28 | 1 | 0.1 | 26 | 123 | 43 |
+| 30 s | 126 of 127 | 21 of 21 | 1 | 0.1 | 36 | 133 | 33 |
+| 60 s | 63 of 64 | 14 of 14 | 4 | 0.4 | 66 | 163 | 9 |
+
+- **A shorter window is not faster here.** Short windows vary more, so the limit per second is higher, and 5 seconds misses the weaker first part of the HTTP flood: its first alert comes after 96 seconds instead of 16.
+- From 10 to 60 seconds the floods are caught about equally well, and the alert comes later as the window grows.
+- These times are one sample per flood. They depend on where in a window the flood starts, and they are counted to the end of the window, without the waiting of a live system.
+
+### Live on Kafka and Spark
+Two stretches of 20-02 replayed at recorded speed, each flow sent at its end. Spark counts per window, target and source; limits, alerts and sources come from the same functions as offline.
+
+| Compared with the offline tables | 10:10 to 10:20, HTTP flood | 13:10 to 13:20, UDP flood |
+|---|---|---|
+| Flows sent and counted | 195,421 | 123,586 |
+| Windows | 60 of 60 | 60 of 60 |
+| Flows, packets and sources per target and window | 34,594, all equal | 32,278, all equal |
+| Flows and packets per source | 68,051, all equal | 60,071, all equal |
+| Alerts | 36, the same | 14, the same |
+| Marked sources | 357, the same | 38, the same |
+| Flows dropped as late | 0 | 0 |
+| False alarms | 0 | 0 |
+
+| Seconds from the first attack flow to the alert | HTTP flood | UDP flood |
+|---|---|---|
+| Until the first attack flow ends | 0.0 | **120.0** |
+| Until the alerted window closes | 16.0 | 3.0 |
+| Waiting for late flows (fixed at 5) | 5.0 | 5.0 |
+| Until Spark has the result | 1.6 | 2.3 |
+| **Together** | **22.6** | **130.3** |
+
+- **For the UDP flood nearly all of the delay comes from the flow recorder, not from the window or from Spark.** A flow is known only when it ends, and the first flows of this flood end after 120 seconds. A shorter window or a faster computer would not help. Counting packets as they pass would.
+- For the HTTP flood 21 of the 22.6 seconds are the window and the fixed wait.
+- The margin is thin at the start of the HTTP flood: its first 80 seconds bring about 740 flows a window, where 564 are needed.
+- Recorded start times are whole seconds, so each delay can be off by up to a second. One run per flood.
+- Both stretches are from the development day, so this shows that the stream works, not that the detector does.
+- The live page shows the target, how many times above normal it is, the limit, the marked sources and a simulated response. "Normal" is b + c, not the target's own traffic alone.
+
+No figure: the tables say it all.
+
+Commands: `python src/detector_parts.py parts`, `count`, `lengths`, `python src/two_stage_live.py --flood http` and `--flood udp`, all on 1 January 2027. Nothing is random, so there is no seed.
+Reports: [parts](results/detector_parts.json), [window lengths](results/window_lengths.json), live [HTTP](results/two_stage_live_http.json), [UDP](results/two_stage_live_udp.json).
+
+## The two-stage detector on two networks it had never seen (T29, reviewed 31 December 2026)
 
 **The detector works on one of the two new networks and fails on the other by one window. It is not better than counting flows by the rule fixed before the test.** It was run once, after the tag `detector-frozen-2`, and the result file was committed before it was interpreted.
 
@@ -913,18 +1003,43 @@ Rivals with seeds: medians of 5.
 ### What held
 - Far fewer false alarms on BOUN than counting flows: 7 against 78, with the same windows caught. The normal level came from only 80 seconds.
 - On CIC-IDS2017 stage 2 flagged none of the 6,018 normal flows to the attacked server; counting flows flagged 474. That is easy there: all attacks arrive from one address. Its false alarms still flag 30,820 normal flows to other addresses.
-- The three models trained on 01-12 do not work on this third network either: balanced accuracy 0.44 to 0.50.
+- The three models trained on 01-12 do not work on this third network either: balanced accuracy 0.451 (XGBoost), 0.442 (Random Forest) and 0.502 (Logistic Regression), at or below guessing. It is the second new network with the same answer.
 
 ### Limits
 - 44 of 50 has a 95% range of 75% to 97%, so the 90% line lies inside it. The verdict stays no.
+- The six missed windows hold 2,146 of the 369,390 flood flows (0.6%). That stands beside the 88%, not in its place: the rule counts windows.
 - CIC-IDS2017 has one victim, one attacking address and three floods; BOUN has one victim and 14 minutes of test time. Its false alarms per hour (18 and 44) are projected from 7 minutes each.
 - The setting was chosen on one day of one network.
 
 First alert: at the end of the first or second minute on CIC-IDS2017 (times there are known to the minute only), 9 to 10 seconds after the start on BOUN.
 
+### Found after the test: most false alarms on CIC-IDS2017 are the server's own answers
+An explanation, not a correction. **The published numbers stay 21 and 26, and every verdict is the same without these alarms, because the missed windows decide.**
+
+| False alarms | Two-stage detector | Counting flows |
+|---|---|---|
+| For 172.16.0.1, the attackers' translated address, during the Friday flood | 19 | 19, the same minutes |
+| All others | 2 | 7 |
+| **Total, as published** | **21** | **26** |
+
+172.16.0.1 is the attacker, so an alert for it as a target looks wrong. In the raw Friday file the traffic is the web server answering the flood:
+
+| Flows from port 80 of 192.168.10.50 to 172.16.0.1 | Whole file | In the 19 minutes |
+|---|---|---|
+| All | 31,343 | 30,817 |
+| Labelled BENIGN | 31,340 | 30,814 |
+| To a port that the attacker used in a flow labelled DDoS | 31,149 (99%) | 30,627 (99%) |
+| The same, in that minute or the one before | 25,057 (80%) | 24,664 (80%) |
+
+- The 99% alone proves little: the attacker used 70% of all client ports at some time in that file, so most matches could be chance. The last row is the better evidence: about 12% would match by chance, 80% do.
+- So these flows belong to the attack but carry the label BENIGN, the same kind of label error as on 21-02. They are also nearly all of the "falsely flagged flows" of this network: 30,814 of 30,820.
+- A detector that looks only at where traffic goes cannot tell an attacker who receives many answers from a victim. In use it would point at the right address for the wrong reason.
+
+Command: `python src/check_replies.py`, 1 January 2027, no seed. Report: [answers to the flood](results/replies_to_the_flood.json).
+
 Report: [test](results/two_stage_test_v2.json), with 95% ranges and every seed.
 
-## The two-stage detector, version 2: development on 20-02 (preliminary, 31 December 2026)
+## The two-stage detector, version 2: development on 20-02 (reviewed 31 December 2026)
 
 **Still the development day, so still no proof.** After the review of version 1 its margins got a finer list, stage 2 now stops at the target's own usual level, and the rivals were set on this day too.
 Rules and reasons: "Version 2" in the [plan](detector-plan.md), pushed before the code was changed. Every choice was made with the results on 20-02 in view. State: tag `detector-frozen-2`.
@@ -1301,6 +1416,15 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    This is version 2 and takes about 15 minutes. For version 1 check out the tag `detector-frozen` first.
    The test on CIC-IDS2017 and BOUN is `src/two_stage.py test`. It refuses to run without the tag `detector-frozen-2` and while its report exists.
 
+   What its parts contribute, the window lengths, and the check of its false alarms (the saved tables of the test are needed):
+
+   ```
+   docker compose run --rm --no-deps spark python src/detector_parts.py parts
+   docker compose run --rm --no-deps spark python src/detector_parts.py count
+   docker compose run --rm --no-deps spark python src/detector_parts.py lengths
+   docker compose run --rm --no-deps spark python src/check_replies.py
+   ```
+
    The paper's own experiment, its figures and the system configuration (the last line runs on Windows):
 
    ```
@@ -1404,6 +1528,22 @@ You need Docker Desktop, about 40 GB of free disk space, and the dataset.
    It replays 10:12 to 10:16 in 4 minutes; the alert appears after about 2 minutes and 17 seconds. For the full test add
    `--start 10:10 --end 10:20`. Start `live_alert.py` again before each replay.
 
+6. Run the two-stage detector live. This needs the tables of `src/two_stage.py count`. Same page address, so stop the alert of step 5 first:
+
+   ```
+   docker compose up -d --wait kafka
+   docker compose run --rm --no-deps spark python src/two_stage_replay.py --prepare
+   docker compose run --rm -p 127.0.0.1:8050:8050 spark python src/two_stage_live.py --flood http
+   ```
+
+   The second line is needed once. Wait for `READY`, then in a second terminal:
+
+   ```
+   docker compose run --rm spark python src/two_stage_replay.py --flood http
+   ```
+
+   It takes 10 minutes; the alert appears after about 4 minutes and 17 seconds. `--flood udp` in both commands replays the other flood. `--speed 10` is a quick check, but then the delays mean nothing.
+
 **No dataset?** The unit tests use small made-up rows:
 
 ```
@@ -1437,6 +1577,10 @@ docker compose run --rm spark python -m unittest discover -s tests
 | `src/speed_figures.py` | Draws the two charts of the speed test |
 | `src/context_features.py` | Phase 2: counts the traffic per target on the raw files, gives it to two models as extra columns, and compares them with counting alone |
 | `src/two_stage.py` | The two-stage detector and its rivals: readers, all settings, development day, and the single test run |
+| `src/detector_parts.py` | The detector with one part taken out at a time, and with five window lengths |
+| `src/check_replies.py` | What the false alarms on CIC-IDS2017 are, from the raw file |
+| `src/two_stage_live.py`, `src/two_stage_live.html` | The detector on the stream, its page, and the comparison with the offline run |
+| `src/two_stage_replay.py` | Takes two stretches of 20-02 out of the raw file and sends them to Kafka, each flow at its end |
 | `src/fast_test.py` | Phase 2: times four ways of getting the results out of Spark, their delay and a crash. Runs on Windows |
 | `src/fast_score.py` | Its parts inside the container: the scorer whose tasks write the results, a reader, the evaluation and the chart |
 | `src/system_config.py` | Writes the machine and software versions to docs/system-config.md |
