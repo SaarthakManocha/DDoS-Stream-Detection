@@ -1,5 +1,6 @@
 """Run: docker compose run --rm --no-deps spark python -m unittest discover -s tests -p "test_demo.py" """
 import os
+import re
 import socket
 import sys
 import tempfile
@@ -64,11 +65,18 @@ class Page(unittest.TestCase):
         s = totals.snapshot(1.0)
         self.assertEqual((s["warm_up"], s["scored"]), (2000, 0))
 
-    def test_risk_stands_above_the_charts(self):
+    def test_the_first_view_is_one_panel_and_the_rest_waits_behind_tabs(self):
+        for path in (dashboard.PAGE, os.path.join(os.path.dirname(dashboard.PAGE), "two_stage_live.html")):
+            with open(path, encoding="utf-8") as f:
+                page = f.read()
+            tabs, panels = re.findall(r'data-panel="(\w+)"', page), re.findall(r'<section class="sheet[^>]*>', page)
+            self.assertEqual(tabs, [re.search(r'id="(\w+)"', p).group(1) for p in panels])
+            self.assertEqual([" hidden" in p for p in panels], [False] + [True] * (len(panels) - 1))
+            self.assertGreater(page.index("nothing is blocked"), page.rindex("</section>"))  # outside the panels: always on the screen
+            self.assertNotIn("prefers-color-scheme", page)  # the same light look on every laptop and projector
         with open(dashboard.PAGE, encoding="utf-8") as f:
-            page = f.read()
-        self.assertLess(page.index('id="response"'), page.index('id="ratechart"'))
-        self.assertLess(page.index('id="ratechart"'), page.index('id="blocklist"'))
+            tabs = re.findall(r'data-panel="(\w+)"', f.read())
+        self.assertLess(tabs.index("response"), tabs.index("speed"))
 
     def test_a_replayed_flow_never_looks_like_a_warm_up_flow(self):
         self.assertFalse("a1b2c3d4-17".startswith(stream_score.WARM))

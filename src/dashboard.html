@@ -3,85 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live DDoS detection demo</title>
+<title>Live attack detection</title>
 <link rel="icon" href="data:,">
 <style>
-:root { color-scheme: light; --page:#f9f9f9; --card:#fff; --ink:#191919; --muted:#666; --grid:#e7e7e7;
-  --axis:#c2c2c2; --edge:rgba(11,11,11,.10); --series:#257de0; }
-@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#0b0b0b; --card:#191919; --ink:#efefef;
-  --muted:#9c9c9c; --grid:#303030; --axis:#474747; --edge:rgba(255,255,255,.10); --series:#338ced; } }
+/* One fixed light look: a projector shows it well, and the dark mode of Windows does not change it. */
+:root { color-scheme: light; --page:#e4edf1; --sheet:#fff; --ink:#10303f; --muted:#50697a; --grid:#dde7ec; --axis:#9fb5c0;
+  --water:#1a7396; --shallow:#cfe5ee; --calm:#12506b; --bad:#b3261e; --warn:#c8741a; --tab:#d0dfe6; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 system-ui, "Segoe UI", sans-serif; }
-main { max-width: 1160px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
-header { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; justify-content: space-between; }
-h1 { font-size: 24px; margin: 0; } h2 { font-size: 16px; margin: 0; }
-p { margin: 0; } .muted { color: var(--muted); font-size: 14px; }
-#status { font-weight: 600; }
-.card { background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 16px; min-width: 0; }
-.tiles { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.value { font-size: 34px; font-weight: 600; line-height: 1.25; }
-.two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
-svg { display: block; width: 100%; height: 180px; margin-top: 8px; }
-svg text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.read { min-height: 21px; }
-table { border-collapse: collapse; width: 100%; margin: 8px 0; font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); font-size: 15px; }
-th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, td:first-child { text-align: left; }
-#response { display: grid; gap: 16px; } #response[hidden], #blocklist[hidden] { display: none; }
-#response .two { grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); }
-.levels { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin: 12px 0; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
-.low { background: #fab219; } .medium { background: #ec835a; } .high { background: #d03b3b; }
-.scroll { max-height: 260px; overflow: auto; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+h1, h2, .headline, .reading b, .tabs button { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; }
+p { margin: 0; } h2 { font-size: 20px; font-weight: 600; line-height: 1.3; margin: 0; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.top { background: var(--sheet); } .top .wrap { padding-top: 12px; padding-bottom: 12px; display: grid; grid-template-columns: 1fr auto; gap: 0 24px; align-items: baseline; }
+h1 { font-size: 24px; font-weight: 600; margin: 0; } #status { font-weight: 600; } .top .intro { grid-column: 1 / -1; }
+.muted { color: var(--muted); font-size: 15px; max-width: 80ch; }
+.band { background: var(--calm); color: #fff; transition: background .5s; } .band.on { background: var(--bad); }
+.band .wrap { padding-top: 14px; padding-bottom: 14px; min-height: 92px; }
+.headline { font-size: 32px; font-weight: 600; line-height: 1.2; } .band p { font-size: 17px; margin-top: 2px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; }
+.tabs button { font-size: 17px; color: var(--ink); background: var(--tab); border: 0; border-radius: 6px 6px 0 0; padding: 8px 18px; cursor: pointer; }
+.tabs button:hover { background: #bfd3dc; } .tabs button[aria-selected=true] { background: var(--sheet); font-weight: 600; box-shadow: inset 0 4px var(--water); }
+:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
+.mark { display: inline-block; min-width: 22px; margin-left: 8px; padding: 0 6px; border-radius: 11px; background: var(--bad); color: #fff; font-size: 14px; line-height: 22px; text-align: center; }
+.sheet { background: var(--sheet); padding: 20px 24px; margin-bottom: 12px; min-height: 348px; display: grid; gap: 16px; align-content: start; }
+.foot { padding-bottom: 12px; max-width: none; }
+.reading b { display: block; font-size: 40px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; } .reading.over b { color: var(--bad); }
+svg { display: block; width: 100%; } svg text { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.read { min-height: 23px; } .scroll { max-height: 300px; overflow: auto; } .wide { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 4px 10px; font-size: 16px; border-bottom: 1px solid var(--grid); } th { color: var(--muted); font-weight: 400; font-size: 15px; }
+th:first-child, td:first-child, .words td, .words th { text-align: left; } .hit { color: var(--bad); font-weight: 600; }
+.words { max-width: 920px; } .words td { vertical-align: top; padding-top: 7px; padding-bottom: 7px; } .text th, .text td { text-align: left; } .words td:first-child { font-weight: 600; white-space: nowrap; }
+summary { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .band { transition: none; } }
+.split { display: flex; gap: 3px; height: 56px; background: var(--page); } .split div { min-width: 3px; transition: flex-grow .5s; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 32px; margin-top: 8px; } .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; } .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; }
+#response td:last-child, #response th:last-child { text-align: right; }
+@media (max-width: 760px) { .facts { grid-template-columns: 1fr; } .headline { font-size: 25px; } }
 </style>
 </head>
 <body>
-<main>
-<header>
-  <h1>Live DDoS detection demo</h1>
+<header class="top"><div class="wrap">
+  <h1>Live attack detection</h1>
   <p id="status" role="status">Connecting</p>
-  <p style="flex-basis:100%">A trained model looks at every recorded connection (a "flow") as it arrives and says whether it is normal or part of an attack.</p>
-  <p class="muted" style="flex-basis:100%"><strong>Simulated:</strong> recorded flows of the CICDDoS2019 dataset. Nobody is attacked and nothing is blocked. <span id="model"></span> <span id="warm"></span></p>
-</header>
-<section class="tiles" aria-label="Totals so far">
-  <div class="card"><div class="muted">Flows per second</div><div class="value" id="rate">–</div><div class="muted" id="scored"></div></div>
-  <div class="card"><div class="muted">Flagged as attack</div><div class="value" id="share">–</div><div class="muted" id="truth"></div></div>
-  <div class="card"><div class="muted">Typical delay</div><div class="value" id="latency">–</div><div class="muted" id="worst"></div></div>
-  <div class="card"><div class="muted">Missed attacks</div><div class="value" id="missed">–</div><div class="muted" id="ofattacks"></div></div>
-  <div class="card"><div class="muted">False alarms</div><div class="value" id="alarms">–</div><div class="muted" id="ofbenign"></div></div>
-</section>
-<p class="muted">Missed attacks and false alarms can be counted only because the recorded flows carry labels.
-  The flagged share reflects this sample, where the share of benign flows is far higher than in the full dataset or a real network.</p>
-<section id="response" hidden>
-  <div class="card"><h2>Risk and simulated response</h2>
-    <p class="muted">Simulated: nothing is really limited or blocked, and the replayed attacker does not react.
-      Low: allow and watch. Medium: log and pass 1 flow in 10 for 60 s. High: block for 60 s. The victim's own network is protected.</p>
-    <div class="tiles levels">
-      <div><div class="muted">Normal</div><div class="value" id="normal"></div></div>
-      <div><div class="muted">Known attack</div><div class="value" id="known"></div></div>
-      <div><div class="muted">Unknown attack</div><div class="value" id="unknown"></div></div>
-      <div><div class="muted"><span class="dot low"></span>Low risk</div><div class="value" id="low"></div></div>
-      <div><div class="muted"><span class="dot medium"></span>Medium risk</div><div class="value" id="medium"></div></div>
-      <div><div class="muted"><span class="dot high"></span>High risk</div><div class="value" id="high"></div></div>
-    </div>
-    <p id="stopped"></p>
-    <p class="muted">The attack in this dataset comes from one address, so one block stops nearly all of it. An attack from thousands of addresses would not be stopped this easily.
-      These counts take each decision as immediate; in reality flows sent before it was made would pass.</p>
-    <p class="muted">The attack names are often wrong on day 03-11, and Portmap, the only attack type new on that day, is almost always called a known one (netbios).</p></div>
-  <div class="two">
-    <div class="card"><h2>Latest flows</h2>
-      <table><thead><tr><th>Source</th><th>Class</th><th>Risk</th><th>Action (simulated)</th></tr></thead><tbody id="latest"></tbody></table></div>
-    <div class="card"><h2>Flagged sources <span class="muted" id="sourcesnote"></span></h2>
-      <table><thead><tr><th>Source</th><th>Now (simulated)</th><th>Flagged</th><th>False alarms</th><th>Would be stopped</th><th>Of these, benign</th></tr></thead><tbody id="sources"></tbody></table></div>
+  <p class="intro">A trained model looks at every recorded connection (a "flow") as it arrives and says whether it is normal or part of an attack.</p>
+</div></header>
+<section class="band" id="band"><div class="wrap">
+  <div class="headline" id="headline">Waiting for the first flow</div><p id="truth"></p>
+</div></section>
+<main class="wrap">
+<div class="tabs" role="tablist" aria-label="Panels">
+  <button role="tab" id="tab-overview" data-panel="overview" aria-controls="overview" aria-selected="false">Overview</button>
+  <button role="tab" id="tab-response" data-panel="response" aria-controls="response" aria-selected="false">Response</button>
+  <button role="tab" id="tab-sources" data-panel="sources" aria-controls="sources" aria-selected="false">Flagged sources</button>
+  <button role="tab" id="tab-blocklist" data-panel="blocklist" aria-controls="blocklist" aria-selected="false">Block list</button>
+  <button role="tab" id="tab-latest" data-panel="latest" aria-controls="latest" aria-selected="false">Latest flows</button>
+  <button role="tab" id="tab-speed" data-panel="speed" aria-controls="speed" aria-selected="false">Speed</button>
+  <button role="tab" id="tab-data" data-panel="data" aria-controls="data" aria-selected="false">About the data</button>
+</div>
+<section class="sheet" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+  <h2>What the model says</h2>
+  <div><div class="split" id="split" role="img" aria-label="Share of each verdict"></div><div class="key" id="key"></div></div>
+  <h2>How often it is wrong, and how fast it is</h2>
+  <div class="facts">
+    <div class="reading">Missed attacks<b id="missed">–</b><span class="muted" id="ofattacks"></span></div>
+    <div class="reading">False alarms<b id="alarms">–</b><span class="muted" id="ofbenign"></span></div>
+    <div class="reading">Typical delay<b id="latency">–</b><span class="muted">from sending a flow to its verdict</span></div>
   </div>
 </section>
-<section class="two">
-  <div class="card"><h2>Flows scored per second</h2><p class="muted" id="ratenote"></p>
-    <svg id="ratechart" role="img" aria-label="Flows scored per second over time"></svg><p class="muted read" id="rateread"></p></div>
-  <div class="card"><h2>Median latency of each batch, in seconds</h2><p class="muted">From sending a flow to having its prediction</p>
-    <svg id="latchart" role="img" aria-label="Median latency of each batch over time"></svg><p class="muted read" id="latread"></p></div>
+<section class="sheet" id="response" role="tabpanel" aria-labelledby="tab-response" hidden>
+  <h2 id="stopped"></h2>
+  <p class="muted">The attack in this dataset comes from one address, so one block stops nearly all of it. An attack from thousands of addresses would not be stopped this easily.</p>
+  <table class="words"><thead><tr><th>Risk</th><th>What would happen (simulated)</th><th>Flows</th></tr></thead><tbody>
+    <tr><td><span class="dot" style="background:#e0b02c"></span>Low</td><td>Allow and watch</td><td id="low"></td></tr>
+    <tr><td><span class="dot" style="background:var(--warn)"></span>Medium</td><td>Log, and pass 1 flow in 10 for 60 seconds</td><td id="medium"></td></tr>
+    <tr><td><span class="dot" style="background:var(--bad)"></span>High</td><td>Block the source for 60 seconds</td><td id="high"></td></tr>
+  </tbody></table>
+  <p class="muted">The victim's own network is protected from blocking. The replayed attacker does not react. Each decision counts as immediate; in reality, flows sent before it was made would pass.</p>
 </section>
-<section class="card" id="blocklist">
+<section class="sheet" id="sources" role="tabpanel" aria-labelledby="tab-sources" hidden>
+  <h2>Flagged sources <span class="muted" id="sourcesnote"></span></h2>
+  <div class="wide"><table><thead><tr><th>Source</th><th>Now (simulated)</th><th>Flagged</th><th>False alarms</th><th>Would be stopped</th><th>Of these, normal</th></tr></thead><tbody id="sourcerows"></tbody></table></div>
+</section>
+<section class="sheet" id="blocklist" role="tabpanel" aria-labelledby="tab-blocklist" hidden>
   <h2>Simulated block list <span class="muted" id="listed"></span></h2>
   <p class="muted">Source address of every flagged flow. Nothing is really blocked.</p>
   <table><thead><tr><th>Source address</th><th>Flagged flows</th><th>Of these, false alarms</th></tr></thead><tbody id="blocked"></tbody></table>
@@ -90,85 +96,155 @@ th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, t
     192.168.50.4 (192.168.50.1 on day 01-12) is the victim: it appears when an attack flow was recorded in the
     opposite direction. Blocking it would finish the attacker's job. Any other entry is a false alarm.</p>
 </section>
-<details class="card"><summary>Numbers behind the charts</summary>
-  <div class="scroll"><table><thead><tr><th>Seconds since first batch</th><th>Flows</th><th>Median latency (s)</th><th>Maximum latency (s)</th></tr></thead><tbody id="batches"></tbody></table></div>
-</details>
+<section class="sheet" id="latest" role="tabpanel" aria-labelledby="tab-latest" hidden>
+  <h2>Latest flows</h2>
+  <div class="wide"><table class="text"><thead><tr><th>Source</th><th>Verdict</th><th>Risk</th><th>Response (simulated)</th></tr></thead><tbody id="latestrows"></tbody></table></div>
+  <p class="muted">The attack names are often wrong on day 03-11, and Portmap, the only attack type new on that day, is almost always called a known one (netbios).</p>
+</section>
+<section class="sheet" id="speed" role="tabpanel" aria-labelledby="tab-speed" hidden>
+  <div class="two">
+    <div><h2>Flows scored per second</h2><p class="muted" id="ratenote"></p>
+      <svg id="ratechart" height="200" role="img" aria-label="Flows scored per second over time"></svg><p class="muted read" id="rateread"></p></div>
+    <div><h2>Delay of each batch, in seconds</h2><p class="muted" id="worst"></p>
+      <svg id="latchart" height="200" role="img" aria-label="Median delay of each batch over time"></svg><p class="muted read" id="latread"></p></div>
+  </div>
+  <details><summary>Numbers behind the charts</summary>
+    <div class="scroll"><table><thead><tr><th>Seconds since first batch</th><th>Flows</th><th>Median delay (s)</th><th>Longest delay (s)</th></tr></thead><tbody id="batches"></tbody></table></div>
+  </details>
+</section>
+<section class="sheet" id="data" role="tabpanel" aria-labelledby="tab-data" hidden>
+  <table class="words"><tbody>
+    <tr><td>Recording</td><td>Flows of the CICDDoS2019 dataset, replayed on this laptop.</td></tr>
+    <tr><td>Model</td><td id="model"></td></tr>
+    <tr><td>Right or wrong</td><td>Missed attacks and false alarms can be counted only because the recorded flows carry labels. A real network has none.</td></tr>
+    <tr><td>Share of attacks</td><td>It reflects this sample, where the share of normal flows is far higher than in the full dataset or a real network.</td></tr>
+    <tr id="warmrow"><td>Warm-up</td><td id="warm"></td></tr>
+  </tbody></table>
+</section>
+<p class="muted foot"><strong>Simulated:</strong> recorded flows. Nobody is attacked and nothing is blocked.</p>
 </main>
 <script>
-const $ = id => document.getElementById(id), whole = n => Math.round(n).toLocaleString("en-IN");
-const put = (id, text) => { $(id).textContent = text; };
-const hover = {};
+const $ = id => document.getElementById(id), whole = n => Math.round(n).toLocaleString("en-US");
+const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+const buttons = [...document.querySelectorAll("[role=tab]")], open = () => buttons.filter(b => !b.hidden), drawn = {};
 let seen = false, last = null;
 
+// The panels work from the last numbers received, so they can still be opened after the demo has stopped.
+function choose(name, focus) {
+  const chosen = open().find(b => b.dataset.panel === name) || buttons[0];
+  for (const b of buttons) {
+    const on = b === chosen;
+    b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; $(b.dataset.panel).hidden = !on;
+  }
+  if (focus) chosen.focus();
+  history.replaceState(null, "", "#" + chosen.dataset.panel);
+  if (last) show(last);
+}
+for (const b of buttons) b.addEventListener("click", () => choose(b.dataset.panel));
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const all = open(), at = all.indexOf(document.activeElement), step = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+  if (at >= 0 && step) choose(all[(at + step + all.length) % all.length].dataset.panel, true);
+  else if (all[+e.key - 1]) choose(all[+e.key - 1].dataset.panel);
+});
+
 function rows(id, data) {
+  const now = JSON.stringify(data);
+  if (drawn[id] === now) return;
+  drawn[id] = now;
   $(id).replaceChildren(...data.map(cells => {
     const tr = document.createElement("tr");
-    tr.append(...cells.map(c => { const td = document.createElement("td"); td.textContent = c; return td; }));
+    tr.append(...cells.map(c => { const td = document.createElement("td"); td.textContent = c;
+      if (String(c).startsWith("▲")) td.className = "hit"; return td; }));
     return tr;
   }));
 }
-
-function chart(id, points, from, to, digits, read, unit) {
-  const svg = $(id), w = svg.clientWidth, h = 180, l = 44, r = 12, t = 10, b = 24;
-  const draw = [], add = (name, attrs, text) => {
+function pen() {
+  const draw = [];
+  return [draw, (name, attrs, text) => {
     const e = document.createElementNS("http://www.w3.org/2000/svg", name);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
     if (text !== undefined) e.textContent = text;
     draw.push(e);
-  };
+    return e;
+  }];
+}
+
+const hover = {};
+
+function chart(id, points, from, to, digits, read, unit) {
+  const svg = $(id), w = svg.clientWidth, h = 200, l = 48, r = 12, t = 10, b = 24;
+  if (!w) return;
+  const [draw, add] = pen();
   const top = Math.max(...points.map(p => p[1]), 0), power = 10 ** Math.floor(Math.log10(top / 2 || 1));
   const step = [1, 2, 5, 10].map(k => k * power).find(s => s * 3 >= top) || 1, max = step * Math.max(1, Math.ceil(top / step));
   const x = v => l + (v - from) / Math.max(1, to - from) * (w - l - r), y = v => h - b - v / max * (h - t - b);
   for (let v = 0; v <= max * 1.001; v += step) {
     add("line", {x1: l, x2: w - r, y1: y(v), y2: y(v), stroke: `var(--${v ? "grid" : "axis"})`});
-    add("text", {x: l - 6, y: y(v) + 4, "text-anchor": "end"}, step < 1 ? v.toFixed(1) : whole(v));
+    add("text", {x: l - 8, y: y(v) + 4, "text-anchor": "end"}, step < 1 ? v.toFixed(1) : whole(v));
   }
   add("text", {x: l, y: h - 6}, Math.round(from) + " s");
   if (to > from) add("text", {x: w - r, y: h - 6, "text-anchor": "end"}, Math.round(to) + " s");
-  put(read, "");
   if (points.length) {
-    add("polyline", {points: points.map(p => x(p[0]) + "," + y(p[1])).join(" "), fill: "none", stroke: "var(--series)",
-      "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"});
+    add("polyline", {points: points.map(p => x(p[0]) + "," + y(p[1])).join(" "), fill: "none", stroke: "var(--water)",
+      "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round"});
     let p = points[points.length - 1];
     if (hover[id] !== undefined) {
       const near = v => Math.abs(x(v[0]) - hover[id]);
       p = points.reduce((a, c) => near(c) < near(a) ? c : a);
       add("line", {x1: x(p[0]), x2: x(p[0]), y1: t, y2: h - b, stroke: "var(--axis)"});
     }
-    add("circle", {cx: x(p[0]), cy: y(p[1]), r: 5, fill: "var(--series)", stroke: "var(--card)", "stroke-width": 2});
+    add("circle", {cx: x(p[0]), cy: y(p[1]), r: 6, fill: "var(--water)", stroke: "var(--sheet)", "stroke-width": 2});
     put(read, `At ${Math.round(p[0])} s: ${p[1].toFixed(digits)} ${unit}`);
-  }
+  } else put(read, "");
   svg.replaceChildren(...draw);
 }
 
 const states = {block: "Blocked", limit: "Rate-limited", ended: "Ended", protected: "Protected, log only"};
 
+function split(parts) {
+  const now = JSON.stringify(parts);
+  if (drawn.split === now) return;
+  drawn.split = now;
+  if ($("split").children.length !== parts.length) {
+    $("split").replaceChildren(...parts.map(() => document.createElement("div")));
+    $("key").replaceChildren(...parts.map(() => document.createElement("span")));
+  }
+  parts.forEach(([name, count, colour], i) => {
+    Object.assign($("split").children[i].style, {flexGrow: count, background: colour, display: count ? "" : "none"});
+    const dot = document.createElement("span");
+    dot.className = "dot"; dot.style.background = colour;
+    $("key").children[i].replaceChildren(dot, `${name}: ${whole(count)}`);
+  });
+}
+
 function showResponse(r, s) {
-  $("response").hidden = !r; $("blocklist").hidden = !!r;
+  for (const [name, wanted] of [["response", !!r], ["sources", !!r], ["latest", !!r], ["blocklist", !r]]) $("tab-" + name).hidden = !wanted;
+  const current = buttons.find(b => b.getAttribute("aria-selected") === "true");
+  if (current.hidden) { choose("overview"); return; }
   if (!r) return;
-  for (const c of ["normal", "known", "unknown"]) put(c, whole(r.classes[c] || 0));
   for (const c of ["low", "medium", "high"]) put(c, whole(r.risks[c] || 0));
-  put("stopped", `Would have been stopped: ${whole(r.stopped_attack)} of ${whole(s.attacks)} attack flows and ${whole(r.stopped_benign)} of ${whole(s.scored - s.attacks)} benign flows.`);
+  put("stopped", `The simulated response would have stopped ${whole(r.stopped_attack)} of ${whole(s.attacks)} attack flows, and ${whole(r.stopped_benign)} of ${whole(s.scored - s.attacks)} normal ones`);
   put("sourcesnote", r.sources_total > r.sources.length ? `(top ${r.sources.length} of ${r.sources_total})` : `(${r.sources_total})`);
-  rows("latest", r.latest.length ? r.latest.map(f => [f.source, f.class + (f.type ? ` (${f.type})` : ""), f.risk, f.action]) : [["None yet", "", "", ""]]);
-  rows("sources", r.sources.length ? r.sources.map(b => [b.ip, states[b.state], whole(b.flagged), whole(b.false_alarms), whole(b.stopped), whole(b.stopped_benign)])
+  rows("latestrows", r.latest.length ? r.latest.map(f => [f.source, f.class + (f.type ? ` (${f.type})` : ""), f.risk, f.action]) : [["None yet", "", "", ""]]);
+  rows("sourcerows", r.sources.length ? r.sources.map(b => [b.ip, states[b.state], whole(b.flagged), whole(b.false_alarms), whole(b.stopped), whole(b.stopped_benign)])
     : [["None yet", "", "", "", "", ""]]);
 }
 
 function show(s) {
   showResponse(s.response, s);
-  const has = s.scored > 0, benign = s.scored - s.attacks;
-  put("model", "Model: " + s.model.split("/").slice(-2).join(" / ") + ".");
-  put("warm", s.warm_up ? `Spark was warmed up with ${whole(s.warm_up)} recorded flows first; they are not counted here.` : "");
-  put("rate", has ? whole(s.rate) : "–");
-  put("scored", whole(s.scored) + " scored so far");
-  put("share", has ? (100 * s.flagged / s.scored).toFixed(1) + "%" : "–");
-  put("truth", has ? (100 * s.attacks / s.scored).toFixed(1) + "% are attacks by label" : "");
+  const has = s.scored > 0, normal = s.scored - s.attacks, r = s.response;
+  put("headline", has ? `${whole(s.flagged)} of ${whole(s.scored)} flows flagged as an attack` : "Waiting for the first flow");
+  put("truth", has ? `That is ${(100 * s.flagged / s.scored).toFixed(1)}%. By the labels of the recording, ${(100 * s.attacks / s.scored).toFixed(1)}% really are attacks.` : "");
+  split(r ? [["Normal", r.classes.normal || 0, "var(--water)"], ["Known attack", r.classes.known || 0, "var(--bad)"], ["Unknown attack", r.classes.unknown || 0, "var(--warn)"]]
+    : [["Normal", s.scored - s.flagged, "var(--water)"], ["Attack", s.flagged, "var(--bad)"]]);
+  put("missed", has ? whole(s.missed) : "–"); put("ofattacks", has ? `of ${whole(s.attacks)} attack flows, called normal` : "attack flows called normal");
+  put("alarms", has ? whole(s.false_alarms) : "–"); put("ofbenign", has ? `of ${whole(normal)} normal flows, flagged` : "normal flows flagged");
   put("latency", has ? s.latency_median.toFixed(2) + " s" : "–");
-  put("worst", has ? "per verdict, longest " + s.latency_max.toFixed(1) + " s" : "");
-  put("missed", has ? whole(s.missed) : "–"); put("ofattacks", has ? "of " + whole(s.attacks) + " attack flows, called normal" : "");
-  put("alarms", has ? whole(s.false_alarms) : "–"); put("ofbenign", has ? "of " + whole(benign) + " normal flows, flagged" : "");
+  put("worst", has ? `Median. The longest delay of a single flow was ${s.latency_max.toFixed(1)} s.` : "");
   put("ratenote", `Average of the last ${s.window} seconds`);
+  put("model", s.model.split("/").slice(-2).join(" / "));
+  $("warmrow").hidden = !s.warm_up; put("warm", `${whole(s.warm_up)} recorded flows were sent first to warm Spark up. They are not counted here.`);
   put("listed", !has ? "" : s.blocked_total > s.blocked.length ? `(top ${s.blocked.length} of ${s.blocked_total} addresses)` : `(${s.blocked_total})`);
   rows("blocked", s.blocked.length ? s.blocked.map(b => [b.ip, whole(b.flagged), whole(b.false_alarms)]) : [["None yet", "", ""]]);
   rows("batches", s.batches.map(b => [b[0].toFixed(1), whole(b[1]), b[2].toFixed(2), b[3].toFixed(2)]));
@@ -183,6 +259,7 @@ for (const id of ["ratechart", "latchart"]) {
 }
 
 addEventListener("resize", () => { if (last) show(last); });
+addEventListener("hashchange", () => choose(location.hash.slice(1)));
 
 async function poll() {
   try {
@@ -194,6 +271,7 @@ async function poll() {
   }
   setTimeout(poll, 1000);
 }
+choose(location.hash.slice(1));
 poll();
 </script>
 </body>

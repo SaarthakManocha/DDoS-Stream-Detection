@@ -56,17 +56,17 @@ FLOODS = {  # every part with a flood alert: its two programs, their options, an
 PART 2: a flood of web requests, found without a trained model.
   What happens   10 minutes of recorded traffic of another network are replayed at real speed. For almost 4 minutes all is calm.
                  Then ten computers start to flood one web server. The alert comes about 20 seconds after that, 4 minutes and 17 seconds after Enter.
-  Look at        1. the box at the top: normal, now, times above normal, limit. It turns red at the alert.
-                 2. "Who sends it": the senders, and the simulated block.
-                 3. the line in the chart when it crosses the dashed limit.
+  Look at        1. normal, now and limit, left of the chart. Use the calm minutes to explain them.
+                 2. the coloured band at the top: it turns red at the alert and says how many times above normal it is.
+                 3. the tab "Who sends it": the senders, and the simulated block. Keys 1 to 4 also open the tabs.
   To stop early  Ctrl+C, at any time. Only the comparison at the end is then missing."""},
     3: {"programs": TWO_STAGE, "both": ["--flood", "udp"], "replay": ["--start", "13:13:30", "--end", "13:18:00"], "length": "4 and a half minutes", "text": """
 PART 3: a flood of few connections with very many packets. Counting connections alone does not see it.
   What happens   4 and a half minutes of recorded traffic at real speed. The flood starts after 47 seconds, but nothing shows yet.
                  The alert comes about 3 minutes after Enter: a connection is counted when it ends, and the first ones of this flood last 2 minutes.
-  Look at        1. the box at the top: it counts packets now, and they are far above the limit.
-                 2. "Who sends it": very few flows, very many packets.
-                 3. the time under the box: how long the alert took, and why this is the weak point of working with finished flows.
+  Look at        1. normal, now and limit at the alert: it counts packets now, and they are far above the limit.
+                 2. the tab "Who sends it": very few flows, very many packets.
+                 3. the time in the red band: how long the alert took, and why this is the weak point of working with finished flows.
   To stop early  Ctrl+C, at any time. Only the comparison at the end is then missing."""},
     "old": {"programs": ("src/live_alert.py", "src/replay_crowd.py"), "both": [], "replay": [], "length": "4 minutes", "text": """
 PART OLD: the older rule, which only counts flows per address. The two-stage detector of part 2 has replaced it.
@@ -75,8 +75,8 @@ PART OLD: the older rule, which only counts flows per address. The two-stage det
 PART_1 = f"""
 PART 1: a trained model judges every recorded connection (a "flow") as it arrives.
   What happens   {FLOWS:,} recorded flows, {RATE} a second, go through Kafka to Spark. It takes about 2 minutes.
-  Look at        1. the numbers at the top: how many flows are called an attack, and how many of these verdicts are wrong.
-                 2. "Risk and simulated response": almost all of the attack comes from one address, and one simulated block stops most of it.
+  Look at        1. the first view: how many flows are called an attack, and how many of these verdicts are wrong.
+                 2. the tab "Response": almost all of the attack comes from one address, and one simulated block stops most of it.
   Nothing is attacked and nothing is blocked."""
 MEMORY = {1: 4.5, 2: 3.0, 3: 3.0, "old": 3.0}  # GiB that must be free inside Docker for Kafka and one part; measured peaks: 4.2 and 2.6
 SECOND = 2.5  # GiB that must be free to start part 2 while the page of part 1 is still up; measured: 2.1

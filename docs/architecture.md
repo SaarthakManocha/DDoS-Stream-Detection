@@ -67,7 +67,8 @@ The live job learns b, c and m from the calm part only. It never holds later tra
 A flow is sent at its end, because its packet count is not known before. For long flows that is the largest part of the delay.
 The comparison uses the tables that were made before the live version existed.
 **What the page shows (T31).** The rule compares (now + c) / (b + c) with a limit. Nobody can check that by looking, so the page shows plain counts: normal is b, the limit is the same rule solved for "now",
-and "times above normal" is now divided by b. A unit test checks that the page's limit and the rule agree for every kind of address. The exact rule stands at the bottom of the page.
+and "times above normal" is now divided by b. A unit test checks that the page's limit and the rule agree for every kind of address. The exact rule stands in the tab "How it works".
+**How the pages are built (T32).** One HTML file each, no library. The browser asks for the newest numbers once a second and fills all panels from them, so the tabs still work after the demo has stopped. One band and one panel are visible at first.
 
 ## Models
 Core: Logistic Regression, Random Forest, XGBoost.

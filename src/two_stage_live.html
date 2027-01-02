@@ -3,88 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live two-stage flood detector</title>
+<title>Live flood detector</title>
 <link rel="icon" href="data:,">
 <style>
-:root { color-scheme: light; --page:#f9f9f9; --card:#fff; --ink:#191919; --muted:#666; --grid:#e7e7e7;
-  --axis:#c2c2c2; --edge:rgba(11,11,11,.10); --series:#257de0; --bad:#c62828; }
-@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#0b0b0b; --card:#191919; --ink:#efefef;
-  --muted:#9c9c9c; --grid:#303030; --axis:#474747; --edge:rgba(255,255,255,.10); --series:#338ced; --bad:#ff7b72; } }
+/* One fixed light look: a projector shows it well, and the dark mode of Windows does not change it. */
+:root { color-scheme: light; --page:#e4edf1; --sheet:#fff; --ink:#10303f; --muted:#50697a; --grid:#dde7ec; --axis:#9fb5c0;
+  --water:#1a7396; --shallow:#cfe5ee; --calm:#12506b; --bad:#b3261e; --warn:#c8741a; --tab:#d0dfe6; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 system-ui, "Segoe UI", sans-serif; }
-main { max-width: 1160px; margin: 0 auto; padding: 16px 24px; display: grid; gap: 12px; }
-header { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; justify-content: space-between; }
-h1 { font-size: 24px; margin: 0; } h2 { font-size: 16px; margin: 0; }
-p { margin: 0; } .muted { color: var(--muted); font-size: 14px; }
-#status { font-weight: 600; }
-.card { background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 12px 16px; min-width: 0; }
-.tiles { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.value { font-size: 34px; font-weight: 600; line-height: 1.25; }
-.two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
-svg { display: block; width: 100%; height: 180px; margin-top: 8px; }
-svg text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.read { min-height: 21px; }
-table { border-collapse: collapse; width: 100%; margin: 8px 0; font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); font-size: 15px; }
-th { color: var(--muted); font-weight: 400; font-size: 14px; } th:first-child, td:first-child { text-align: left; }
-.scroll { max-height: 260px; overflow: auto; }
-.alert { border: 2px solid var(--edge); } .alert.on { border-color: var(--bad); } .alert.now #now { color: var(--bad); }
-.hit { color: var(--bad); font-weight: 600; } .missed { border-left: 4px solid var(--axis); }
-svg.tall { height: 200px; }
-.big { font-size: 26px; font-weight: 600; line-height: 1.3; } .alert.on .big { color: var(--bad); }
-.tiles { margin: 8px 0; } .tiles .muted { line-height: 1.35; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+h1, h2, .headline, .reading b, .tabs button { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; }
+p { margin: 0; } h2 { font-size: 20px; font-weight: 600; line-height: 1.3; margin: 0; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.top { background: var(--sheet); } .top .wrap { padding-top: 12px; padding-bottom: 12px; display: grid; grid-template-columns: 1fr auto; gap: 0 24px; align-items: baseline; }
+h1 { font-size: 24px; font-weight: 600; margin: 0; } #status { font-weight: 600; } .top .intro { grid-column: 1 / -1; }
+.muted { color: var(--muted); font-size: 15px; max-width: 80ch; }
+.band { background: var(--calm); color: #fff; transition: background .5s; } .band.on { background: var(--bad); }
+.band .wrap { padding-top: 14px; padding-bottom: 14px; min-height: 92px; }
+.headline { font-size: 32px; font-weight: 600; line-height: 1.2; } .band p { font-size: 17px; margin-top: 2px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; }
+.tabs button { font-size: 17px; color: var(--ink); background: var(--tab); border: 0; border-radius: 6px 6px 0 0; padding: 8px 18px; cursor: pointer; }
+.tabs button:hover { background: #bfd3dc; } .tabs button[aria-selected=true] { background: var(--sheet); font-weight: 600; box-shadow: inset 0 4px var(--water); }
+:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
+.mark { display: inline-block; min-width: 22px; margin-left: 8px; padding: 0 6px; border-radius: 11px; background: var(--bad); color: #fff; font-size: 14px; line-height: 22px; text-align: center; }
+.sheet { background: var(--sheet); padding: 20px 24px; margin-bottom: 12px; min-height: 348px; display: grid; gap: 16px; align-content: start; }
+.foot { padding-bottom: 12px; max-width: none; }
+.reading b { display: block; font-size: 40px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; } .reading.over b { color: var(--bad); }
+svg { display: block; width: 100%; } svg text { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.read { min-height: 23px; } .scroll { max-height: 300px; overflow: auto; } .wide { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 4px 10px; font-size: 16px; border-bottom: 1px solid var(--grid); } th { color: var(--muted); font-weight: 400; font-size: 15px; }
+th:first-child, td:first-child, .words td, .words th { text-align: left; } .hit { color: var(--bad); font-weight: 600; }
+.words { max-width: 920px; } .words td { vertical-align: top; padding-top: 7px; padding-bottom: 7px; } .text th, .text td { text-align: left; } .words td:first-child { font-weight: 600; white-space: nowrap; }
+summary { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .band { transition: none; } }
+.live { grid-template-columns: 210px 1fr; gap: 24px; } .readings { display: grid; gap: 16px; align-content: space-between; }
+@media (max-width: 760px) { .live { grid-template-columns: 1fr; } .readings { grid-template-columns: repeat(3, 1fr); } .reading b { font-size: 28px; } .headline { font-size: 25px; } }
 </style>
 </head>
 <body>
-<main>
-<header>
+<header class="top"><div class="wrap">
   <h1>Live flood detector</h1>
   <p id="status" role="status">Connecting</p>
-  <p style="flex-basis:100%">Every 10 seconds this page counts the traffic to each address of a network and raises an alert when one gets far more than it normally does.</p>
-  <p class="muted" style="flex-basis:100%"><strong>Simulated:</strong> the traffic is a recording of 20 February 2018 (dataset CSE-CIC-IDS2018). Nobody is attacked and nothing is blocked. <span id="replay"></span></p>
-</header>
-<section class="card alert" id="alertbox">
-  <div class="big" id="alert" aria-live="polite">No flood so far</div><p class="muted" id="about"></p>
-  <div class="tiles">
-    <div><div class="muted">Normal</div><div class="value" id="normal">–</div><div class="muted" id="normalnote"></div></div>
-    <div><div class="muted">Now</div><div class="value" id="now">–</div><div class="muted" id="nownote"></div></div>
-    <div><div class="muted">Times above normal</div><div class="value" id="times">–</div><div class="muted" id="timesnote"></div></div>
-    <div><div class="muted">Limit</div><div class="value" id="limit">–</div><div class="muted">More than this raises an alert</div></div>
+  <p class="intro">Every 10 seconds this page counts the traffic to each address of a network and raises an alert when one gets far more than it normally does.</p>
+</div></header>
+<section class="band" id="band" aria-live="polite"><div class="wrap">
+  <div class="headline" id="alert">Waiting for the first 10 seconds</div><p id="about"></p>
+</div></section>
+<main class="wrap">
+<div class="tabs" role="tablist" aria-label="Panels">
+  <button role="tab" id="tab-live" data-panel="live" aria-controls="live" aria-selected="false">Live traffic</button>
+  <button role="tab" id="tab-senders" data-panel="senders" aria-controls="senders" aria-selected="false">Who sends it<span class="mark" id="mark" hidden></span></button>
+  <button role="tab" id="tab-addresses" data-panel="addresses" aria-controls="addresses" aria-selected="false">All addresses</button>
+  <button role="tab" id="tab-help" data-panel="help" aria-controls="help" aria-selected="false">How it works</button>
+</div>
+<section class="sheet live" id="live" role="tabpanel" aria-labelledby="tab-live">
+  <div class="readings">
+    <div class="reading">Normal<b id="normal">–</b><span class="muted" id="normalnote"></span></div>
+    <div class="reading" id="nowbox">Now<b id="now">–</b><span class="muted" id="nownote"></span></div>
+    <div class="reading">Limit<b id="limit">–</b><span class="muted">More than this raises an alert</span></div>
   </div>
-  <p class="muted" id="alertwhen"></p>
+  <div>
+    <h2 id="what">Traffic to the busiest address</h2>
+    <svg id="chart" height="250" role="img" aria-label="Traffic to this address in every 10 seconds, with the limit"></svg><p class="muted read" id="read"></p>
+  </div>
 </section>
-<div class="two">
-<section class="card" id="response">
-  <h2>Who sends it</h2>
-  <p class="muted" id="action">Shown as soon as there is an alert.</p>
-  <table><thead><tr><th>Sender</th><th>Flows</th><th>Packets</th><th>Response (simulated)</th></tr></thead><tbody id="sources"></tbody></table>
+<section class="sheet" id="senders" role="tabpanel" aria-labelledby="tab-senders" hidden>
+  <h2 id="action">Nobody is marked. Senders appear here as soon as there is an alert.</h2>
+  <div class="wide" id="sendertable" hidden><table><thead><tr><th>Sender</th><th>Flows</th><th>Packets</th><th>Response (simulated)</th></tr></thead><tbody id="sources"></tbody></table></div>
   <p class="muted">The largest senders are marked until only the normal amount is left. A normal visitor can be marked too. Nothing is really blocked.</p>
 </section>
-<section class="card">
-  <h2><span id="what">Flows</span> to <span id="focus">the busiest address</span> in each 10 seconds</h2>
-  <svg id="chart" class="tall" role="img" aria-label="Traffic to this address in each window, with the limit"></svg><p class="muted read" id="read"></p>
+<section class="sheet" id="addresses" role="tabpanel" aria-labelledby="tab-addresses" hidden>
+  <h2 id="latest">Addresses nearest to their limit</h2>
+  <div class="wide"><table><thead><tr><th>Address</th><th>Flows now</th><th>Limit</th><th>Packets now</th><th>Limit</th><th>Result</th></tr></thead><tbody id="targets"></tbody></table></div>
 </section>
-</div>
-<section class="card">
-  <h2>Addresses nearest to their limit <span class="muted" id="latest"></span></h2>
-  <div style="overflow-x:auto"><table><thead><tr><th>Address</th><th>Flows now</th><th>Limit</th><th>Packets now</th><th>Limit</th><th>Result</th></tr></thead><tbody id="targets"></tbody></table></div>
+<section class="sheet" id="help" role="tabpanel" aria-labelledby="tab-help" hidden>
+  <table class="words"><tbody>
+    <tr><td>Flow</td><td>One connection between two computers. It is known only when it has ended, so a flood of long connections is seen late.</td></tr>
+    <tr><td>Packet</td><td>One piece of data inside a flow.</td></tr>
+    <tr><td>Normal</td><td>Learned in the calm hours before the attack. In 99 of 100 windows of 10 seconds the address got this much or less.</td></tr>
+    <tr><td>Limit</td><td>Well above normal on purpose, because a quiet address can also get a burst of normal traffic. <span id="rule"></span></td></tr>
+  </tbody></table>
+  <details><summary>Numbers behind the chart</summary>
+    <div class="scroll"><table><thead><tr><th>10 seconds from</th><th id="unit">Flows</th></tr></thead><tbody id="points"></tbody></table></div>
+  </details>
 </section>
-<section class="card">
-  <h2>What the words mean</h2>
-  <p class="muted"><strong>Flow:</strong> one connection between two computers. It is known only when it has ended, so a flood of long connections is seen late. <strong>Packet:</strong> one piece of data inside a flow.</p>
-  <p class="muted"><strong>Normal:</strong> learned in the calm hours before the attack. In 99 of 100 windows of 10 seconds the address got this much or less.</p>
-  <p class="muted"><strong>Limit:</strong> well above normal on purpose, because a quiet address can also get a burst of normal traffic. <span id="rule"></span></p>
-</section>
-<details class="card"><summary>Numbers behind the chart</summary>
-  <div class="scroll"><table><thead><tr><th>Window starts</th><th id="unit">Flows</th></tr></thead><tbody id="points"></tbody></table></div>
-</details>
+<p class="muted foot"><strong>Simulated:</strong> a recording of 20 February 2018 (dataset CSE-CIC-IDS2018). Nobody is attacked and nothing is blocked. <span id="replay"></span></p>
 </main>
 <script>
-const $ = id => document.getElementById(id), whole = n => Math.round(n).toLocaleString("en-IN");
-const put = (id, text) => { $(id).textContent = text; };
-let seen = false, last = null, hover;
+const $ = id => document.getElementById(id), whole = n => Math.round(n).toLocaleString("en-US");
+const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+const buttons = [...document.querySelectorAll("[role=tab]")], open = () => buttons.filter(b => !b.hidden), drawn = {};
+let seen = false, last = null;
+
+// The panels work from the last numbers received, so they can still be opened after the demo has stopped.
+function choose(name, focus) {
+  const chosen = open().find(b => b.dataset.panel === name) || buttons[0];
+  for (const b of buttons) {
+    const on = b === chosen;
+    b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; $(b.dataset.panel).hidden = !on;
+  }
+  if (focus) chosen.focus();
+  history.replaceState(null, "", "#" + chosen.dataset.panel);
+  if (last) show(last);
+}
+for (const b of buttons) b.addEventListener("click", () => choose(b.dataset.panel));
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const all = open(), at = all.indexOf(document.activeElement), step = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+  if (at >= 0 && step) choose(all[(at + step + all.length) % all.length].dataset.panel, true);
+  else if (all[+e.key - 1]) choose(all[+e.key - 1].dataset.panel);
+});
 
 function rows(id, data) {
+  const now = JSON.stringify(data);
+  if (drawn[id] === now) return;
+  drawn[id] = now;
   $(id).replaceChildren(...data.map(cells => {
     const tr = document.createElement("tr");
     tr.append(...cells.map(c => { const td = document.createElement("td"); td.textContent = c;
@@ -92,68 +126,87 @@ function rows(id, data) {
     return tr;
   }));
 }
-
-const NAMES = {F: "flows", P: "packets"}, big = text => text[0].toUpperCase() + text.slice(1);
-const short = n => n >= 1e6 ? (n / 1e6).toFixed(1) + " M" : n >= 1e4 ? Math.round(n / 1e3) + " k" : whole(n);
-
-function chart(points, limit, unit) {
-  const svg = $("chart"), w = svg.clientWidth, h = 200, l = 52, r = 64, t = 14, b = 24, draw = [];
-  const add = (name, attrs, text) => {
+function pen() {
+  const draw = [];
+  return [draw, (name, attrs, text) => {
     const e = document.createElementNS("http://www.w3.org/2000/svg", name);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
     if (text !== undefined) e.textContent = text;
     draw.push(e);
-  };
+    return e;
+  }];
+}
+
+const NAMES = {F: "flows", P: "packets"}, big = text => text[0].toUpperCase() + text.slice(1);
+const short = n => n >= 1e6 ? (n / 1e6).toFixed(1) + " M" : n >= 1e4 ? Math.round(n / 1e3) + " k" : whole(n);
+let hover;
+
+// Water level: blue up to the limit, red above it.
+function chart(points, limit, unit) {
+  const svg = $("chart"), w = svg.clientWidth, h = 250, l = 52, r = 74, t = 12, b = 26;
+  if (!w) return;
+  const [draw, add] = pen();
   const values = points.map(p => p[2]), most = Math.max((limit || 100) * 1.3, ...values), ten = 10 ** Math.floor(Math.log10(most / 4));
   const step = [1, 2, 5, 10].map(k => k * ten).find(k => most / k <= 5), top = Math.ceil(most / step) * step;
   const x = i => l + (points.length < 2 ? 0 : i / (points.length - 1)) * (w - l - r), y = v => h - b - v / top * (h - t - b);
   for (let v = 0; v <= top; v += step) {
     add("line", {x1: l, x2: w - r, y1: y(v), y2: y(v), stroke: `var(--${v ? "grid" : "axis"})`});
-    add("text", {x: l - 6, y: y(v) + 4, "text-anchor": "end"}, short(v));
+    add("text", {x: l - 8, y: y(v) + 4, "text-anchor": "end"}, short(v));
+  }
+  const edge = limit === null ? t : y(limit);
+  if (points.length) {
+    const line = values.map((v, i) => x(i) + "," + y(v)).join(" "), area = `${l},${h - b} ${line} ${x(points.length - 1)},${h - b}`;
+    for (const [name, from, to, fill, stroke] of [["below", edge, h, "var(--shallow)", "var(--water)"], ["above", 0, edge, "#f3c9c5", "var(--bad)"]]) {
+      const clip = add("clipPath", {id: name}), box = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      for (const [k, v] of Object.entries({x: 0, y: from, width: w, height: to - from})) box.setAttribute(k, v);
+      clip.append(box);
+      add("polygon", {points: area, fill, "clip-path": `url(#${name})`});
+      add("polyline", {points: line, fill: "none", stroke, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round", "clip-path": `url(#${name})`});
+    }
   }
   if (limit !== null) {
-    const at = y(limit);
-    add("line", {x1: l, x2: w - r, y1: at, y2: at, stroke: "var(--ink)", "stroke-dasharray": "6 4"});
-    add("text", {x: w - r + 8, y: at - 2, style: "fill:var(--ink)"}, "Limit");
-    add("text", {x: w - r + 8, y: at + 12, style: "fill:var(--ink)"}, short(limit));
+    add("line", {x1: l, x2: w - r, y1: edge, y2: edge, stroke: "var(--ink)", "stroke-width": 2, "stroke-dasharray": "7 5"});
+    add("text", {x: w - r + 8, y: edge - 2, style: "fill:var(--ink);font-weight:600"}, "Limit");
+    add("text", {x: w - r + 8, y: edge + 13, style: "fill:var(--ink)"}, short(limit));
   }
   if (points.length) {
     add("text", {x: l, y: h - 6}, points[0][0]);
     if (points.length > 1) add("text", {x: w - r, y: h - 6, "text-anchor": "end"}, points[points.length - 1][0]);
-    add("polyline", {points: values.map((v, i) => x(i) + "," + y(v)).join(" "), fill: "none", stroke: "var(--series)",
-      "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"});
     let i = points.length - 1;
     if (hover !== undefined) {
       i = Math.max(0, Math.min(i, Math.round((hover - l) / Math.max(1, w - l - r) * i)));
       add("line", {x1: x(i), x2: x(i), y1: t, y2: h - b, stroke: "var(--axis)"});
     }
-    add("circle", {cx: x(i), cy: y(values[i]), r: 5, fill: "var(--series)", stroke: "var(--card)", "stroke-width": 2});
+    add("circle", {cx: x(i), cy: y(values[i]), r: 6, fill: `var(--${limit !== null && values[i] > limit ? "bad" : "water"})`, stroke: "var(--sheet)", "stroke-width": 2});
     put("read", `10 seconds from ${points[i][0]}: ${whole(values[i])} ${unit}`);
-  }
+  } else put("read", "");
   svg.replaceChildren(...draw);
 }
 
 function show(s) {
-  const a = s.alert, f = s.focus, unit = NAMES[s.signal], ratio = f && f.usual ? f.now / f.usual : null;
+  const a = s.alert, f = s.focus, unit = NAMES[s.signal];
   put("replay", s.replay ? `Replayed: ${s.replay.start} to ${s.replay.end}, ${s.replay.speed === 1 ? "real speed" : s.replay.speed + " times real speed"}.` : "");
-  $("alertbox").classList.toggle("on", !!a); $("alertbox").classList.toggle("now", !!f && f.alert);
-  put("alert", !a ? "No flood so far" : f.alert ? `▲ Flood on ${a.address}` : `▲ Flood on ${a.address}, below the limit in the newest 10 seconds`);
-  put("about", !s.latest ? "Waiting for the first full 10 seconds." : !a ? `${whole(s.latest.targets)} addresses are watched. Shown here: ${f.address}, the one nearest to its limit at the moment. It can change every 10 seconds.` :
-    (f.alert ? `This one address gets far too many ${unit}. ` : `This address got far too many ${unit} before. The flood can still go on: a flow is counted only when it ends. `) +
-    `${a.windows} ${a.windows === 1 ? "window" : "windows"} of 10 seconds above the limit so far.` + (a.others.length ? ` Also flagged: ${a.others.join(", ")}.` : ""));
+  $("band").classList.toggle("on", !!a);
+  put("alert", !s.latest ? "Waiting for the first 10 seconds" : !a ? "No flood so far" : f.alert ? `▲ Flood on ${a.address}` : `▲ Flood on ${a.address}, below the limit right now`);
+  const ratio = f && f.usual ? f.now / f.usual : null;
+  put("about", !s.latest ? "" : !a ? `${whole(s.latest.targets)} addresses got traffic in the newest 10 seconds. None is above its limit.` :
+    (!f.alert ? "The flood can still go on: a flow is counted only when it ends. " :
+      ratio === null ? `It normally gets almost no ${unit}. ` : `It gets ${ratio >= 10 ? whole(ratio) : ratio.toFixed(1)} times its normal number of ${unit}. `) +
+    (s.replay.speed === 1 ? `The attack began at ${a.first_attack}; the alert came ${a.seconds_after_first_attack.toFixed(1)} s later.` : `First alert at ${a.raised}.`) +
+    (a.others.length ? ` Also flagged: ${a.others.join(", ")}.` : ""));
   put("normal", f ? whole(f.usual) : "–"); put("normalnote", f ? `${unit} in 10 s, in calm hours` : "");
   put("now", f ? whole(f.now) : "–"); put("nownote", f ? `${unit}, ${s.latest.from} to ${s.latest.to}` : "");
-  put("times", ratio === null ? "–" : ratio >= 10 ? "×" + whole(ratio) : "×" + ratio.toFixed(1));
-  put("timesnote", !f ? "" : ratio === null ? "Normally it gets almost nothing" : "Now divided by normal");
-  put("limit", f ? whole(f.above) : "–");
-  put("alertwhen", !a ? "" : `First alert at ${a.raised} in the recording, ${new Date(a.wall * 1000).toLocaleTimeString("en-GB")} on this laptop.` +
-    (s.replay.speed === 1 ? ` The attack began at ${a.first_attack}, so the alert took ${a.seconds_after_first_attack.toFixed(1)} s.` : ""));
-  put("action", !a ? "Shown as soon as there is an alert." : a.too_many ? `${whole(a.needed)} senders would have to be marked. That is too many to block one by one: protect the address instead (simulated).` :
-    `${a.needed} of ${whole(a.sources_total)} senders marked, ${a.from} to ${a.to}.` + (a.needed > a.sources.length ? ` The largest ${a.sources.length} are listed.` : ""));
-  rows("sources", a && a.sources.length ? a.sources.map(x => [x.source, whole(x.flows), whole(x.packets), `Block for ${s.block_seconds} s`]) : [["None", "", "", ""]]);
-  put("what", big(unit)); put("unit", big(unit)); put("focus", f ? f.address : "the busiest address");
-  put("rule", `Exact rule: (now + ${whole(s.base[s.signal])}) ÷ (normal + ${whole(s.base[s.signal])}) must be more than ${s.limits[s.signal].toFixed(1)}. The added number is what the busiest addresses of the network get in calm hours.`);
-  put("latest", s.latest ? `${s.latest.from} to ${s.latest.to}` : "");
+  put("limit", f ? whole(f.above) : "–"); $("nowbox").classList.toggle("over", !!f && f.now > f.above);
+  put("what", !f ? "Traffic to the busiest address" : a ? `${big(unit)} to ${f.address} in every 10 seconds` : `${big(unit)} to ${f.address}, the address nearest to its limit`);
+  $("mark").hidden = !a; put("mark", a ? whole(a.needed) : "");
+  put("action", !a ? "Nobody is marked. Senders appear here as soon as there is an alert." :
+    a.too_many ? `${whole(a.needed)} senders would have to be marked. That is too many to block one by one: protect the address instead (simulated).` :
+    `${a.needed} of ${whole(a.sources_total)} senders marked, ${a.from} to ${a.to}` + (a.needed > a.sources.length ? `. The largest ${a.sources.length} are listed.` : ""));
+  $("sendertable").hidden = !a || !a.sources.length;
+  rows("sources", a ? a.sources.map(x => [x.source, whole(x.flows), whole(x.packets), `Block for ${s.block_seconds} s`]) : []);
+  put("unit", big(unit));
+  put("rule", `Exact rule: (now + ${whole(s.base[s.signal])}) ÷ (normal + ${whole(s.base[s.signal])}) must be more than ${s.limits[s.signal].toFixed(1)} for ${unit}. The added number is what the busiest addresses of the network get in calm hours.`);
+  put("latest", "Addresses nearest to their limit" + (s.latest ? `, ${s.latest.from} to ${s.latest.to}` : ""));
   rows("targets", s.targets.length ? s.targets.map(x => [x.address, whole(x.flows), whole(x.above.F), whole(x.packets), whole(x.above.P), x.alert ? "▲ Alert" : "Below both limits"]) : [["None yet", "", "", "", "", ""]]);
   rows("points", s.series.map(p => [p[0], whole(p[2])]));
   chart(s.series, f ? f.above : null, unit);
@@ -161,7 +214,9 @@ function show(s) {
 
 $("chart").addEventListener("pointermove", e => { hover = e.offsetX; if (last) show(last); });
 $("chart").addEventListener("pointerleave", () => { hover = undefined; if (last) show(last); });
+
 addEventListener("resize", () => { if (last) show(last); });
+addEventListener("hashchange", () => choose(location.hash.slice(1)));
 
 async function poll() {
   try {
@@ -174,6 +229,7 @@ async function poll() {
   }
   setTimeout(poll, 1000);
 }
+choose(location.hash.slice(1));
 poll();
 </script>
 </body>

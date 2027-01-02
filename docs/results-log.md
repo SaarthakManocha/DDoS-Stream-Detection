@@ -35,7 +35,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > Showing two models how much traffic a flow's target gets helps them on the other network, but only a little: they stay far behind simple counting without a model (a repair on a known case).
 > A detector of our own was frozen and then tested once on two more networks: it works on one (24 of 24 flood windows, 7 false alarms against 78 for counting flows) and fails on the other by one window (44 of 50, 88% instead of 90%). By the rule fixed before, it is not better than counting flows.
 > Taken apart, its packet count adds nothing on those two networks; flows alone do as well. It now also runs live with exactly the offline answers, 23 seconds after the start of one flood and 130 after the start of another.
-> The demo command now shows this detector, on a page that explains itself (preliminary).
+> The demo command now shows this detector, on a page that explains itself (reviewed). Its pages were redesigned on 2 January 2027; the new look waits for review.
 > See the [task list](tasks.md).
 
 ## The problem
@@ -106,7 +106,7 @@ generates or sends attack traffic.
 | Phase 2: traffic per target as extra columns for the models | Done on real data: helps a little on the other network, but far behind counting without a model; a repair on a known case |
 | A two-stage detector for new networks | Tested once on two new networks, reviewed: works on BOUN, fails on CIC-IDS2017 by one window; not better than counting flows by the rule fixed before |
 | The two-stage detector: its parts, window length, live version | Done on real data, reviewed: packets add nothing on the two new networks; live answers equal the offline ones |
-| The demo shows the two-stage detector | Works, preliminary: three starts in a row, every count equal to the offline runs |
+| The demo shows the two-stage detector | Works, reviewed: three starts in a row, every count equal to the offline runs |
 
 ## Same-day results (reviewed 24 December 2026)
 
@@ -1337,7 +1337,7 @@ Before each Enter the window says what will happen and what to look at. `--part 
  Ctrl+C or the normal end stops what the demo started and nothing else; Docker Desktop stays open. After a crash, just start it again.
 Everything below also works by hand. `python demo.py --help` lists what the command leaves out: training, Hadoop and the speed test.
 
-**Tested with the two-stage detector (T31, preliminary, 1 January 2027).** `python src/demo_test.py` ran eight steps, about 50 minutes, and sent Enter from a script.
+**Tested with the two-stage detector (T31, reviewed, 1 January 2027).** `python src/demo_test.py` ran eight steps, about 50 minutes, and sent Enter from a script.
 
 | Step | Command to ready page | Result |
 |---|---|---|
@@ -1355,6 +1355,13 @@ Everything below also works by hand. `python demo.py --help` lists what the comm
 - **Part 1, both times:** 34 missed attacks and 68 false alarms, every class, risk and response as before. Part old: 12 alerts, as before.
 - A Kafka that ran before kept running. All containers together used at most 3.9 GB.
 - After this test only the wording on the two pages changed: three labels of part 1, and the sentence shown when a flood falls below the limit. That was checked in the browser with stand-in numbers, not with another full run.
+
+**New look of the pages (T32, 2 January 2027, waiting for review).** Only the pages and the PowerShell text changed. Detector, scoring and the numbers sent to the pages are the same.
+
+- Each page opens with one coloured band and one panel. Everything else waits behind tabs (click, or keys 1 to 6). No warning or limit of the results was dropped; each stands in the panel of the number it belongs to.
+- The band stays visible on every tab and turns red at a flood. The page never switches tabs by itself.
+- The look is light on every laptop. Before, it followed the dark mode of Windows.
+- Run again at real speed with `python src/demo_test.py --steps after_kill part_3 old --report data/demo/design_test.json` (sample seed 42): all three ended normally, every live count and alert equals offline, part 1 again with 34 missed attacks and 68 false alarms. Alerts after 23.4 s (part 2), 129.9 s (part 3) and 25.8 s (old rule). Docker starts and Ctrl+C were not tested again, because demo.py changed only in its text.
 
 Report: [demo test](results/demo_test_two_stage.json).
 

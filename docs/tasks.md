@@ -86,9 +86,13 @@ Rules in detector-plan.md, fixed 2026-12-30 before any test run.
       Done when: one table of the parts, one of the window lengths, and a live run whose counts, alerts and marked sources equal the offline run.
       Run 2027-01-01, reviewed and accepted. Packets add nothing on the two new networks. Live equals offline; alerts after 22.6 and 130.3 seconds.
 
-- [ ] T31 The demo shows the two-stage detector and explains itself; README updated.
+- [x] T31 The demo shows the two-stage detector and explains itself; README updated.
       Done when: three starts in a row work and the page can be understood without help.
-      Run 2027-01-01, waiting for review. Eight start and stop tests passed. Whether the page is clear to a newcomer has to be judged by a person.
+      Run 2027-01-01, reviewed and accepted. Eight start and stop tests passed. Whether the page is clear to a newcomer has to be judged by a person.
+
+- [ ] T32 New look for the live pages: light, one panel at first, the rest behind tabs. Asked for by the owner.
+      Done when: the first view fits a 1366 x 768 laptop, every warning is kept, and a real run of parts 1, 2 and 3 equals offline.
+      Run 2027-01-02, all three met, waiting for review.
 
 ## Phase 3: the research paper
 - [ ] T11 Paper for the faculty: setup, system configuration, results tables, inferences, improvements over the original.
