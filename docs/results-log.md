@@ -35,7 +35,7 @@ Analytics course at CBIT Hyderabad by Saarthak Manocha.
 > Showing two models how much traffic a flow's target gets helps them on the other network, but only a little: they stay far behind simple counting without a model (a repair on a known case).
 > A detector of our own was frozen and then tested once on two more networks: it works on one (24 of 24 flood windows, 7 false alarms against 78 for counting flows) and fails on the other by one window (44 of 50, 88% instead of 90%). By the rule fixed before, it is not better than counting flows.
 > Taken apart, its packet count adds nothing on those two networks; flows alone do as well. It now also runs live with exactly the offline answers, 23 seconds after the start of one flood and 130 after the start of another.
-> The demo command now shows this detector, on a page that explains itself (reviewed). Its pages were redesigned on 2 January 2027; the new look waits for review.
+> The demo command now shows this detector, on a page that explains itself (reviewed). Its pages were redesigned on 2 January 2027.
 > See the [task list](tasks.md).
 
 ## The problem
@@ -1356,7 +1356,7 @@ Everything below also works by hand. `python demo.py --help` lists what the comm
 - A Kafka that ran before kept running. All containers together used at most 3.9 GB.
 - After this test only the wording on the two pages changed: three labels of part 1, and the sentence shown when a flood falls below the limit. That was checked in the browser with stand-in numbers, not with another full run.
 
-**New look of the pages (T32, 2 January 2027, waiting for review).** Only the pages and the PowerShell text changed. Detector, scoring and the numbers sent to the pages are the same.
+**New look of the pages (T32, 2 January 2027, accepted by the owner).** Only the pages and the PowerShell text changed. Detector, scoring and the numbers sent to the pages are the same.
 
 - Each page opens with one coloured band and one panel. Everything else waits behind tabs (click, or keys 1 to 6). No warning or limit of the results was dropped; each stands in the panel of the number it belongs to.
 - The band stays visible on every tab and turns red at a flood. The page never switches tabs by itself.

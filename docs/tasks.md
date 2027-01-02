@@ -90,9 +90,9 @@ Rules in detector-plan.md, fixed 2026-12-30 before any test run.
       Done when: three starts in a row work and the page can be understood without help.
       Run 2027-01-01, reviewed and accepted. Eight start and stop tests passed. Whether the page is clear to a newcomer has to be judged by a person.
 
-- [ ] T32 New look for the live pages: light, one panel at first, the rest behind tabs. Asked for by the owner.
+- [x] T32 New look for the live pages: light, one panel at first, the rest behind tabs. Asked for by the owner.
       Done when: the first view fits a 1366 x 768 laptop, every warning is kept, and a real run of parts 1, 2 and 3 equals offline.
-      Run 2027-01-02, all three met, waiting for review.
+      Run 2027-01-02, all three met, accepted by the owner.
 
 ## Phase 3: the research paper
 - [ ] T11 Paper for the faculty: setup, system configuration, results tables, inferences, improvements over the original.
